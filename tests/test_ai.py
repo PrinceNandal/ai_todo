@@ -114,6 +114,39 @@ def test_slow_call_returns_none(monkeypatch, generate):
         release.set()
 
 
+@pytest.mark.parametrize('priority', ['low', 'medium', 'high'])
+def test_suggest_priority_returns_the_answer(generate, priority):
+    answer(generate, json.dumps({'priority': priority}))
+
+    assert ai.suggest_priority('Pay rent', 'due today') == priority
+    prompt = generate.call_args.kwargs['contents']
+    assert 'Pay rent' in prompt
+    assert 'due today' in prompt
+
+
+@pytest.mark.parametrize('text', [
+    'not json', '', None, 'null', '[]', '{}',
+    '{"priority": "urgent"}', '{"priority": "High"}', '{"priority": null}',
+])
+def test_suggest_priority_bad_answer_returns_none(generate, text):
+    answer(generate, text)
+
+    assert ai.suggest_priority('Pay rent', '') is None
+
+
+def test_suggest_priority_exception_returns_none(generate):
+    generate.side_effect = RuntimeError('API down')
+
+    assert ai.suggest_priority('Pay rent', '') is None
+
+
+def test_suggest_priority_without_key_makes_no_call(monkeypatch, client_class):
+    monkeypatch.delenv('GEMINI_API_KEY')
+
+    assert ai.suggest_priority('Pay rent', '') is None
+    client_class.assert_not_called()
+
+
 # S14: summaries of long notes
 
 def test_summary_is_returned(generate):

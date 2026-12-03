@@ -13,7 +13,12 @@ def entry_list(request):
     if request.method == 'POST':
         form = EntryForm(request.POST)
         if form.is_valid():
-            form.save()
+            entry = form.save(commit=False)
+            # Medium is the preselected default: only then may the AI suggest.
+            if entry.priority == Entry.Priority.MEDIUM:
+                suggestion = ai.suggest_priority(entry.title, entry.note)
+                entry.priority = suggestion or entry.priority
+            entry.save()
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
