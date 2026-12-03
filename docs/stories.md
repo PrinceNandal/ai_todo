@@ -32,15 +32,21 @@ Order: S1 → S2 → S3 / S4 → S5 (S3 and S4 both need S2 only).
 | S8 Delete an entry | [#14](https://github.com/PrinceNandal/ai_todo/issues/14) | F8 | 1 | Prince | POST delete with a confirm; GET deletes nothing |
 | S9 Due date and time in the add form | [#15](https://github.com/PrinceNandal/ai_todo/issues/15) | F9 | 2 | Anush | Optional date and time pickers; values saved and shown |
 | S10 Edit an entry | [#16](https://github.com/PrinceNandal/ai_todo/issues/16) | F7 | 2 | Prince | Prefilled form saves changes; empty title changes nothing |
+| S11 Filter open / done / all | [#21](https://github.com/PrinceNandal/ai_todo/issues/21) | F10 | 2 | Prince | Three filter links; unknown value shows all (after S5) |
+| S12 Priority in the form | [#22](https://github.com/PrinceNandal/ai_todo/issues/22) | F12 | 2 | Anush | Select low/medium/high, default medium; high marked in list |
+| S13 AI suggested priority | [#23](https://github.com/PrinceNandal/ai_todo/issues/23) | F18 | 2 | Anush | AI suggests only when the user kept the default; failure keeps medium |
+| S14 AI summary of long notes | [#24](https://github.com/PrinceNandal/ai_todo/issues/24) | F17 | 3 | Prince | Stored summary for long notes; failure changes nothing (stretch) |
+
+Docs tasks: D1 `docs/testing.md` ([#25](https://github.com/PrinceNandal/ai_todo/issues/25), Vismay), D2 `docs/ai-reflection.md` ([#26](https://github.com/PrinceNandal/ai_todo/issues/26), everyone writes their own section).
 
 ## Later (no issue yet; pick in backlog rank order if time allows)
 
-F10 filter, F12 priority, F17 note summary, F18 suggested priority, F14 search, F11 sort, F13 tags, F16 auto tags.
+F14 search, F11 sort, F13 tags, F16 auto tags.
 
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10 | 8 |
-| Vismay | S2, S5, S7 | 9 |
-| Anush | S3, S6, S9 | 7 |
+| Prince | S1, S4, S8, S10, S11, S14 | 13 |
+| Vismay | S2, S5, S7 (+ D1 testing doc) | 9 |
+| Anush | S3, S6, S9, S12, S13 | 11 |
