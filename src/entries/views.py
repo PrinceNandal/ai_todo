@@ -1,5 +1,5 @@
-from django.shortcuts import redirect, render
-from django.views.decorators.http import require_http_methods
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import EntryForm
 from .models import Entry
@@ -18,3 +18,10 @@ def entry_list(request):
         form = EntryForm()
     entries = Entry.objects.all()
     return render(request, 'entries/list.html', {'form': form, 'entries': entries})
+
+
+@require_POST
+def entry_delete(request, pk):
+    """Delete one entry. POST only, so opening the URL never deletes anything."""
+    get_object_or_404(Entry, pk=pk).delete()
+    return redirect('entry_list')
