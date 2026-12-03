@@ -61,7 +61,7 @@ With these, every backlog feature (F1-F19) has a story.
 | S21 Quick add suggests priority and tags | [#55](https://github.com/PrinceNandal/ai_todo/issues/55) | F22 | 3 | Anush | Quick add uses both suggestions, each with its own fallback |
 | S22 Show which values the AI chose | [#56](https://github.com/PrinceNandal/ai_todo/issues/56) | F23 | 2 | Anush | "AI" mark on AI priority/tags, removed after editing |
 | S23 Counts in the filter links | [#57](https://github.com/PrinceNandal/ai_todo/issues/57) | F24 | 1 | Vismay | "Open (3)", "Done (2)", "All (5)" |
-| S24 Clear all done entries | [#58](https://github.com/PrinceNandal/ai_todo/issues/58) | F25 | 2 | Vismay | POST with confirm deletes only done entries |
+| S24 Clear all done entries | [#58](https://github.com/PrinceNandal/ai_todo/issues/58) | F25 | 2 | Anush (assigned to Vismay; built by Anush, synced and browser-checked by Vismay in PR #67) | POST with confirm deletes only done entries |
 | S25 Cleaner, friendlier UI | [#73](https://github.com/PrinceNandal/ai_todo/issues/73) | F26 | 3 | Prince | Cards, real buttons, tab-style filters, coloured badges, works on a phone; CSS only |
 | S26 UX fixes from Sally's review | [#75](https://github.com/PrinceNandal/ai_todo/issues/75) | F27 | 2 | Prince | No double submit during AI calls, readable done entries, visible focus, 44 px touch targets, search count and clear link |
 
@@ -69,10 +69,25 @@ Docs task: D5 README with Claude Code and AI setup ([#59](https://github.com/Pri
 
 Finishing tasks (added 2026-12-03): D6 testing rows for S15-S17, S19, S20, S23 ([#68](https://github.com/PrinceNandal/ai_todo/issues/68), Prince); D7 browser click-through of the remaining stories ([#69](https://github.com/PrinceNandal/ai_todo/issues/69), Vismay); D8 final status and v1.0.0 release ([#70](https://github.com/PrinceNandal/ai_todo/issues/70), Prince, after S24 and D7).
 
+## Round 5: common todo features and AI extras (added 2026-12-03, build on 4 Dec)
+
+Picked by the team after S1-S26 were done: four features most todo apps have, and two AI features that make our app different.
+
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S27 Plan my day (AI) | [#78](https://github.com/PrinceNandal/ai_todo/issues/78) | F28 | 3 | Prince | AI picks up to 3 open entries for today with a reason; simple plan without AI |
+| S28 Today and Upcoming views | [#79](https://github.com/PrinceNandal/ai_todo/issues/79) | F29 | 2 | Prince | `?when=today` (due today or overdue), `?when=upcoming` (next 7 days), work with search and sort |
+| S29 Subtasks | [#80](https://github.com/PrinceNandal/ai_todo/issues/80) | F30 | 5 | Anush | Subtask model; add, tick, delete on the edit page; progress "2/4" in the list |
+| S30 AI breaks a task into steps | [#81](https://github.com/PrinceNandal/ai_todo/issues/81) | F31 | 3 | Anush | "Suggest steps" saves 2-6 AI steps as subtasks; nothing saved on failure; after S29 |
+| S31 Recurring todos | [#82](https://github.com/PrinceNandal/ai_todo/issues/82) | F32 | 3 | Vismay | Daily/weekly/monthly; done creates the next entry once; needs a due date |
+| S32 Pin important entries | [#83](https://github.com/PrinceNandal/ai_todo/issues/83) | F33 | 1 | Vismay | Pinned open entries first in every sort; POST only |
+
+S29, S31 and S32 each add a migration: whoever opens a PR second pulls main and runs `makemigrations` again. S30 merges after S29.
+
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26 | 27 |
-| Vismay | S2, S5, S7, S15, S23, S24 (+ D1 testing, D4 backlog status) | 14 |
-| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22 | 21 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S27, S28 | 32 |
+| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check) | 16 |
+| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30 | 31 |
