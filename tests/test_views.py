@@ -28,6 +28,76 @@ def test_valid_post_creates_one_entry_and_redirects(client):
     assert entry.note == 'Milk'
 
 
+def test_list_has_a_quick_add_form(client):
+    response = client.get(reverse('entry_list'))
+
+    assert response.status_code == 200
+    assert reverse('entry_quick_add') in response.content.decode()
+    assert b'name="text"' in response.content
+
+
+def test_quick_add_saves_parsed_title_date_and_time(client, monkeypatch):
+    parsed = {
+        'title': 'Go shopping',
+        'due_date': '2026-12-04',
+        'due_time': '16:00',
+    }
+    calls = []
+
+    def parse(text, today):
+        calls.append((text, today))
+        return parsed
+
+    monkeypatch.setattr('entries.views.parse_quick_add', parse)
+    monkeypatch.setattr(
+        'entries.views.timezone.localdate', lambda: datetime.date(2026, 12, 3)
+    )
+
+    response = client.post(
+        reverse('entry_quick_add'), {'text': 'I have to go shopping tomorrow at 4 p.m.'}
+    )
+
+    assert response.status_code == 302
+    assert response.url == reverse('entry_list')
+    assert calls == [('I have to go shopping tomorrow at 4 p.m.', datetime.date(2026, 12, 3))]
+    entry = Entry.objects.get()
+    assert entry.title == 'Go shopping'
+    assert entry.due_date == datetime.date(2026, 12, 4)
+    assert entry.due_time == datetime.time(16, 0)
+
+
+def test_quick_add_falls_back_to_raw_text_with_notice(client, monkeypatch):
+    text = 'I have to go shopping tomorrow at 4 p.m.'
+    monkeypatch.setattr('entries.views.parse_quick_add', lambda text, today: None)
+
+    response = client.post(reverse('entry_quick_add'), {'text': text}, follow=True)
+
+    assert response.status_code == 200
+    assert 'AI was not used; the text was saved as-is.' in response.content.decode()
+    entry = Entry.objects.get()
+    assert entry.title == text
+    assert entry.due_date is None
+    assert entry.due_time is None
+
+
+@pytest.mark.parametrize('text', ['', ' ' * 201, 'x' * 201])
+def test_quick_add_rejects_empty_or_overlong_text(client, monkeypatch, text):
+    parse = lambda value, today: pytest.fail('AI should not be called for invalid text')
+    monkeypatch.setattr('entries.views.parse_quick_add', parse)
+
+    response = client.post(reverse('entry_quick_add'), {'text': text}, follow=True)
+
+    assert response.status_code == 200
+    assert Entry.objects.count() == 0
+
+
+def test_get_on_quick_add_url_creates_nothing(client):
+    response = client.get(reverse('entry_quick_add'))
+
+    assert response.status_code == 405
+    assert Entry.objects.count() == 0
+
+
 def test_note_is_optional(client):
     client.post(reverse('entry_list'), {'title': 'Call mum'})
 
