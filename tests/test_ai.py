@@ -187,3 +187,45 @@ def test_summary_exception_returns_none(generate):
     generate.side_effect = RuntimeError('boom')
 
     assert ai.summarize_note('note') is None
+
+
+@pytest.mark.parametrize(
+    ('tags', 'expected'),
+    [
+        (['uni'], ['uni']),
+        ([' Uni ', 'SHOPPING', 'uni', ''], ['uni', 'shopping']),
+        (['a', 'b', 'c', 'd'], ['a', 'b', 'c']),
+    ],
+    ids=['one', 'cleaned', 'at most three'],
+)
+def test_suggest_tags_returns_clean_tags(generate, tags, expected):
+    answer(generate, json.dumps({'tags': tags}))
+
+    assert ai.suggest_tags('Buy books', 'for the exam') == expected
+    prompt = generate.call_args.kwargs['contents']
+    assert 'Buy books' in prompt
+    assert 'for the exam' in prompt
+
+
+@pytest.mark.parametrize('text', [
+    'not json', '', None, 'null', '[]', '{}',
+    '{"tags": "uni"}', '{"tags": []}', '{"tags": [""]}', '{"tags": [5]}',
+    '{"tags": ["a,b"]}', json.dumps({'tags': ['x' * 31]}),
+])
+def test_suggest_tags_bad_answer_returns_none(generate, text):
+    answer(generate, text)
+
+    assert ai.suggest_tags('Buy books', '') is None
+
+
+def test_suggest_tags_exception_returns_none(generate):
+    generate.side_effect = RuntimeError('API down')
+
+    assert ai.suggest_tags('Buy books', '') is None
+
+
+def test_suggest_tags_without_key_makes_no_call(monkeypatch, client_class):
+    monkeypatch.delenv('GEMINI_API_KEY')
+
+    assert ai.suggest_tags('Buy books', '') is None
+    client_class.assert_not_called()
