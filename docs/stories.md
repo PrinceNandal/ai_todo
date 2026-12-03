@@ -65,6 +65,8 @@ With these, every backlog feature (F1-F19) has a story.
 
 Docs task: D5 README with Claude Code and AI setup ([#59](https://github.com/PrinceNandal/ai_todo/issues/59), Prince). Merge order for list.html: S20, then S23, then S24.
 
+Finishing tasks (added 2026-12-03): D6 testing rows for S15-S17, S19, S20, S23 ([#68](https://github.com/PrinceNandal/ai_todo/issues/68), Prince); D7 browser click-through of the remaining stories ([#69](https://github.com/PrinceNandal/ai_todo/issues/69), Vismay); D8 final status and v1.0.0 release ([#70](https://github.com/PrinceNandal/ai_todo/issues/70), Prince, after S24 and D7).
+
 ## Ownership summary
 
 | Person | Stories | Points |
