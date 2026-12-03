@@ -13,31 +13,33 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | Rank | ID | Feature | Source | Value | Points | Final status |
 |---|---|---|---|---|---|---|
 | **Must (MVP): 11 points** | | | | | | |
-| 1 | F6 | Runs locally in the browser: project skeleton, base page | Handout: web app | 5 | 3 | |
-| 2 | F4 | Store entries in a database (entry model + migration) | Handout: persistent storage | 5 | 2 | |
-| 3 | F1 | Add an entry: title, optional note text | Handout: input | 5 | 2 | |
-| 4 | F2 | List all entries on the home page | Handout: list | 5 | 1 | |
-| 5 | F5 | Saved entries shown automatically when the app starts | Handout: shown on start | 5 | 1 | |
-| 6 | F3 | Mark an entry as done (and undo) | Handout: mark as done | 5 | 2 | |
+| 1 | F6 | Runs locally in the browser: project skeleton, base page | Handout: web app | 5 | 3 | done (merged) — [PR #10](https://github.com/PrinceNandal/ai_todo/pull/10) |
+| 2 | F4 | Store entries in a database (entry model + migration) | Handout: persistent storage | 5 | 2 | done (merged) — [PR #11](https://github.com/PrinceNandal/ai_todo/pull/11) |
+| 3 | F1 | Add an entry: title, optional note text | Handout: input | 5 | 2 | done (merged) — [PR #12](https://github.com/PrinceNandal/ai_todo/pull/12) |
+| 4 | F2 | List all entries on the home page | Handout: list | 5 | 1 | done (merged) — [PR #18](https://github.com/PrinceNandal/ai_todo/pull/18) |
+| 5 | F5 | Saved entries shown automatically when the app starts | Handout: shown on start | 5 | 1 | done (merged) — [PR #18](https://github.com/PrinceNandal/ai_todo/pull/18) |
+| 6 | F3 | Mark an entry as done (and undo) | Handout: mark as done | 5 | 2 | done (merged) — [PR #28](https://github.com/PrinceNandal/ai_todo/pull/28) |
 | **Should: 18 points** | | | | | | |
-| 7 | F8 | Delete an entry | Team | 4 | 1 | |
-| 8 | F9 | Due date and time on an entry | Team (needed by F15) | 4 | 2 | |
-| 9 | F7 | Edit an entry | Team | 3 | 2 | |
-| 10 | F10 | Filter: open / done / all | Team | 3 | 2 | |
-| 11 | F12 | Priority: low / medium / high | Team (needed by F18) | 3 | 2 | |
-| 16 | F14 | Search entries by text | Team | 2 | 2 | |
-| 17 | F11 | Sort by due date or creation date | Team | 2 | 2 | |
-| 18 | F13 | Manual tags | Team (needed by F16) | 2 | 5 | |
+| 7 | F8 | Delete an entry | Team | 4 | 1 | done (merged) — [PR #19](https://github.com/PrinceNandal/ai_todo/pull/19) |
+| 8 | F9 | Due date and time on an entry | Team (needed by F15) | 4 | 2 | done (merged) — [PR #20](https://github.com/PrinceNandal/ai_todo/pull/20) |
+| 9 | F7 | Edit an entry | Team | 3 | 2 | done (merged) — [PR #30](https://github.com/PrinceNandal/ai_todo/pull/30) |
+| 10 | F10 | Filter: open / done / all | Team | 3 | 2 | done (merged) — [PR #32](https://github.com/PrinceNandal/ai_todo/pull/32) |
+| 11 | F12 | Priority: low / medium / high | Team (needed by F18) | 3 | 2 | done (merged) — [PR #29](https://github.com/PrinceNandal/ai_todo/pull/29) |
+| 16 | F14 | Search entries by text | Team | 2 | 2 | done (merged) — [PR #49](https://github.com/PrinceNandal/ai_todo/pull/49) |
+| 17 | F11 | Sort by due date or creation date | Team | 2 | 2 | done (merged) — [PR #47](https://github.com/PrinceNandal/ai_todo/pull/47) |
+| 18 | F13 | Manual tags | Team (needed by F16) | 2 | 5 | done (merged) — [PR #48](https://github.com/PrinceNandal/ai_todo/pull/48) |
 | **Bonus: AI: 16 points** | | | | | | |
-| 12 | F19 | AI client: Gemini call, key from `.env`, fallback when missing or failing | Split from F15 (shared by F15-F18) | 3 | 3 | |
-| 13 | F15 | Natural-language quick add: "shopping tomorrow at 4 p.m." becomes an entry with title, date and time | Handout: AI example | 4 | 5 | |
-| 14 | F17 | Summary of a long note | Handout: AI idea | 3 | 3 | |
-| 15 | F18 | Suggested priority | Handout: AI idea | 2 | 2 | |
-| 19 | F16 | Automatic tags | Handout: AI idea | 2 | 3 | |
+| 12 | F19 | AI client: Gemini call, key from `.env`, fallback when missing or failing | Split from F15 (shared by F15-F18) | 3 | 3 | done (merged) — [PR #13](https://github.com/PrinceNandal/ai_todo/pull/13) |
+| 13 | F15 | Natural-language quick add: "shopping tomorrow at 4 p.m." becomes an entry with title, date and time | Handout: AI example | 4 | 5 | done (merged) — [PR #35](https://github.com/PrinceNandal/ai_todo/pull/35) |
+| 14 | F17 | Summary of a long note | Handout: AI idea | 3 | 3 | done (merged) — [PR #34](https://github.com/PrinceNandal/ai_todo/pull/34) |
+| 15 | F18 | Suggested priority | Handout: AI idea | 2 | 2 | done (merged) — [PR #33](https://github.com/PrinceNandal/ai_todo/pull/33) |
+| 19 | F16 | Automatic tags | Handout: AI idea | 2 | 3 | done (merged) — [PR #51](https://github.com/PrinceNandal/ai_todo/pull/51) |
 
 **Total: 45 points.** Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
 **Ranking rule:** the MVP comes first, then value per point, respecting dependencies (F9 before F15, F12 before F18, F13 before F16, F19 before any AI feature). The AI path (ranks 12-13) comes before low-value Should items because Sprint 2 on Day 2 is reserved for an AI feature.
+
+**Final automated test run:** `pytest` on `main` at `3a54878` — 176 passed.
 
 ## Out of scope
 
