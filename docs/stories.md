@@ -39,14 +39,23 @@ Order: S1 → S2 → S3 / S4 → S5 (S3 and S4 both need S2 only).
 
 Docs tasks: D1 `docs/testing.md` ([#25](https://github.com/PrinceNandal/ai_todo/issues/25), Vismay), D2 `docs/ai-reflection.md` ([#26](https://github.com/PrinceNandal/ai_todo/issues/26), everyone writes their own section).
 
-## Later (no issue yet; pick in backlog rank order if time allows)
+## Round 3 (added 2026-12-03 after S1-S14 were all merged)
 
-F14 search, F11 sort, F13 tags, F16 auto tags.
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S15 Search by text | [#40](https://github.com/PrinceNandal/ai_todo/issues/40) | F14 | 2 | Vismay | `/?q=word` finds title or note, ignores case, works with the filter |
+| S16 Sort by due date or newest | [#41](https://github.com/PrinceNandal/ai_todo/issues/41) | F11 | 2 | Anush | `/?sort=due`, entries without a date last; merge after S15 |
+| S17 Manual tags | [#42](https://github.com/PrinceNandal/ai_todo/issues/42) | F13 | 5 | Prince | Comma-separated tags saved, shown, clickable filter |
+| S18 AI automatic tags | [#43](https://github.com/PrinceNandal/ai_todo/issues/43) | F16 | 3 | Anush | AI tags only when the user typed none; failure saves without tags |
+
+Docs tasks: D3 `docs/retro.md` ([#44](https://github.com/PrinceNandal/ai_todo/issues/44), everyone), D4 final status in `docs/backlog.md` ([#45](https://github.com/PrinceNandal/ai_todo/issues/45), Vismay).
+
+With these, every backlog feature (F1-F19) has a story.
 
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14 | 13 |
-| Vismay | S2, S5, S7 (+ D1 testing doc) | 9 |
-| Anush | S3, S6, S9, S12, S13 | 11 |
+| Prince | S1, S4, S8, S10, S11, S14, S17 | 18 |
+| Vismay | S2, S5, S7, S15 (+ D1 testing, D4 backlog status) | 11 |
+| Anush | S3, S6, S9, S12, S13, S16, S18 | 16 |
