@@ -229,3 +229,59 @@ def test_suggest_tags_without_key_makes_no_call(monkeypatch, client_class):
 
     assert ai.suggest_tags('Buy books', '') is None
     client_class.assert_not_called()
+
+
+# S19: retry once on a Gemini server error
+
+def server_error():
+    return ai.errors.ServerError(503, {'error': {'code': 503, 'message': 'busy', 'status': 'UNAVAILABLE'}})
+
+
+def test_server_error_then_success_returns_the_answer(generate):
+    generate.side_effect = [server_error(), Mock(text=json.dumps(GOOD))]
+
+    assert ai.parse_quick_add(TEXT, TODAY) == GOOD
+    assert generate.call_count == 2
+
+
+def test_two_server_errors_return_none(generate):
+    generate.side_effect = [server_error(), server_error()]
+
+    assert ai.parse_quick_add(TEXT, TODAY) is None
+    assert generate.call_count == 2
+
+
+def test_client_error_is_not_retried(generate):
+    generate.side_effect = ai.errors.ClientError(
+        400, {'error': {'code': 400, 'message': 'bad key', 'status': 'INVALID_ARGUMENT'}}
+    )
+
+    assert ai.parse_quick_add(TEXT, TODAY) is None
+    assert generate.call_count == 1
+
+
+def test_bad_answer_is_not_retried(generate):
+    answer(generate, 'not json')
+
+    assert ai.parse_quick_add(TEXT, TODAY) is None
+    assert generate.call_count == 1
+
+
+def test_retry_stays_within_the_deadline(monkeypatch, generate):
+    monkeypatch.setattr(ai, 'TIMEOUT_SECONDS', 0.05)
+    release = threading.Event()
+    calls = []
+
+    def error_then_slow(**kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise server_error()
+        release.wait(5)  # the second try hangs
+        return Mock(text=json.dumps(GOOD))
+
+    generate.side_effect = error_then_slow
+    try:
+        assert ai.parse_quick_add(TEXT, TODAY) is None
+        assert len(calls) == 2
+    finally:
+        release.set()
