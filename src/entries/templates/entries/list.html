@@ -51,6 +51,7 @@
           <p class="meta">
             {% if entry.due_date %}Due {{ entry.due_date|date:"D j M Y" }}{% endif %}
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
+            {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
             <span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
             {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI</span>{% endif %}
           </p>
