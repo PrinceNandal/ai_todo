@@ -4,7 +4,7 @@
 
 ## What worked
 
-- **Small stories, one branch and one pull request each.** 18 stories (S1-S18) as GitHub issues with acceptance criteria; every PR closed its issue. Protected `main` meant nothing broke on the main branch.
+- **Small stories, one branch and one pull request each.** 18 stories (S1-S18) planned as GitHub issues with acceptance criteria; every PR closed its issue. Protected `main` meant nothing broke on the main branch.
 - **Tests first-class.** Every story came with tests (141 passing). Tests caught real bugs: a flaky ordering test, a summary being wiped by a title edit, wrong assumptions in our own tests.
 - **One place for AI calls.** All Gemini calls go through `entries/ai.py`, which returns `None` on any failure. When Gemini's free tier failed (often), the app still worked.
 - **Releases as milestones.** v0.1.0 planning, v0.2.0 MVP, v0.3.0 first AI features gave clear checkpoints.
@@ -12,7 +12,7 @@
 
 ## What did not work
 
-- **Merge conflicts.** Parallel stories edited the same files (`views.py`, `list.html`, `base.html`, `test_views.py`) and caused five conflicts (S7, S12, S13, S15, and a stacked PR that lost its base).
+- **Merge conflicts.** Parallel stories edited the same files (`views.py`, `list.html`, `base.html`, `test_views.py`) and caused four merge conflicts (S7, S12, S13, S15). One stacked PR (#31) was closed when its base branch was deleted and had to be opened again.
 - **Branches pushed without pull requests.** Several stories were pushed as branches only, so they waited unnoticed until someone looked.
 - **Merged before clicking through.** Some PRs were merged with "clicked through in the browser" unticked; S11 and S12 still have no manual check.
 - **Unreliable AI service.** Gemini's free tier often answered with a server error, and a call can take up to 10 s.
