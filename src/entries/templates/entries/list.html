@@ -20,6 +20,7 @@
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
             <span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
           </p>
+          <a href="{% url 'entry_edit' entry.pk %}">Edit</a>
           <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="inline">
             {% csrf_token %}
             <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}</button>

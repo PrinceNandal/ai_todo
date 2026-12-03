@@ -20,6 +20,20 @@ def entry_list(request):
     return render(request, 'entries/list.html', {'form': form, 'entries': entries})
 
 
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def entry_edit(request, pk):
+    """Edit page: the add form filled with the entry's current values."""
+    entry = get_object_or_404(Entry, pk=pk)
+    if request.method == 'POST':
+        form = EntryForm(request.POST, instance=entry)
+        if form.is_valid():
+            form.save()
+            return redirect('entry_list')
+    else:
+        form = EntryForm(instance=entry)
+    return render(request, 'entries/edit.html', {'form': form, 'entry': entry})
+
+
 @require_POST
 def entry_toggle(request, pk):
     """Toggle one entry's done state. POST only, so GET never changes it."""

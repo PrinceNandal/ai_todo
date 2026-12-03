@@ -246,3 +246,65 @@ def test_date_and_time_are_kept_when_the_title_is_missing(client):
 
     assert b'value="2026-12-04"' in response.content
     assert b'value="16:00"' in response.content
+
+
+def test_list_has_an_edit_link(client):
+    entry = Entry.objects.create(title='Edit me')
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert f'href="{reverse("entry_edit", args=[entry.pk])}"' in content
+
+
+def test_edit_page_shows_the_current_values_and_cancel(client):
+    entry = Entry.objects.create(
+        title='Go shopping', note='milk', due_date=datetime.date(2026, 12, 4),
+        due_time=datetime.time(16, 0),
+    )
+
+    response = client.get(reverse('entry_edit', args=[entry.pk]))
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert 'value="Go shopping"' in content
+    assert 'milk</textarea>' in content
+    assert 'value="2026-12-04"' in content
+    assert 'value="16:00"' in content
+    assert f'href="{reverse("entry_list")}">Cancel' in content
+
+
+def test_edit_saves_the_changes_and_redirects(client):
+    entry = Entry.objects.create(title='Old title', note='old note', done=True)
+
+    response = client.post(
+        reverse('entry_edit', args=[entry.pk]),
+        {'title': 'New title', 'note': 'new note', 'due_date': '2026-12-05', 'due_time': ''},
+    )
+
+    assert response.status_code == 302
+    assert response.url == reverse('entry_list')
+    entry.refresh_from_db()
+    assert entry.title == 'New title'
+    assert entry.note == 'new note'
+    assert entry.due_date == datetime.date(2026, 12, 5)
+    assert entry.done is True  # editing does not touch the done state
+    assert Entry.objects.count() == 1
+
+
+def test_edit_with_empty_title_shows_error_and_changes_nothing(client):
+    entry = Entry.objects.create(title='Keep me', note='keep note')
+
+    response = client.post(
+        reverse('entry_edit', args=[entry.pk]), {'title': '  ', 'note': 'changed'}
+    )
+
+    assert response.status_code == 200
+    assert b'Please enter a title.' in response.content
+    entry.refresh_from_db()
+    assert entry.title == 'Keep me'
+    assert entry.note == 'keep note'
+
+
+def test_edit_unknown_entry_gives_404(client):
+    assert client.get(reverse('entry_edit', args=[999])).status_code == 404
+    assert client.post(reverse('entry_edit', args=[999]), {'title': 'x'}).status_code == 404
