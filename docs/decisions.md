@@ -20,3 +20,5 @@ One line per decision: date, decision, why, who.
 - 2026-12-03: Story owners (driver): Prince S1, S4; Vismay S2, S5, S7; Anush S3, S6. Why: everyone drives at least two stories. Who: team.
 - 2026-12-03: Stories tracked as GitHub issues #2-#8 (labels mvp / ai / later), not in BMAD's own ticket folders. Why: simple, visible to the grader, PRs close issues automatically. Who: team.
 - 2026-12-03: Added S8 delete (Prince), S9 due date/time in form (Anush), S10 edit (Prince) as issues #14-#16. Why: Prince and Anush finished early while Vismay works on S5/S7; next items in backlog rank order. Who: team.
+- 2026-12-03: Added S11 filter (Prince), S12 priority in form (Anush), S13 AI suggested priority (Anush), S14 AI note summary (Prince, stretch) as #21-#24, plus docs tasks D1 testing.md (Vismay) and D2 ai-reflection.md (everyone) as #25-#26. Why: S8 and S9 done; Vismay still on S5/S7, so he gets the lighter docs task. Who: team.
+- 2026-12-03: Gemini model for the AI features: gemini-2.5-flash (free tier, AI Studio key in .env only). Why: fast, cheap, JSON output; checked with one real request. Who: team.
