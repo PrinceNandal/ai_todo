@@ -23,6 +23,10 @@ def entry_list(request):
                 entry.priority = suggestion or entry.priority
             entry.save()
             form.save_m2m()  # tags can only be stored once the entry exists
+            # The user's own tags always win: the AI only fills an empty field.
+            if not form.cleaned_data['tags']:
+                names = ai.suggest_tags(entry.title, entry.note) or []
+                entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
