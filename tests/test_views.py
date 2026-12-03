@@ -3,7 +3,7 @@ import datetime
 import pytest
 from django.urls import reverse
 
-from entries.models import Entry
+from entries.models import Entry, Tag
 
 pytestmark = pytest.mark.django_db
 
@@ -443,7 +443,7 @@ def test_filter_shows_the_right_entries(client, query, shown, hidden):
 def test_active_filter_link_is_highlighted(client, query, active):
     content = client.get(reverse('entry_list') + query).content.decode()
 
-    assert f'class="active">{active}</a>' in content
+    assert f'class="active">{active} (' in content
     assert content.count('class="active"') == 1
 
 
@@ -453,6 +453,43 @@ def test_empty_filter_says_so(client):
     content = client.get(reverse('entry_list') + '?show=done').content.decode()
 
     assert 'No done entries.' in content
+
+
+def test_filter_links_show_global_open_done_and_all_counts(client):
+    Entry.objects.create(title='Open one')
+    Entry.objects.create(title='Open two')
+    Entry.objects.create(title='Done one', done=True)
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert '>Open (2)</a>' in content
+    assert '>Done (1)</a>' in content
+    assert '>All (3)</a>' in content
+
+
+def test_filter_counts_ignore_search_and_tag(client):
+    tagged_open = Entry.objects.create(title='Matching open')
+    Entry.objects.create(title='Other open')
+    tagged_done = Entry.objects.create(title='Matching done', done=True)
+    tag = Tag.objects.create(name='uni')
+    tagged_open.tags.add(tag)
+    tagged_done.tags.add(tag)
+
+    content = client.get(
+        reverse('entry_list'), {'q': 'Matching', 'tag': 'uni'}
+    ).content.decode()
+
+    assert '>Open (2)</a>' in content
+    assert '>Done (1)</a>' in content
+    assert '>All (3)</a>' in content
+
+
+def test_filter_counts_show_zero_for_an_empty_list(client):
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert '>Open (0)</a>' in content
+    assert '>Done (0)</a>' in content
+    assert '>All (0)</a>' in content
 
 
 @pytest.mark.parametrize(
@@ -504,7 +541,7 @@ def test_search_combines_with_done_filter(client, show, shown, hidden):
     assert 'Open book' not in content
     assert f'value="milk"' in content
     assert f'?q=milk&amp;show={"done" if show == "open" else "open"}' in content
-    assert 'href="/?q=milk">All</a>' in content
+    assert 'href="/?q=milk">All (' in content
 
 
 def test_empty_search_shows_everything(client):

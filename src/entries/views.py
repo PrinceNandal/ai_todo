@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import F, Q
+from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -61,6 +61,13 @@ def entry_list(request):
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
     }
+    context.update(
+        Entry.objects.aggregate(
+            open_count=Count('pk', filter=Q(done=False)),
+            done_count=Count('pk', filter=Q(done=True)),
+            all_count=Count('pk'),
+        )
+    )
     return render(request, 'entries/list.html', context)
 
 
