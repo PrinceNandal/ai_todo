@@ -21,6 +21,15 @@ def entry_list(request):
 
 
 @require_POST
+def entry_toggle(request, pk):
+    """Toggle one entry's done state. POST only, so GET never changes it."""
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.done = not entry.done
+    entry.save()
+    return redirect('entry_list')
+
+
+@require_POST
 def entry_delete(request, pk):
     """Delete one entry. POST only, so opening the URL never deletes anything."""
     get_object_or_404(Entry, pk=pk).delete()
