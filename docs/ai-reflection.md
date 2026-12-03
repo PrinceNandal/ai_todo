@@ -64,4 +64,7 @@
 
 ## Shared conclusion
 
-Pending team discussion.
+- **AI made us fast.** All 14 stories (S1-S14), 122 tests and two releases (v0.2.0 MVP, v0.3.0 AI features) were done on Day 1. Without AI we would have finished the MVP at most.
+- **Tests and review caught what the AI got wrong.** The bugs we found (debug setting, flaky ordering test, summary cleared on a title edit, wrong issue links) were found by tests or by a review step, not by reading the first answer. AI output is a proposal, not a result.
+- **The AI is only as reliable as the service behind it.** Gemini's free tier often failed. Because every AI call goes through `ai.py` and falls back safely, the app never broke. We would design every AI feature like this again.
+- **People must still own the decisions and the checks.** Pull requests were sometimes merged before anyone clicked through them, and an API key was pasted into a chat. Next time: one person clicks through each feature before merging, keys only in `.env`, and we agree who edits which file to avoid merge conflicts.
