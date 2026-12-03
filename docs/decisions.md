@@ -10,3 +10,6 @@ One line per decision: date, decision, why, who.
 - 2026-12-03: Backlog estimates accepted as proposed: 45 points total, MVP 11 points; F15 split into F19 (AI client) + F15. Why: nothing above 8; AI plumbing shared by all AI features. Who: team.
 - 2026-12-03: Team of 3 works on one laptop (mob programming, rotating driver); commits name the driver and pairs with Co-authored-by trailers. Why: one machine available; git history must still show who contributed. Who: team.
 - 2026-12-03: Scope plan: skeleton (F6) on Day 1, rest of MVP in Sprint 1, F19 + F15 in Sprint 2 only if MVP is done. Why: one-laptop capacity is about 4-5 points per sprint. Who: team.
+- 2026-12-03: Django 6.1 + SQLite, server-rendered templates, no JS framework. Why: ORM, migrations, forms, admin and test client built in; matches handout run steps; no DB server; least glue for beginners. Who: team.
+- 2026-12-03: One Django app `entries`; all Gemini calls only in entries/ai.py, returning None on any failure so the view falls back to a plain add. Why: one place to mock in tests; app never breaks because of AI. Who: team.
+- 2026-12-03: Tests with pytest + pytest-django; AI always mocked in tests. Why: short tests, no API cost or flakiness. Who: team.
