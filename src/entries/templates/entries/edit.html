@@ -1,11 +1,15 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
+  <section class="panel">
   <h2>Edit entry</h2>
-  <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form">
+  <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form grid">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Save</button>
-    <a href="{% url 'entry_list' %}">Cancel</a>
+    <div class="form-actions">
+      <button type="submit">Save</button>
+      <a class="button" href="{% url 'entry_list' %}">Cancel</a>
+    </div>
   </form>
+  </section>
 {% endblock %}
