@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from . import ai
 from .forms import EntryForm
 from .models import Entry
 
@@ -11,7 +12,12 @@ def entry_list(request):
     if request.method == 'POST':
         form = EntryForm(request.POST)
         if form.is_valid():
-            form.save()
+            entry = form.save(commit=False)
+            # Medium is the preselected default: only then may the AI suggest.
+            if entry.priority == Entry.Priority.MEDIUM:
+                suggestion = ai.suggest_priority(entry.title, entry.note)
+                entry.priority = suggestion or entry.priority
+            entry.save()
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
