@@ -42,8 +42,9 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 23 | F23 | Show which values the AI chose | Retro: undo an AI choice | 2 | 2 | done (merged) — [PR #64](https://github.com/PrinceNandal/ai_todo/pull/64) |
 | 24 | F24 | Counts in the filter links | Team | 2 | 1 | done (merged) — [PR #66](https://github.com/PrinceNandal/ai_todo/pull/66) |
 | 25 | F25 | Clear all done entries | Team | 2 | 2 | done (merged) — [PR #67](https://github.com/PrinceNandal/ai_todo/pull/67) |
+| 26 | F26 | Cleaner, friendlier UI (cards, buttons, badges, phone layout) | Team: the plain page did not look inviting | 3 | 3 | done (merged) — [PR #74](https://github.com/PrinceNandal/ai_todo/pull/74) |
 
-**Total: 45 points** for F1-F19 (plus 12 points for F20-F25). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
+**Total: 45 points** for F1-F19 (plus 15 points for F20-F26). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
 **Ranking rule:** the MVP comes first, then value per point, respecting dependencies (F9 before F15, F12 before F18, F13 before F16, F19 before any AI feature). The AI path (ranks 12-13) comes before low-value Should items because Sprint 2 on Day 2 is reserved for an AI feature.
 

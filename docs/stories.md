@@ -62,6 +62,7 @@ With these, every backlog feature (F1-F19) has a story.
 | S22 Show which values the AI chose | [#56](https://github.com/PrinceNandal/ai_todo/issues/56) | F23 | 2 | Anush | "AI" mark on AI priority/tags, removed after editing |
 | S23 Counts in the filter links | [#57](https://github.com/PrinceNandal/ai_todo/issues/57) | F24 | 1 | Vismay | "Open (3)", "Done (2)", "All (5)" |
 | S24 Clear all done entries | [#58](https://github.com/PrinceNandal/ai_todo/issues/58) | F25 | 2 | Anush (assigned to Vismay; built by Anush in PR #67) | POST with confirm deletes only done entries |
+| S25 Cleaner, friendlier UI | [#73](https://github.com/PrinceNandal/ai_todo/issues/73) | F26 | 3 | Prince | Cards, real buttons, tab-style filters, coloured badges, works on a phone; CSS only |
 
 Docs task: D5 README with Claude Code and AI setup ([#59](https://github.com/PrinceNandal/ai_todo/issues/59), Prince). Merge order for list.html: S20, then S23, then S24.
 
@@ -71,6 +72,6 @@ Finishing tasks (added 2026-12-03): D6 testing rows for S15-S17, S19, S20, S23 (
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20 | 22 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25 | 25 |
 | Vismay | S2, S5, S7, S15, S23 (+ D1 testing, D4 backlog status, D7 browser checks) | 12 |
 | Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24 | 23 |
