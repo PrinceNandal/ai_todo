@@ -36,12 +36,12 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 19 | F16 | Automatic tags | Handout: AI idea | 2 | 3 | done (merged) — [PR #51](https://github.com/PrinceNandal/ai_todo/pull/51) |
 
 | **Next version (added 2026-12-03 after F1-F19 were done; from the retro and known limitations)** | | | | | | |
-| 20 | F20 | Retry once on a Gemini server error | Retro / testing.md | 3 | 2 | |
-| 21 | F21 | Highlight overdue entries | Team | 3 | 2 | |
-| 22 | F22 | Quick add also suggests priority and tags | testing.md limitation | 3 | 3 | |
-| 23 | F23 | Show which values the AI chose | Retro: undo an AI choice | 2 | 2 | |
-| 24 | F24 | Counts in the filter links | Team | 2 | 1 | |
-| 25 | F25 | Clear all done entries | Team | 2 | 2 | |
+| 20 | F20 | Retry once on a Gemini server error | Retro / testing.md | 3 | 2 | done (merged) — [PR #63](https://github.com/PrinceNandal/ai_todo/pull/63) |
+| 21 | F21 | Highlight overdue entries | Team | 3 | 2 | done (merged) — [PR #61](https://github.com/PrinceNandal/ai_todo/pull/61) |
+| 22 | F22 | Quick add also suggests priority and tags | testing.md limitation | 3 | 3 | done (merged) — [PR #62](https://github.com/PrinceNandal/ai_todo/pull/62) |
+| 23 | F23 | Show which values the AI chose | Retro: undo an AI choice | 2 | 2 | done (merged) — [PR #64](https://github.com/PrinceNandal/ai_todo/pull/64) |
+| 24 | F24 | Counts in the filter links | Team | 2 | 1 | done (merged) — [PR #66](https://github.com/PrinceNandal/ai_todo/pull/66) |
+| 25 | F25 | Clear all done entries | Team | 2 | 2 | done (merged) — [PR #67](https://github.com/PrinceNandal/ai_todo/pull/67) |
 
 **Total: 45 points** for F1-F19 (plus 12 points for F20-F25). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
