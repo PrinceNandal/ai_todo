@@ -23,6 +23,7 @@ Run `pytest` from the repository root. On `main` after S7 was merged (commit `7f
 | S18 | Pass | Mocked tests cover AI tags used, typed tags kept, failure saves without tags; one real `suggest_tags` call (gemini-2.5-flash, 2026-12-03) for "Buy books for the statistics exam" returned `study`, `shopping`, `exam` in 1.1 s. Click through in the browser still to do. |
 | S21 | Pass (tests) | Mocked tests cover both suggestions used, either one failing, no key, and a failed parse; click through in the browser still to do. |
 | S22 | Pass (tests) | Mocked tests cover the mark after AI choices, none for user choices or failures, and removal after saving the edit page; one real quick add (gemini-2.5-flash, 2026-12-03, temporary database, 12.7 s) got a date and AI priority `high` with one mark, while the tag call hit a ServerError and was left unmarked. Click through in the browser still to do. |
+| S24 | Pass (tests) | Tests cover only done entries deleted, the message count, GET returning 405, and the button hidden without done entries; click through in the browser (including the confirm dialog) still to do. |
 
 ## Known bugs and limitations
 
