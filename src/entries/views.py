@@ -64,13 +64,19 @@ def entry_list(request):
 
 def _suggest_priority(entry, context):
     """Take the AI's priority if it has one; the caller saves the entry."""
-    entry.priority = ai.suggest_priority(entry.title, context) or entry.priority
+    suggestion = ai.suggest_priority(entry.title, context)
+    if suggestion:
+        entry.priority = suggestion
+        entry.ai_priority = True
 
 
 def _suggest_tags(entry, context):
     """Give a saved entry the AI's tags, if it has any."""
-    names = ai.suggest_tags(entry.title, context) or []
-    entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+    names = ai.suggest_tags(entry.title, context)
+    if names:
+        entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+        entry.ai_tags = True
+        entry.save(update_fields=['ai_tags', 'updated_at'])
 
 
 @require_POST
@@ -112,6 +118,9 @@ def entry_edit(request, pk):
             # Spaces and line endings (\r\n from the browser) do not count as a change.
             if old_note.split() != form.cleaned_data['note'].split():
                 form.instance.summary = ''  # old summary no longer fits the note
+            # Saving the edit page means the user has checked the AI's choices.
+            form.instance.ai_priority = False
+            form.instance.ai_tags = False
             form.save()
             return redirect('entry_list')
     else:
