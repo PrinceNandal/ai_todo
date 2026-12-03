@@ -309,6 +309,7 @@ def test_edit_unknown_entry_gives_404(client):
     assert client.get(reverse('entry_edit', args=[999])).status_code == 404
     assert client.post(reverse('entry_edit', args=[999]), {'title': 'x'}).status_code == 404
 
+
 def test_add_form_has_priority_select_with_medium_preselected(client):
     form = client.get(reverse('entry_list')).context['form']
 
@@ -341,3 +342,44 @@ def test_invalid_priority_shows_error_and_saves_nothing(client):
     assert response.status_code == 200
     assert response.context['form'].errors['priority'][0] in response.content.decode()
     assert Entry.objects.count() == 0
+
+
+@pytest.mark.parametrize(
+    ('query', 'shown', 'hidden'),
+    [
+        ('?show=open', ['Open task'], ['Done task']),
+        ('?show=done', ['Done task'], ['Open task']),
+        ('', ['Open task', 'Done task'], []),
+        ('?show=banana', ['Open task', 'Done task'], []),
+    ],
+    ids=['open', 'done', 'all', 'unknown value shows all'],
+)
+def test_filter_shows_the_right_entries(client, query, shown, hidden):
+    Entry.objects.create(title='Open task')
+    Entry.objects.create(title='Done task', done=True)
+
+    content = client.get(reverse('entry_list') + query).content.decode()
+
+    for title in shown:
+        assert title in content
+    for title in hidden:
+        assert title not in content
+
+
+@pytest.mark.parametrize(
+    ('query', 'active'),
+    [('?show=open', 'Open'), ('?show=done', 'Done'), ('', 'All'), ('?show=x', 'All')],
+)
+def test_active_filter_link_is_highlighted(client, query, active):
+    content = client.get(reverse('entry_list') + query).content.decode()
+
+    assert f'class="active">{active}</a>' in content
+    assert content.count('class="active"') == 1
+
+
+def test_empty_filter_says_so(client):
+    Entry.objects.create(title='Open task')
+
+    content = client.get(reverse('entry_list') + '?show=done').content.decode()
+
+    assert 'No done entries.' in content
