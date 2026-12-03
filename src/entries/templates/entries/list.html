@@ -27,6 +27,9 @@
     <a href="{% if q %}?q={{ q|urlencode }}&amp;{% else %}?{% endif %}show=done"{% if show == 'done' %} class="active"{% endif %}>Done</a>
     <a href="{% url 'entry_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}"{% if show == 'all' %} class="active"{% endif %}>All</a>
   </nav>
+  {% if tag %}
+    <p class="filter">Tag: <span class="tag">{{ tag }}</span> <a href="{% url 'entry_list' %}">Show all tags</a></p>
+  {% endif %}
 
   {% if entries %}
     <ul class="entries">
@@ -44,6 +47,11 @@
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
             <span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
           </p>
+          {% if entry.tags.all %}
+            <p class="tags">
+              {% for t in entry.tags.all %}<a class="tag" href="?tag={{ t.name|urlencode }}">{{ t.name }}</a> {% endfor %}
+            </p>
+          {% endif %}
           <a href="{% url 'entry_edit' entry.pk %}">Edit</a>
           <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="inline">
             {% csrf_token %}
@@ -65,7 +73,7 @@
     </ul>
   {% else %}
     <p class="empty">
-      {% if q %}No entries match.{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      {% if q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
     </p>
   {% endif %}
 {% endblock %}
