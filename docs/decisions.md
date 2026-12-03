@@ -19,3 +19,4 @@ One line per decision: date, decision, why, who.
 - 2026-12-03: MVP = S1-S5 (F6, F4, F1, F2+F5, F3; 11 pts); Sprint 2 = S6 + S7 (F19, F15; 8 pts); rest stays in backlog without issues. F2 and F5 merged into one story. Why: one-laptop capacity; F5 is checked by the same list page. Who: team.
 - 2026-12-03: Story owners (driver): Prince S1, S4; Vismay S2, S5, S7; Anush S3, S6. Why: everyone drives at least two stories. Who: team.
 - 2026-12-03: Stories tracked as GitHub issues #2-#8 (labels mvp / ai / later), not in BMAD's own ticket folders. Why: simple, visible to the grader, PRs close issues automatically. Who: team.
+- 2026-12-03: Added S8 delete (Prince), S9 due date/time in form (Anush), S10 edit (Prince) as issues #14-#16. Why: Prince and Anush finished early while Vismay works on S5/S7; next items in backlog rank order. Who: team.
