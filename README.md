@@ -9,6 +9,26 @@ Team project for the course. Build a simple **Notes & Todos web application** in
 
 The goal is learning by doing, not a perfect app.
 
+**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok.
+
+## How to run the app
+
+Needs Python 3.12 or newer (`python3 --version`). On Windows use `python` instead of `python3` and `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
+
+```bash
+python3 -m venv .venv                # once: create the virtual environment
+source .venv/bin/activate            # every new terminal
+pip install -r requirements.txt      # once, and after requirements.txt changes
+cp .env.example .env                 # optional: only needed for your own secret key or the AI features
+cd src
+python manage.py migrate             # creates/updates the database (src/db.sqlite3)
+python manage.py runserver           # then open http://127.0.0.1:8000
+```
+
+Run the tests from the repo root (with the venv active): `pytest`
+
+Planning documents: [backlog](docs/backlog.md), [architecture](docs/architecture.md), [stories](docs/stories.md), [decisions](docs/decisions.md).
+
 ## 1. Setup (Thursday 13:30, first workshop block; nothing to prepare in advance)
 
 Check each tool (`code --version`, `git --version`, `python --version`, `node --version`, `uv --version`) and install what is missing: [VS Code](https://code.visualstudio.com) (latest), [Git](https://git-scm.com), [Python 3.11+](https://www.python.org), [Node.js 20+](https://nodejs.org) and [uv](https://docs.astral.sh/uv/getting-started/installation/) (BMAD helper scripts use it).
