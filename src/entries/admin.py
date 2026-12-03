@@ -1,10 +1,13 @@
 from django.contrib import admin
 
-from .models import Entry
+from .models import Entry, Tag
 
 
 @admin.register(Entry)
 class EntryAdmin(admin.ModelAdmin):
     list_display = ['title', 'done', 'due_date', 'due_time', 'priority', 'created_at']
-    list_filter = ['done', 'priority']
+    list_filter = ['done', 'priority', 'tags']
     search_fields = ['title', 'note']
+
+
+admin.site.register(Tag)

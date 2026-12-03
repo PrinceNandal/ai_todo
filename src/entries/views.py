@@ -6,7 +6,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from . import ai
 from .ai import parse_quick_add
 from .forms import EntryForm
-from .models import Entry
+from .models import Entry, Tag
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
@@ -21,21 +21,28 @@ def entry_list(request):
                 suggestion = ai.suggest_priority(entry.title, entry.note)
                 entry.priority = suggestion or entry.priority
             entry.save()
+            form.save_m2m()  # tags can only be stored once the entry exists
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
         form = EntryForm()
     # Filter from the links above the list: ?show=open, ?show=done, anything else = all.
     show = request.GET.get('show')
-    entries = Entry.objects.all()
+    entries = Entry.objects.prefetch_related('tags')
     if show == 'open':
         entries = entries.filter(done=False)
     elif show == 'done':
         entries = entries.filter(done=True)
     else:
         show = 'all'
+    # Clicking a tag: ?tag=uni shows only entries with that tag.
+    tag = request.GET.get('tag', '').strip().lower()
+    if tag:
+        entries = entries.filter(tags__name=tag)
     return render(
-        request, 'entries/list.html', {'form': form, 'entries': entries, 'show': show}
+        request,
+        'entries/list.html',
+        {'form': form, 'entries': entries, 'show': show, 'tag': tag},
     )
 
 

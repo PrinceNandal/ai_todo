@@ -1,9 +1,16 @@
 from django import forms
 
-from .models import Entry
+from .models import Entry, Tag
 
 
 class EntryForm(forms.ModelForm):
+    # Typed as text ("uni, shopping"), stored as Tag rows; see clean_tags and _save_m2m.
+    tags = forms.CharField(
+        required=False,
+        max_length=300,
+        help_text='Comma-separated, for example: uni, shopping',
+    )
+
     class Meta:
         model = Entry
         fields = ['title', 'note', 'due_date', 'due_time', 'priority']
@@ -18,7 +25,28 @@ class EntryForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['priority'].required = False
+        if self.instance.pk:
+            self.initial['tags'] = ', '.join(t.name for t in self.instance.tags.all())
 
     def clean_priority(self):
         # Nothing sent: keep what the entry has (Medium for a new one).
         return self.cleaned_data['priority'] or self.instance.priority
+
+    def clean_tags(self):
+        """'Uni, shopping,, uni' -> ['uni', 'shopping']: lower case, no empties, no duplicates."""
+        names = []
+        for part in self.cleaned_data['tags'].split(','):
+            name = part.strip().lower()
+            if len(name) > Tag.MAX_LENGTH:
+                raise forms.ValidationError(
+                    f'Each tag can have at most {Tag.MAX_LENGTH} characters.'
+                )
+            if name and name not in names:
+                names.append(name)
+        return names
+
+    def _save_m2m(self):
+        # Runs on form.save(), or on form.save_m2m() after save(commit=False).
+        super()._save_m2m()
+        tags = [Tag.objects.get_or_create(name=name)[0] for name in self.cleaned_data['tags']]
+        self.instance.tags.set(tags)
