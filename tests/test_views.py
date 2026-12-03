@@ -89,6 +89,53 @@ def test_list_shows_open_entries_first_then_newest(client):
     assert content.index('New open') < content.index('Old open') < content.index('Finished')
 
 
+def test_list_has_done_and_undo_buttons(client):
+    open_entry = Entry.objects.create(title='Open entry')
+    done_entry = Entry.objects.create(title='Done entry', done=True)
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert reverse('entry_toggle', args=[open_entry.pk]) in content
+    assert reverse('entry_toggle', args=[done_entry.pk]) in content
+    assert '>Done</button>' in content
+    assert '>Undo</button>' in content
+    assert 'class="entry done"' in content
+
+
+def test_toggle_flips_done_state_both_ways_and_redirects(client):
+    entry = Entry.objects.create(title='Toggle me')
+
+    response = client.post(reverse('entry_toggle', args=[entry.pk]))
+
+    assert response.status_code == 302
+    assert response.url == reverse('entry_list')
+    entry.refresh_from_db()
+    assert entry.done is True
+
+    response = client.post(reverse('entry_toggle', args=[entry.pk]))
+
+    assert response.status_code == 302
+    assert response.url == reverse('entry_list')
+    entry.refresh_from_db()
+    assert entry.done is False
+
+
+def test_toggle_unknown_entry_gives_404(client):
+    response = client.post(reverse('entry_toggle', args=[999]))
+
+    assert response.status_code == 404
+
+
+def test_get_on_toggle_url_changes_nothing(client):
+    entry = Entry.objects.create(title='Still open')
+
+    response = client.get(reverse('entry_toggle', args=[entry.pk]))
+
+    assert response.status_code == 405
+    entry.refresh_from_db()
+    assert entry.done is False
+
+
 def test_long_note_is_shortened_in_the_list(client):
     Entry.objects.create(title='Long', note='word ' * 100)
 
