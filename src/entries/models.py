@@ -1,6 +1,20 @@
 from django.db import models
 
 
+class Tag(models.Model):
+    """A short lower-case label such as "uni" or "shopping" (S17)."""
+
+    MAX_LENGTH = 30
+
+    name = models.CharField(max_length=MAX_LENGTH, unique=True)
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class Entry(models.Model):
     """One item in the list: a todo with an optional longer note."""
 
@@ -18,6 +32,7 @@ class Entry(models.Model):
     priority = models.CharField(
         max_length=10, choices=Priority.choices, default=Priority.MEDIUM
     )
+    tags = models.ManyToManyField(Tag, blank=True, related_name='entries')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
