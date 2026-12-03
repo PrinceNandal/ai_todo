@@ -7,7 +7,7 @@ import threading
 from datetime import date, time
 
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +130,20 @@ def _ask_gemini(prompt):
     model = os.getenv('GEMINI_MODEL', '').strip()
     if not key or not model:
         return None
-    return _with_deadline(lambda: _call_gemini(key, model, prompt))
+    # The retry runs inside the deadline, so the whole call still stops after 10 s.
+    return _with_deadline(lambda: _call_with_one_retry(key, model, prompt))
+
+
+def _call_with_one_retry(key, model, prompt):
+    """Gemini's free tier often answers 5xx (busy): try once more, then give up.
+
+    Other errors (bad key, bad request) are not retried: a second try would fail too.
+    """
+    try:
+        return _call_gemini(key, model, prompt)
+    except errors.ServerError:
+        logger.info('Gemini server error, trying once more')
+        return _call_gemini(key, model, prompt)
 
 
 def _call_gemini(key, model, prompt):

@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Tag(models.Model):
@@ -47,6 +48,22 @@ class Entry(models.Model):
     @property
     def has_long_note(self):
         return len(self.note) >= self.LONG_NOTE
+
+    def overdue_at(self, now):
+        """True if the entry is open and its due date (and time) is before `now`.
+
+        `now` is a local (Europe/Berlin) datetime. A date without a time counts
+        as due at the end of that day.
+        """
+        if self.done or self.due_date is None:
+            return False
+        if self.due_date != now.date():
+            return self.due_date < now.date()
+        return self.due_time is not None and self.due_time < now.time()
+
+    @property
+    def is_overdue(self):
+        return self.overdue_at(timezone.localtime())
 
     def __str__(self):
         return self.title
