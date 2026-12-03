@@ -19,14 +19,12 @@ def entry_list(request):
             entry = form.save(commit=False)
             # Medium is the preselected default: only then may the AI suggest.
             if entry.priority == Entry.Priority.MEDIUM:
-                suggestion = ai.suggest_priority(entry.title, entry.note)
-                entry.priority = suggestion or entry.priority
+                _suggest_priority(entry, entry.note)
             entry.save()
             form.save_m2m()  # tags can only be stored once the entry exists
             # The user's own tags always win: the AI only fills an empty field.
             if not form.cleaned_data['tags']:
-                names = ai.suggest_tags(entry.title, entry.note) or []
-                entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+                _suggest_tags(entry, entry.note)
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
@@ -64,6 +62,17 @@ def entry_list(request):
     return render(request, 'entries/list.html', context)
 
 
+def _suggest_priority(entry, context):
+    """Take the AI's priority if it has one; the caller saves the entry."""
+    entry.priority = ai.suggest_priority(entry.title, context) or entry.priority
+
+
+def _suggest_tags(entry, context):
+    """Give a saved entry the AI's tags, if it has any."""
+    names = ai.suggest_tags(entry.title, context) or []
+    entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+
+
 @require_POST
 def entry_quick_add(request):
     """Create an entry from natural language, falling back to the raw text."""
@@ -80,11 +89,15 @@ def entry_quick_add(request):
         Entry.objects.create(title=text)
         messages.info(request, 'AI was not used; the text was saved as-is.')
     else:
-        Entry.objects.create(
+        entry = Entry(
             title=parsed['title'],
             due_date=parsed['due_date'],
             due_time=parsed['due_time'],
         )
+        # The typed text is the context: the short title may drop words like "urgent".
+        _suggest_priority(entry, text)
+        entry.save()
+        _suggest_tags(entry, text)
     return redirect('entry_list')
 
 
