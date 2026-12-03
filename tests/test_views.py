@@ -102,3 +102,38 @@ def test_empty_list_shows_friendly_message(client):
     response = client.get(reverse('entry_list'))
 
     assert b'Nothing here yet' in response.content
+
+
+def test_delete_removes_only_that_entry(client):
+    keep = Entry.objects.create(title='Keep')
+    remove = Entry.objects.create(title='Remove')
+
+    response = client.post(reverse('entry_delete', args=[remove.pk]))
+
+    assert response.status_code == 302
+    assert response.url == reverse('entry_list')
+    assert list(Entry.objects.all()) == [keep]
+
+
+def test_delete_unknown_entry_gives_404(client):
+    response = client.post(reverse('entry_delete', args=[999]))
+
+    assert response.status_code == 404
+
+
+def test_get_on_delete_url_deletes_nothing(client):
+    entry = Entry.objects.create(title='Still here')
+
+    response = client.get(reverse('entry_delete', args=[entry.pk]))
+
+    assert response.status_code == 405
+    assert Entry.objects.filter(pk=entry.pk).exists()
+
+
+def test_list_has_a_delete_button_with_confirm(client):
+    entry = Entry.objects.create(title='Has a button')
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert reverse('entry_delete', args=[entry.pk]) in content
+    assert "confirm('Delete this entry?')" in content
