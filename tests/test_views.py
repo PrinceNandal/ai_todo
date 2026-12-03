@@ -534,3 +534,56 @@ def test_editing_only_the_title_keeps_the_summary(client):
 
     entry.refresh_from_db()
     assert entry.summary == 'Old summary.'
+
+
+def titles(client, query):
+    response = client.get(reverse('entry_list') + query)
+    return [entry.title for entry in response.context['entries']]
+
+
+@pytest.fixture
+def dated_entries():
+    day = datetime.date(2026, 12, 10)
+    Entry.objects.create(title='later', due_date=day + datetime.timedelta(days=5))
+    Entry.objects.create(title='soon 16h', due_date=day, due_time=datetime.time(16, 0))
+    Entry.objects.create(title='soon 9h', due_date=day, due_time=datetime.time(9, 0))
+    Entry.objects.create(title='soon no time', due_date=day)
+    Entry.objects.create(title='undated')
+    Entry.objects.create(title='done early', done=True, due_date=day - datetime.timedelta(days=5))
+
+
+NEWEST = ['undated', 'soon no time', 'soon 9h', 'soon 16h', 'later', 'done early']
+BY_DUE = ['soon 9h', 'soon 16h', 'soon no time', 'later', 'undated', 'done early']
+
+
+@pytest.mark.parametrize(
+    ('query', 'expected'),
+    [('', NEWEST), ('?sort=banana', NEWEST), ('?sort=due', BY_DUE)],
+    ids=['default', 'unknown', 'due'],
+)
+def test_sort_order(client, dated_entries, query, expected):
+    assert titles(client, query) == expected
+
+
+def test_sort_works_together_with_the_filter(client, dated_entries):
+    assert titles(client, '?show=open&sort=due') == BY_DUE[:-1]
+
+
+def test_sort_and_filter_links_keep_each_other_and_other_parameters(client):
+    content = client.get(reverse('entry_list') + '?show=open&sort=due&q=milk').content.decode()
+
+    # Filter links keep the sort, sort links keep the filter; both keep a search.
+    assert 'href="?show=done&amp;sort=due&amp;q=milk"' in content
+    assert 'href="?sort=due&amp;q=milk"' in content
+    assert 'href="?show=open&amp;q=milk"' in content
+
+
+@pytest.mark.parametrize(
+    ('query', 'current'),
+    [('', 'Newest'), ('?sort=due', 'Due date'), ('?sort=x', 'Newest')],
+)
+def test_current_sort_link_is_highlighted(client, query, current):
+    content = client.get(reverse('entry_list') + query).content.decode()
+
+    assert f'class="current">{current}</a>' in content
+    assert content.count('class="current"') == 1

@@ -16,9 +16,14 @@
 
   <nav class="filter">
     Show:
-    <a href="?show=open"{% if show == 'open' %} class="active"{% endif %}>Open</a>
-    <a href="?show=done"{% if show == 'done' %} class="active"{% endif %}>Done</a>
-    <a href="{% url 'entry_list' %}"{% if show == 'all' %} class="active"{% endif %}>All</a>
+    <a href="{% querystring show='open' %}"{% if show == 'open' %} class="active"{% endif %}>Open</a>
+    <a href="{% querystring show='done' %}"{% if show == 'done' %} class="active"{% endif %}>Done</a>
+    <a href="{% querystring show=None %}"{% if show == 'all' %} class="active"{% endif %}>All</a>
+  </nav>
+  <nav class="filter">
+    Sort:
+    <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current"{% endif %}>Newest</a>
+    <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current"{% endif %}>Due date</a>
   </nav>
 
   {% if entries %}
