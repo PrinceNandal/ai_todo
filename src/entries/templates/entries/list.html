@@ -14,11 +14,18 @@
     <button type="submit">Add</button>
   </form>
 
+  <form method="get" action="{% url 'entry_list' %}" class="search-form">
+    <label for="entry-search">Search entries</label>
+    <input id="entry-search" type="search" name="q" value="{{ q }}">
+    {% if show != 'all' %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+    <button type="submit">Search</button>
+  </form>
+
   <nav class="filter">
     Show:
-    <a href="?show=open"{% if show == 'open' %} class="active"{% endif %}>Open</a>
-    <a href="?show=done"{% if show == 'done' %} class="active"{% endif %}>Done</a>
-    <a href="{% url 'entry_list' %}"{% if show == 'all' %} class="active"{% endif %}>All</a>
+    <a href="{% if q %}?q={{ q|urlencode }}&amp;{% else %}?{% endif %}show=open"{% if show == 'open' %} class="active"{% endif %}>Open</a>
+    <a href="{% if q %}?q={{ q|urlencode }}&amp;{% else %}?{% endif %}show=done"{% if show == 'done' %} class="active"{% endif %}>Done</a>
+    <a href="{% url 'entry_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}"{% if show == 'all' %} class="active"{% endif %}>All</a>
   </nav>
 
   {% if entries %}
@@ -58,7 +65,7 @@
     </ul>
   {% else %}
     <p class="empty">
-      {% if show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      {% if q %}No entries match.{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
     </p>
   {% endif %}
 {% endblock %}

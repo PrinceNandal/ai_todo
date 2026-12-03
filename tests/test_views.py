@@ -455,6 +455,78 @@ def test_empty_filter_says_so(client):
     assert 'No done entries.' in content
 
 
+@pytest.mark.parametrize(
+    ('field', 'value'),
+    [('title', 'Shopping list'), ('note', 'Buy milk')],
+    ids=['title', 'note'],
+)
+def test_search_matches_title_or_note(client, field, value):
+    Entry.objects.create(title='Shopping list', note='weekly')
+    Entry.objects.create(title='Call mum', note='Buy milk')
+    Entry.objects.create(title='Read book', note='evening')
+
+    content = client.get(reverse('entry_list'), {'q': value}).content.decode()
+
+    assert value in content
+    expected_title = 'Shopping list' if field == 'title' else 'Call mum'
+    assert expected_title in content
+    assert 'Read book' not in content
+    assert f'value="{value}"' in content
+
+
+def test_search_is_case_insensitive(client):
+    Entry.objects.create(title='Call Mum', note='Buy Milk')
+
+    content = client.get(reverse('entry_list'), {'q': 'mILk'}).content.decode()
+
+    assert 'Call Mum' in content
+    assert 'value="mILk"' in content
+
+
+@pytest.mark.parametrize(
+    ('show', 'shown', 'hidden'),
+    [
+        ('open', 'Open milk', 'Done milk'),
+        ('done', 'Done milk', 'Open milk'),
+    ],
+)
+def test_search_combines_with_done_filter(client, show, shown, hidden):
+    Entry.objects.create(title='Open milk')
+    Entry.objects.create(title='Done milk', done=True)
+    Entry.objects.create(title='Open book')
+
+    content = client.get(
+        reverse('entry_list'), {'q': 'milk', 'show': show}
+    ).content.decode()
+
+    assert shown in content
+    assert hidden not in content
+    assert 'Open book' not in content
+    assert f'value="milk"' in content
+    assert f'?q=milk&amp;show={"done" if show == "open" else "open"}' in content
+    assert 'href="/?q=milk">All</a>' in content
+
+
+def test_empty_search_shows_everything(client):
+    Entry.objects.create(title='Open task')
+    Entry.objects.create(title='Done task', done=True)
+
+    content = client.get(reverse('entry_list'), {'q': ''}).content.decode()
+
+    assert 'Open task' in content
+    assert 'Done task' in content
+    assert 'No entries match.' not in content
+
+
+def test_search_without_matches_shows_message(client):
+    Entry.objects.create(title='Shopping', note='milk')
+
+    content = client.get(reverse('entry_list'), {'q': 'missing'}).content.decode()
+
+    assert 'No entries match.' in content
+    assert 'Shopping' not in content
+
+
 # S14: AI summary of long notes (the AI is always mocked)
 
 LONG_NOTE = 'word ' * 70  # 350 characters
