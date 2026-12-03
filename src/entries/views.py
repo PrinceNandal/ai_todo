@@ -16,8 +16,18 @@ def entry_list(request):
             return redirect('entry_list')
     else:
         form = EntryForm()
+    # Filter from the links above the list: ?show=open, ?show=done, anything else = all.
+    show = request.GET.get('show')
     entries = Entry.objects.all()
-    return render(request, 'entries/list.html', {'form': form, 'entries': entries})
+    if show == 'open':
+        entries = entries.filter(done=False)
+    elif show == 'done':
+        entries = entries.filter(done=True)
+    else:
+        show = 'all'
+    return render(
+        request, 'entries/list.html', {'form': form, 'entries': entries, 'show': show}
+    )
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
