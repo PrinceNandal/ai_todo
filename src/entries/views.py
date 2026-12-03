@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -41,8 +42,12 @@ def entry_edit(request, pk):
     """Edit page: the add form filled with the entry's current values."""
     entry = get_object_or_404(Entry, pk=pk)
     if request.method == 'POST':
+        old_note = entry.note
         form = EntryForm(request.POST, instance=entry)
         if form.is_valid():
+            # Spaces and line endings (\r\n from the browser) do not count as a change.
+            if old_note.split() != form.cleaned_data['note'].split():
+                form.instance.summary = ''  # old summary no longer fits the note
             form.save()
             return redirect('entry_list')
     else:
@@ -56,6 +61,20 @@ def entry_toggle(request, pk):
     entry = get_object_or_404(Entry, pk=pk)
     entry.done = not entry.done
     entry.save()
+    return redirect('entry_list')
+
+
+@require_POST
+def entry_summarize(request, pk):
+    """Ask the AI for a short summary of a long note and store it."""
+    entry = get_object_or_404(Entry, pk=pk)
+    if entry.has_long_note:
+        summary = ai.summarize_note(entry.note)
+        if summary is None:
+            messages.info(request, 'Summary not available right now. Please try again later.')
+        else:
+            entry.summary = summary
+            entry.save(update_fields=['summary', 'updated_at'])
     return redirect('entry_list')
 
 
