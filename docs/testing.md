@@ -1,8 +1,8 @@
 # Testing
 
-Run `pytest` from the repository root. On `main` after S7 was merged (commit `7f3f533`), all 122 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
+Run `pytest` from the repository root. On `main` after S22 was merged (commit `1d04b5d`), all 204 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
-## Manual acceptance checks (S1-S14)
+## Acceptance checks
 
 | Story | Result | Evidence |
 |---|---|---|
@@ -20,9 +20,15 @@ Run `pytest` from the repository root. On `main` after S7 was merged (commit `7f
 | S12 | Pass (tests) | Priority select, default Medium, invalid value covered by tests; checked with HTTP requests by Anush. |
 | S13 | Pass | Tests cover user choice wins and fallback to Medium; real Gemini call answered `low` (8.9 s), one call failed and fell back (PR #33). |
 | S14 | Pass | Tests cover button only for long notes, saved summary, failure message; real Gemini call returned a correct one-sentence summary after one ServerError (PR #34). |
+| S15 | Pass (tests) | 8 tests: title or note matches, case ignored, works with the open/done filter, empty search shows all, "no matches" message. Click through in the browser still to do. |
+| S16 | Pass (tests) | Tests cover due-date order with undated entries last, newest order, sort kept together with filter, search and tag, current link highlighted. Click through in the browser still to do. |
+| S17 | Pass (tests) | 11 tests in `tests/test_tags.py`: comma-separated tags saved lower-case without duplicates, too-long tag rejected, tags shown and clickable as a filter, edit page keeps them. Click through in the browser still to do. |
 | S18 | Pass | Mocked tests cover AI tags used, typed tags kept, failure saves without tags; one real `suggest_tags` call (gemini-2.5-flash, 2026-12-03) for "Buy books for the statistics exam" returned `study`, `shopping`, `exam` in 1.1 s. Click through in the browser still to do. |
+| S19 | Pass | Tests: a ServerError then success returns the answer, two ServerErrors return `None`, client errors and bad answers are not retried, the retry stays within the 10 s deadline. Three real calls (gemini-2.5-flash, 2026-12-03) all worked. |
+| S20 | Pass (tests) | Parametrized rules test (past date, today with past/future time, no date, done entries) in Berlin time, and a list test that only overdue entries get the mark. Click through in the browser still to do. |
 | S21 | Pass (tests) | Mocked tests cover both suggestions used, either one failing, no key, and a failed parse; click through in the browser still to do. |
 | S22 | Pass (tests) | Mocked tests cover the mark after AI choices, none for user choices or failures, and removal after saving the edit page; one real quick add (gemini-2.5-flash, 2026-12-03, temporary database, 12.7 s) got a date and AI priority `high` with one mark, while the tag call hit a ServerError and was left unmarked. Click through in the browser still to do. |
+| S23 | Pass (tests) | Tests: links show global Open/Done/All counts, counts ignore search and tag, zero counts on an empty list. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 
