@@ -1,0 +1,11 @@
+{% extends "entries/base.html" %}
+
+{% block content %}
+  <h2>Edit entry</h2>
+  <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+    <a href="{% url 'entry_list' %}">Cancel</a>
+  </form>
+{% endblock %}
