@@ -1,0 +1,54 @@
+# Backlog
+
+Notes & Todos web app: single user, no login, one list of entries (a todo with an optional longer note).
+
+Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). Rank: 1 = build first.
+
+> **Status: agreed by the team on 2026-12-03** (analyst agent proposed, team accepted without changes).
+> Assumptions: Django or a similar framework with an ORM; 1 point is about 30 minutes for one person with AI help.
+> Capacity: 3 people on one laptop (mob programming), about 4-5 points per 105-minute sprint. Plan: skeleton (F6) on Day 1, rest of the MVP in Sprint 1, F19 + F15 in Sprint 2 if the MVP is done.
+
+## Features
+
+| Rank | ID | Feature | Source | Value | Points | Final status |
+|---|---|---|---|---|---|---|
+| **Must (MVP): 11 points** | | | | | | |
+| 1 | F6 | Runs locally in the browser: project skeleton, base page | Handout: web app | 5 | 3 | |
+| 2 | F4 | Store entries in a database (entry model + migration) | Handout: persistent storage | 5 | 2 | |
+| 3 | F1 | Add an entry: title, optional note text | Handout: input | 5 | 2 | |
+| 4 | F2 | List all entries on the home page | Handout: list | 5 | 1 | |
+| 5 | F5 | Saved entries shown automatically when the app starts | Handout: shown on start | 5 | 1 | |
+| 6 | F3 | Mark an entry as done (and undo) | Handout: mark as done | 5 | 2 | |
+| **Should: 18 points** | | | | | | |
+| 7 | F8 | Delete an entry | Team | 4 | 1 | |
+| 8 | F9 | Due date and time on an entry | Team (needed by F15) | 4 | 2 | |
+| 9 | F7 | Edit an entry | Team | 3 | 2 | |
+| 10 | F10 | Filter: open / done / all | Team | 3 | 2 | |
+| 11 | F12 | Priority: low / medium / high | Team (needed by F18) | 3 | 2 | |
+| 16 | F14 | Search entries by text | Team | 2 | 2 | |
+| 17 | F11 | Sort by due date or creation date | Team | 2 | 2 | |
+| 18 | F13 | Manual tags | Team (needed by F16) | 2 | 5 | |
+| **Bonus: AI: 16 points** | | | | | | |
+| 12 | F19 | AI client: Gemini call, key from `.env`, fallback when missing or failing | Split from F15 (shared by F15-F18) | 3 | 3 | |
+| 13 | F15 | Natural-language quick add: "shopping tomorrow at 4 p.m." becomes an entry with title, date and time | Handout: AI example | 4 | 5 | |
+| 14 | F17 | Summary of a long note | Handout: AI idea | 3 | 3 | |
+| 15 | F18 | Suggested priority | Handout: AI idea | 2 | 2 | |
+| 19 | F16 | Automatic tags | Handout: AI idea | 2 | 3 | |
+
+**Total: 45 points.** Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
+
+**Ranking rule:** the MVP comes first, then value per point, respecting dependencies (F9 before F15, F12 before F18, F13 before F16, F19 before any AI feature). The AI path (ranks 12-13) comes before low-value Should items because Sprint 2 on Day 2 is reserved for an AI feature.
+
+## Out of scope
+
+User accounts and login, sharing, reminders and notifications, mobile app, deployment.
+
+## Project requirements (from the handout; not features, but checked before submission)
+
+- R1 `README.md` with run instructions (create venv, install, migrate, start server) and `requirements.txt`
+- R2 Automated tests in `tests/`, plus `docs/testing.md` with acceptance checklist, results and known bugs
+- R3 Docs: `architecture.md`, `stories.md`, `decisions.md`, `retro.md`, `ai-reflection.md` (every member contributes)
+- R4 API keys only in `.env`; never commit `.env`, `.venv` or `db.sqlite3`
+- R5 App works without an AI key (AI features fall back to a normal add)
+- R6 One story = one branch = one pull request, reviewed by a teammate
+- R7 Submit by Fri 18 Dec 2026, 23:59 on Moodle (ZIP with `.git`, or repo link); name all team members
