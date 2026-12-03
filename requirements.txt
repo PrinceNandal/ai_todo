@@ -1,0 +1,5 @@
+Django==6.1.4
+python-dotenv==1.2.4
+google-genai==3.7.0
+pytest==9.2.0
+pytest-django==4.14.0
