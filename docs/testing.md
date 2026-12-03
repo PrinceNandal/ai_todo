@@ -20,11 +20,13 @@ Run `pytest` from the repository root. On `main` after S7 was merged (commit `7f
 | S12 | Pass (tests) | Priority select, default Medium, invalid value covered by tests; checked with HTTP requests by Anush. |
 | S13 | Pass | Tests cover user choice wins and fallback to Medium; real Gemini call answered `low` (8.9 s), one call failed and fell back (PR #33). |
 | S14 | Pass | Tests cover button only for long notes, saved summary, failure message; real Gemini call returned a correct one-sentence summary after one ServerError (PR #34). |
+| S18 | Pass | Mocked tests cover AI tags used, typed tags kept, failure saves without tags; one real `suggest_tags` call (gemini-2.5-flash, 2026-12-03) for "Buy books for the statistics exam" returned `study`, `shopping`, `exam` in 1.1 s. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 
 - Gemini (free tier) often answers with a ServerError. The app then falls back (raw text, Medium priority, "summary not available"), but the AI features feel unreliable.
-- An AI call can make adding an entry take up to 10 s (deadline in `ai.py`).
+- An AI call can take up to 10 s (deadline in `ai.py`). Adding an entry with default priority and no tags makes two calls, so it can take up to 20 s.
+- AI tags are suggested only by the normal add form, not by quick add or the edit page.
 - Picking Medium on purpose looks the same as keeping the default, so the AI may change it (S13).
 - Quick add does not fill priority or note; S13's suggestion is only used by the normal add form.
 - Title, note and quick-add text are sent to Google when a key is configured.
