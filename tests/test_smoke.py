@@ -1,6 +1,8 @@
+import pytest
 from django.urls import reverse
 
 
+@pytest.mark.django_db
 def test_home_page_loads(client):
     response = client.get(reverse('entry_list'))
 

@@ -6,5 +6,24 @@
     {{ form.as_p }}
     <button type="submit">Add</button>
   </form>
-  <p>Entries will appear here.</p>
+
+  {% if entries %}
+    <ul class="entries">
+      {% for entry in entries %}
+        <li class="entry{% if entry.done %} done{% endif %}">
+          <strong class="title">{{ entry.title }}</strong>
+          {% if entry.note %}
+            <p class="note">{{ entry.note|truncatechars:120 }}</p>
+          {% endif %}
+          <p class="meta">
+            {% if entry.due_date %}Due {{ entry.due_date|date:"D j M Y" }}{% endif %}
+            {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
+            <span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">Nothing here yet. Add your first entry above.</p>
+  {% endif %}
 {% endblock %}

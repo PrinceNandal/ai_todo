@@ -2,11 +2,12 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
 from .forms import EntryForm
+from .models import Entry
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
 def entry_list(request):
-    """Home page with the add form. S4 (#5) adds the list of entries."""
+    """Home page: the add form and every saved entry (open first, newest first)."""
     if request.method == 'POST':
         form = EntryForm(request.POST)
         if form.is_valid():
@@ -15,4 +16,5 @@ def entry_list(request):
             return redirect('entry_list')
     else:
         form = EntryForm()
-    return render(request, 'entries/list.html', {'form': form})
+    entries = Entry.objects.all()
+    return render(request, 'entries/list.html', {'form': form, 'entries': entries})

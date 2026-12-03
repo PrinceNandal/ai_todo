@@ -1,3 +1,5 @@
+import datetime
+
 import pytest
 from django.urls import reverse
 
@@ -54,3 +56,49 @@ def test_too_long_title_creates_nothing(client):
 
     assert response.status_code == 200
     assert Entry.objects.count() == 0
+
+
+def test_list_shows_saved_entries_with_details(client):
+    Entry.objects.create(
+        title='Go shopping',
+        note='Milk and bread',
+        due_date=datetime.date(2026, 12, 4),
+        due_time=datetime.time(16, 0),
+        priority=Entry.Priority.HIGH,
+    )
+    Entry.objects.create(title='Call mum')
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert 'Go shopping' in content
+    assert 'Milk and bread' in content
+    assert 'Fri 4 Dec 2026' in content
+    assert '16:00' in content
+    assert 'High priority' in content
+    assert 'Call mum' in content
+    assert 'Nothing here yet' not in content
+
+
+def test_list_shows_open_entries_first_then_newest(client):
+    Entry.objects.create(title='Old open')
+    Entry.objects.create(title='Finished', done=True)
+    Entry.objects.create(title='New open')
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert content.index('New open') < content.index('Old open') < content.index('Finished')
+
+
+def test_long_note_is_shortened_in_the_list(client):
+    Entry.objects.create(title='Long', note='word ' * 100)
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert 'word ' * 100 not in content
+    assert '…' in content
+
+
+def test_empty_list_shows_friendly_message(client):
+    response = client.get(reverse('entry_list'))
+
+    assert b'Nothing here yet' in response.content
