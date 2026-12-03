@@ -308,3 +308,36 @@ def test_edit_with_empty_title_shows_error_and_changes_nothing(client):
 def test_edit_unknown_entry_gives_404(client):
     assert client.get(reverse('entry_edit', args=[999])).status_code == 404
     assert client.post(reverse('entry_edit', args=[999]), {'title': 'x'}).status_code == 404
+
+def test_add_form_has_priority_select_with_medium_preselected(client):
+    form = client.get(reverse('entry_list')).context['form']
+
+    html = str(form['priority'])
+    assert html.startswith('<select')
+    assert [value for value, _ in form.fields['priority'].choices] == ['low', 'medium', 'high']
+    assert '<option value="medium" selected>' in html
+
+
+@pytest.mark.parametrize('priority', ['low', 'medium', 'high'])
+def test_chosen_priority_is_saved_and_shown(client, priority):
+    response = client.post(
+        reverse('entry_list'), {'title': 'Task', 'priority': priority}, follow=True
+    )
+
+    assert Entry.objects.get().priority == priority
+    assert f'class="priority priority-{priority}"' in response.content.decode()
+
+
+@pytest.mark.parametrize('data', [{}, {'priority': ''}], ids=['missing', 'empty'])
+def test_priority_defaults_to_medium(client, data):
+    client.post(reverse('entry_list'), {'title': 'Task', **data})
+
+    assert Entry.objects.get().priority == 'medium'
+
+
+def test_invalid_priority_shows_error_and_saves_nothing(client):
+    response = client.post(reverse('entry_list'), {'title': 'Bad', 'priority': 'urgent'})
+
+    assert response.status_code == 200
+    assert response.context['form'].errors['priority'][0] in response.content.decode()
+    assert Entry.objects.count() == 0
