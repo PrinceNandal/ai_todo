@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -26,9 +27,11 @@ def entry_list(request):
             return redirect('entry_list')
     else:
         form = EntryForm()
-    # Filter from the links above the list: ?show=open, ?show=done, anything else = all.
+    q = request.GET.get('q', '').strip()
     show = request.GET.get('show')
     entries = Entry.objects.prefetch_related('tags')
+    if q:
+        entries = entries.filter(Q(title__icontains=q) | Q(note__icontains=q))
     if show == 'open':
         entries = entries.filter(done=False)
     elif show == 'done':
@@ -42,7 +45,7 @@ def entry_list(request):
     return render(
         request,
         'entries/list.html',
-        {'form': form, 'entries': entries, 'show': show, 'tag': tag},
+        {'form': form, 'entries': entries, 'show': show, 'q': q, 'tag': tag},
     )
 
 
