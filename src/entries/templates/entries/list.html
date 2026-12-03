@@ -1,6 +1,13 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
+  <form method="post" action="{% url 'entry_quick_add' %}" class="add-form">
+    {% csrf_token %}
+    <label for="quick-add-text">Quick add with AI</label>
+    <input id="quick-add-text" name="text" type="text" maxlength="200" required>
+    <button type="submit">Quick add</button>
+  </form>
+
   <form method="post" action="{% url 'entry_list' %}" class="add-form">
     {% csrf_token %}
     {{ form.as_p }}

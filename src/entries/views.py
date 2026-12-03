@@ -1,8 +1,10 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import ai
+from .ai import parse_quick_add
 from .forms import EntryForm
 from .models import Entry
 
@@ -35,6 +37,30 @@ def entry_list(request):
     return render(
         request, 'entries/list.html', {'form': form, 'entries': entries, 'show': show}
     )
+
+
+@require_POST
+def entry_quick_add(request):
+    """Create an entry from natural language, falling back to the raw text."""
+    text = request.POST.get('text', '').strip()
+    if not text:
+        messages.error(request, 'Please enter some text for quick add.')
+        return redirect('entry_list')
+    if len(text) > 200:
+        messages.error(request, 'Quick-add text must be 200 characters or fewer.')
+        return redirect('entry_list')
+
+    parsed = parse_quick_add(text, timezone.localdate())
+    if parsed is None:
+        Entry.objects.create(title=text)
+        messages.info(request, 'AI was not used; the text was saved as-is.')
+    else:
+        Entry.objects.create(
+            title=parsed['title'],
+            due_date=parsed['due_date'],
+            due_time=parsed['due_time'],
+        )
+    return redirect('entry_list')
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])

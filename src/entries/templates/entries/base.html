@@ -20,16 +20,20 @@
     .filter a.active { font-weight: bold; text-decoration: none; color: #222; }
     .priority-high { color: #b00020; font-weight: bold; }
     .empty { color: #666; }
+    .messages { padding: 0; list-style: none; }
+    .message { padding: 0.5rem; background: #f2f2f2; }
+    .message.error { color: #b00020; }
     form.inline { display: inline; }
     .summary { font-style: italic; margin: 0.25rem 0; }
-    .messages { background: #fff4e5; padding: 0.5rem; list-style: none; }
   </style>
 </head>
 <body>
   <h1>Notes &amp; Todos</h1>
   {% if messages %}
     <ul class="messages">
-      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+      {% for message in messages %}
+        <li class="message {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
     </ul>
   {% endif %}
   {% block content %}{% endblock %}
