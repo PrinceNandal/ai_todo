@@ -1,6 +1,8 @@
 # Notes & Todos – Team Project (Applied AI Coding)
 
-Team project for the course. Build a simple **Notes & Todos web application** in **Python** (Django or another Python web framework), working in a small team with **GitHub Copilot** and the **BMAD method**.
+Team project for the course. Build a simple **Notes & Todos web application** in **Python** (Django or another Python web framework), working in a small team with an AI coding assistant and the **BMAD method**.
+
+> **Our team used Claude Code instead of GitHub Copilot.** The BMAD skills in `.agents/skills/` are linked to `.claude/skills/` so Claude Code can use them. See [docs/decisions.md](docs/decisions.md).
 
 - **Must: web app.** A web application (Django or another Python web framework) running locally in the browser.
 - **Must: minimum functions (MVP):** input, list, mark as done, persistent storage (database), saved entries shown automatically on start.
@@ -27,7 +29,32 @@ python manage.py runserver           # then open http://127.0.0.1:8000
 
 Run the tests from the repo root (with the venv active): `pytest`
 
-Planning documents: [backlog](docs/backlog.md), [architecture](docs/architecture.md), [stories](docs/stories.md), [decisions](docs/decisions.md).
+Pull again later? Run `python manage.py migrate` (in `src/`) after every pull: new features can add database changes.
+
+## What the app does
+
+Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority and tags. Filter by open / done / all, search by text, sort by due date, click a tag to filter; overdue entries are marked.
+
+## AI features (optional)
+
+The app works fully without AI. With a Google AI Studio key it also offers:
+
+- **Quick add:** "I have to go shopping tomorrow at 4 p.m." becomes an entry titled "go shopping", due tomorrow at 16:00.
+- **Summary** of long notes (Summarize button on notes of 300+ characters).
+- **Suggested priority** and **automatic tags** when you add an entry without choosing them.
+
+To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
+
+```
+GEMINI_API_KEY=your-key-from-aistudio.google.com
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available"). Tests never call the real API.
+
+## Project documents
+
+[Backlog](docs/backlog.md) · [Architecture](docs/architecture.md) · [Stories](docs/stories.md) · [Testing](docs/testing.md) · [Retrospective](docs/retro.md) · [Decisions](docs/decisions.md) · [AI reflection](docs/ai-reflection.md)
 
 ## 1. Setup (Thursday 13:30, first workshop block; nothing to prepare in advance)
 
