@@ -379,6 +379,7 @@ def test_edit_unknown_entry_gives_404(client):
     assert client.get(reverse('entry_edit', args=[999])).status_code == 404
     assert client.post(reverse('entry_edit', args=[999]), {'title': 'x'}).status_code == 404
 
+
 def test_add_form_has_priority_select_with_medium_preselected(client):
     form = client.get(reverse('entry_list')).context['form']
 
@@ -411,3 +412,125 @@ def test_invalid_priority_shows_error_and_saves_nothing(client):
     assert response.status_code == 200
     assert response.context['form'].errors['priority'][0] in response.content.decode()
     assert Entry.objects.count() == 0
+
+
+@pytest.mark.parametrize(
+    ('query', 'shown', 'hidden'),
+    [
+        ('?show=open', ['Open task'], ['Done task']),
+        ('?show=done', ['Done task'], ['Open task']),
+        ('', ['Open task', 'Done task'], []),
+        ('?show=banana', ['Open task', 'Done task'], []),
+    ],
+    ids=['open', 'done', 'all', 'unknown value shows all'],
+)
+def test_filter_shows_the_right_entries(client, query, shown, hidden):
+    Entry.objects.create(title='Open task')
+    Entry.objects.create(title='Done task', done=True)
+
+    content = client.get(reverse('entry_list') + query).content.decode()
+
+    for title in shown:
+        assert title in content
+    for title in hidden:
+        assert title not in content
+
+
+@pytest.mark.parametrize(
+    ('query', 'active'),
+    [('?show=open', 'Open'), ('?show=done', 'Done'), ('', 'All'), ('?show=x', 'All')],
+)
+def test_active_filter_link_is_highlighted(client, query, active):
+    content = client.get(reverse('entry_list') + query).content.decode()
+
+    assert f'class="active">{active}</a>' in content
+    assert content.count('class="active"') == 1
+
+
+def test_empty_filter_says_so(client):
+    Entry.objects.create(title='Open task')
+
+    content = client.get(reverse('entry_list') + '?show=done').content.decode()
+
+    assert 'No done entries.' in content
+
+
+# S14: AI summary of long notes (the AI is always mocked)
+
+LONG_NOTE = 'word ' * 70  # 350 characters
+
+
+def test_summarize_button_only_for_long_notes(client):
+    long_entry = Entry.objects.create(title='Long', note=LONG_NOTE)
+    short_entry = Entry.objects.create(title='Short', note='short note')
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert reverse('entry_summarize', args=[long_entry.pk]) in content
+    assert reverse('entry_summarize', args=[short_entry.pk]) not in content
+
+
+def test_summary_is_saved_and_shown(client, monkeypatch):
+    monkeypatch.setattr('entries.views.ai.summarize_note', lambda note: 'Short version.')
+    entry = Entry.objects.create(title='Long', note=LONG_NOTE)
+
+    response = client.post(reverse('entry_summarize', args=[entry.pk]), follow=True)
+
+    entry.refresh_from_db()
+    assert entry.summary == 'Short version.'
+    assert entry.note == LONG_NOTE
+    assert 'Summary: Short version.' in response.content.decode()
+
+
+def test_ai_failure_shows_message_and_changes_nothing(client, monkeypatch):
+    monkeypatch.setattr('entries.views.ai.summarize_note', lambda note: None)
+    entry = Entry.objects.create(title='Long', note=LONG_NOTE)
+
+    response = client.post(reverse('entry_summarize', args=[entry.pk]), follow=True)
+
+    assert 'Summary not available right now' in response.content.decode()
+    entry.refresh_from_db()
+    assert entry.summary == ''
+    assert entry.note == LONG_NOTE
+
+
+def test_short_note_is_never_sent_to_the_ai(client, monkeypatch):
+    def fail(note):
+        raise AssertionError('AI must not be called')
+
+    monkeypatch.setattr('entries.views.ai.summarize_note', fail)
+    entry = Entry.objects.create(title='Short', note='short')
+
+    response = client.post(reverse('entry_summarize', args=[entry.pk]))
+
+    assert response.status_code == 302
+
+
+def test_summarize_get_and_unknown_id(client):
+    entry = Entry.objects.create(title='Long', note=LONG_NOTE)
+
+    assert client.get(reverse('entry_summarize', args=[entry.pk])).status_code == 405
+    assert client.post(reverse('entry_summarize', args=[999])).status_code == 404
+
+
+def test_editing_the_note_clears_the_old_summary(client):
+    entry = Entry.objects.create(title='Long', note=LONG_NOTE, summary='Old summary.')
+
+    client.post(reverse('entry_edit', args=[entry.pk]), {'title': 'Long', 'note': 'new note'})
+
+    entry.refresh_from_db()
+    assert entry.summary == ''
+
+
+def test_editing_only_the_title_keeps_the_summary(client):
+    note = 'line one\n' + LONG_NOTE
+    entry = Entry.objects.create(title='Long', note=note, summary='Old summary.')
+
+    # The browser sends \r\n line endings; that is not a change of the note.
+    client.post(
+        reverse('entry_edit', args=[entry.pk]),
+        {'title': 'New', 'note': note.replace('\n', '\r\n')},
+    )
+
+    entry.refresh_from_db()
+    assert entry.summary == 'Old summary.'

@@ -7,5 +7,6 @@ urlpatterns = [
     path('quick-add/', views.entry_quick_add, name='entry_quick_add'),
     path('<int:pk>/edit/', views.entry_edit, name='entry_edit'),
     path('<int:pk>/toggle/', views.entry_toggle, name='entry_toggle'),
+    path('<int:pk>/summarize/', views.entry_summarize, name='entry_summarize'),
     path('<int:pk>/delete/', views.entry_delete, name='entry_delete'),
 ]
