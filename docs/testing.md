@@ -30,6 +30,7 @@ Run `pytest` from the repository root. On `main` after S22 was merged (commit `1
 | S22 | Pass (tests) | Mocked tests cover the mark after AI choices, none for user choices or failures, and removal after saving the edit page; one real quick add (gemini-2.5-flash, 2026-12-03, temporary database, 12.7 s) got a date and AI priority `high` with one mark, while the tag call hit a ServerError and was left unmarked. Click through in the browser still to do. |
 | S23 | Pass (tests) | Tests: links show global Open/Done/All counts, counts ignore search and tag, zero counts on an empty list. Click through in the browser still to do. |
 | S25 | Pass | All 204 tests still pass. Screenshots in headless Chrome (2026-12-03, sample data in a temporary database) at 1100 px and 390 px width: cards, buttons, tab filters and badges as intended, no horizontal scrolling on the phone width; on the edit page date, time and priority share one row on wide screens. |
+| S26 | Pass | 6 new tests in `tests/test_ux.py` (busy text on both add forms and Summarize, search count singular/plural, Clear search keeps the sort, AI badge text); 210 tests pass. Screenshots at 390 px: done entries readable, buttons 44 px, search line and AI badges in place, example text fits. The busy button itself still needs a click in a real browser. |
 
 ## Known bugs and limitations
 

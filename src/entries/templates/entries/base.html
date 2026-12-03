@@ -30,7 +30,8 @@
     input[type=text], input[type=search], input[type=date], input[type=time], textarea, select {
       width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background: #fff; color: var(--text); }
     input[type=text], input[type=search], input[type=date], input[type=time], select { height: 2.55rem; }
-    input:focus, textarea:focus, select:focus { outline: 2px solid #c7d2fe; border-color: var(--primary); }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
     .add-form label, .search-form label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
     .add-form p { margin: 0 0 0.75rem; }
     .add-form textarea { min-height: 5rem; resize: vertical; }
@@ -55,6 +56,13 @@
     .actions .danger button { color: var(--danger); border-color: #fecaca; }
     .actions .danger button:hover { background: #fef2f2; }
     form.inline { display: inline; }
+    button:disabled { opacity: 0.7; cursor: progress; }
+    .nowrap { white-space: nowrap; display: inline-flex; gap: 0.35rem; align-items: center; }
+    .search-info { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
+    @media (max-width: 36rem) {
+      .actions button, .actions .button, .filter a, .toolbar form.filter button { min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: 0.9rem; }
+      .actions { gap: 0.5rem; }
+    }
     .form-actions { display: flex; gap: 0.5rem; align-items: center; }
     .form-actions button { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -77,8 +85,8 @@
     .entry:has(.overdue) { border-left-color: var(--danger); background: #fffafa; }
     .entry .title { font-size: 1.05rem; }
     .entry p { margin: 0.3rem 0; }
-    .entry.done { opacity: 0.6; box-shadow: none; }
-    .entry.done .title { text-decoration: line-through; color: var(--muted); }
+    .entry.done { background: #f9fafb; box-shadow: none; border: 1px solid var(--line); }
+    .entry.done .title { text-decoration: line-through; color: #4b5563; }
     .note { white-space: pre-line; color: #374151; }
     .summary { font-style: italic; color: #374151; background: #f5f3ff; border-radius: 0.5rem; padding: 0.4rem 0.6rem; }
     .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
@@ -104,6 +112,19 @@
     .errorlist { color: var(--danger); list-style: none; padding: 0; margin: 0 0 0.25rem; font-size: 0.85rem; }
     .empty { color: var(--muted); text-align: center; padding: 2rem 1rem; background: var(--card); border-radius: var(--radius); border: 1px dashed #d1d5db; }
   </style>
+  <script>
+    // S26: after submit, block a second click while the server (maybe the AI) works.
+    function busy(form, text) {
+      const button = form.querySelector('button[type=submit]');
+      button.dataset.label = button.textContent;
+      button.textContent = text;
+      setTimeout(() => { button.disabled = true; });
+    }
+    // Back button: show the buttons normally again.
+    window.addEventListener('pageshow', () => {
+      document.querySelectorAll('button[data-label]').forEach((b) => { b.disabled = false; b.textContent = b.dataset.label; });
+    });
+  </script>
 </head>
 <body>
   <header class="app-header">
