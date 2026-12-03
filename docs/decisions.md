@@ -16,3 +16,6 @@ One line per decision: date, decision, why, who.
 - 2026-12-03: GitHub repo PrinceNandal/ai_todo (private); main protected: changes only via pull request, no force push. Why: handout rule one story = one branch = one PR, reviewed by a teammate. Who: team.
 - 2026-12-03: Branch names: feature/F<id>-<short-name>, fix/<short-name>, docs/<short-name>, chore/<short-name>; merge with squash; delete branch after merge. Why: one tidy commit per story on main. Who: team.
 - 2026-12-03: Version tags: v0.1.0 planning done (Day 1), v0.2.0 MVP works, v0.3.0 first AI feature, v1.0.0 submitted. Why: clear milestones in history and on GitHub releases. Who: team.
+- 2026-12-03: MVP = S1-S5 (F6, F4, F1, F2+F5, F3; 11 pts); Sprint 2 = S6 + S7 (F19, F15; 8 pts); rest stays in backlog without issues. F2 and F5 merged into one story. Why: one-laptop capacity; F5 is checked by the same list page. Who: team.
+- 2026-12-03: Story owners (driver): Prince S1, S4; Vismay S2, S5, S7; Anush S3, S6. Why: everyone drives at least two stories. Who: team.
+- 2026-12-03: Stories tracked as GitHub issues #2-#8 (labels mvp / ai / later), not in BMAD's own ticket folders. Why: simple, visible to the grader, PRs close issues automatically. Who: team.
