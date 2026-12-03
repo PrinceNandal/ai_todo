@@ -1,5 +1,10 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
-  <p>The app is running. Entries will appear here.</p>
+  <form method="post" action="{% url 'entry_list' %}" class="add-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Add</button>
+  </form>
+  <p>Entries will appear here.</p>
 {% endblock %}
