@@ -2,12 +2,12 @@
 
 {% block content %}
   <section class="panel quick-add">
-    <form method="post" action="{% url 'entry_quick_add' %}" class="add-form">
+    <form method="post" action="{% url 'entry_quick_add' %}" class="add-form" onsubmit="busy(this, 'Adding…')">
       {% csrf_token %}
       <label for="quick-add-text">Quick add with AI</label>
       <div class="row">
         <input id="quick-add-text" name="text" type="text" maxlength="200" required
-               placeholder="I have to go shopping tomorrow at 4 p.m.">
+               placeholder="Dentist tomorrow 4 p.m.">
         <button type="submit">Quick add</button>
       </div>
       <p class="hint">Type a sentence; the AI fills in the title, date and time. Without AI the text is saved as typed.</p>
@@ -16,7 +16,7 @@
 
   <details class="panel"{% if form.errors %} open{% endif %}>
     <summary>Add with details (note, due date, priority, tags)</summary>
-    <form method="post" action="{% url 'entry_list' %}" class="add-form grid">
+    <form method="post" action="{% url 'entry_list' %}" class="add-form grid" onsubmit="busy(this, 'Adding…')">
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit">Add</button>
@@ -50,6 +50,10 @@
     <p class="filter">Tag: <span class="tag">{{ tag }}</span> <a href="{% url 'entry_list' %}">Show all tags</a></p>
   {% endif %}
 
+  {% if q %}
+    <p class="search-info">{{ entries|length }} result{{ entries|length|pluralize }} for “{{ q }}” · <a href="{% querystring q=None %}">Clear search</a></p>
+  {% endif %}
+
   {% if entries %}
     <ul class="entries">
       {% for entry in entries %}
@@ -65,13 +69,13 @@
             {% if entry.due_date %}Due {{ entry.due_date|date:"D j M Y" }}{% endif %}
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
             {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
-            <span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
-            {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI</span>{% endif %}
+            <span class="nowrap"><span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
+            {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}</span>
           </p>
           {% if entry.tags.all %}
             <p class="tags">
               {% for t in entry.tags.all %}<a class="tag" href="?tag={{ t.name|urlencode }}">{{ t.name }}</a> {% endfor %}
-              {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI</span>{% endif %}
+              {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
             </p>
           {% endif %}
           <div class="actions">
@@ -81,7 +85,7 @@
               <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}</button>
             </form>
             {% if entry.has_long_note %}
-              <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline">
+              <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline" onsubmit="busy(this, 'Summarizing…')">
                 {% csrf_token %}
                 <button type="submit">Summarize</button>
               </form>
