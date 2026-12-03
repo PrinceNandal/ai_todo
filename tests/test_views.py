@@ -246,3 +246,37 @@ def test_date_and_time_are_kept_when_the_title_is_missing(client):
 
     assert b'value="2026-12-04"' in response.content
     assert b'value="16:00"' in response.content
+
+
+def test_add_form_has_priority_select_with_medium_preselected(client):
+    form = client.get(reverse('entry_list')).context['form']
+
+    html = str(form['priority'])
+    assert html.startswith('<select')
+    assert [value for value, _ in form.fields['priority'].choices] == ['low', 'medium', 'high']
+    assert '<option value="medium" selected>' in html
+
+
+@pytest.mark.parametrize('priority', ['low', 'medium', 'high'])
+def test_chosen_priority_is_saved_and_shown(client, priority):
+    response = client.post(
+        reverse('entry_list'), {'title': 'Task', 'priority': priority}, follow=True
+    )
+
+    assert Entry.objects.get().priority == priority
+    assert f'class="priority priority-{priority}"' in response.content.decode()
+
+
+@pytest.mark.parametrize('data', [{}, {'priority': ''}], ids=['missing', 'empty'])
+def test_priority_defaults_to_medium(client, data):
+    client.post(reverse('entry_list'), {'title': 'Task', **data})
+
+    assert Entry.objects.get().priority == 'medium'
+
+
+def test_invalid_priority_shows_error_and_saves_nothing(client):
+    response = client.post(reverse('entry_list'), {'title': 'Bad', 'priority': 'urgent'})
+
+    assert response.status_code == 200
+    assert response.context['form'].errors['priority'][0] in response.content.decode()
+    assert Entry.objects.count() == 0
