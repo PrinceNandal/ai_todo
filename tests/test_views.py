@@ -137,3 +137,65 @@ def test_list_has_a_delete_button_with_confirm(client):
 
     assert reverse('entry_delete', args=[entry.pk]) in content
     assert "confirm('Delete this entry?')" in content
+
+
+def test_add_form_has_optional_date_and_time_pickers(client):
+    form = client.get(reverse('entry_list')).context['form']
+
+    for name, input_type in [('due_date', 'date'), ('due_time', 'time')]:
+        assert f'type="{input_type}"' in str(form[name])
+        assert not form.fields[name].required
+
+
+def test_date_and_time_are_saved_and_shown(client):
+    response = client.post(
+        reverse('entry_list'),
+        {'title': 'Go shopping', 'due_date': '2026-12-04', 'due_time': '16:00'},
+        follow=True,
+    )
+
+    entry = Entry.objects.get()
+    assert entry.due_date == datetime.date(2026, 12, 4)
+    assert entry.due_time == datetime.time(16, 0)
+    content = response.content.decode()
+    assert 'Due Fri 4 Dec 2026' in content
+    assert 'at 16:00' in content
+
+
+@pytest.mark.parametrize(
+    ('data', 'due_date', 'due_time'),
+    [
+        ({'due_date': '', 'due_time': ''}, None, None),
+        ({'due_date': '2026-12-04', 'due_time': ''}, datetime.date(2026, 12, 4), None),
+        ({'due_date': '', 'due_time': '16:00'}, None, datetime.time(16, 0)),
+    ],
+    ids=['neither', 'date only', 'time only'],
+)
+def test_date_and_time_can_be_left_empty(client, data, due_date, due_time):
+    client.post(reverse('entry_list'), {'title': 'Call mum', **data})
+
+    entry = Entry.objects.get()
+    assert entry.due_date == due_date
+    assert entry.due_time == due_time
+
+
+@pytest.mark.parametrize(
+    ('field', 'value'),
+    [('due_date', '2026-02-30'), ('due_date', 'tomorrow'), ('due_time', '25:00')],
+)
+def test_invalid_date_or_time_shows_error_and_saves_nothing(client, field, value):
+    response = client.post(reverse('entry_list'), {'title': 'Bad', field: value})
+
+    assert response.status_code == 200
+    assert response.context['form'].errors[field][0] in response.content.decode()
+    assert Entry.objects.count() == 0
+
+
+def test_date_and_time_are_kept_when_the_title_is_missing(client):
+    response = client.post(
+        reverse('entry_list'),
+        {'title': '', 'due_date': '2026-12-04', 'due_time': '16:00'},
+    )
+
+    assert b'value="2026-12-04"' in response.content
+    assert b'value="16:00"' in response.content
