@@ -8,7 +8,37 @@
 
 ## Prince
 
-Pending Prince's own example of AI output he accepted, changed, or rejected.
+**How I used AI:** I used Claude Code (instead of Copilot) with the BMAD skills: the analyst, architect and product-owner agents for planning, and `bmad-build` for my stories. It also set up the GitHub repo, issues and releases with the `gh` CLI, and reviewed and merged my teammates' pull requests with me.
+
+| Story | PR | What the AI produced | What happened to it |
+|---|---|---|---|
+| S1 Skeleton | #10 | Django project, settings from `.env`, smoke test, README run steps | Accepted after its own review found a bug (below) |
+| S4 List on start | #18 | List page, ordering, empty message, tests | Accepted after a fix to a flaky ordering test |
+| S8 Delete | #19 | POST-only delete with confirm, tests | Accepted as written |
+| S10 Edit | #30 | Edit page reusing the add form, tests | Accepted; one test was wrong, not the code |
+| S11 Filter | #32 | Open / Done / All links, tests | Accepted as written |
+| S14 AI note summary | #34 | `summarize_note`, new field and migration, tests | Changed before merge (below) |
+
+**Accepted:** The planning proposals: Django + SQLite, the ranked backlog (I accepted it as proposed), splitting the big AI story into "AI client" and "quick add", one GitHub issue per story, and version tags. Most story code was accepted after the tests passed.
+
+**Changed:**
+- In S1 the AI's own review found that `DJANGO_DEBUG=true` (lower case) switched debug off; it was changed to ignore case.
+- In S4 the ordering test could fail at random when two entries had the same timestamp; the model ordering got `-id` as a tie-breaker.
+- In S14 the first version cleared a stored summary when only the title was edited, because the browser sends `\r\n` line endings and the form trims spaces. A test caught it, and the check now compares the words of the note.
+- Issue texts it generated had wrong links (placeholders like "#S1" and one link to a PR instead of an issue); we corrected them.
+- Teammates' work was changed when merging: I had the AI resolve merge conflicts in S12, S13 and S7, and update Vismay's `testing.md` with the S7 result and the S11-S14 rows.
+
+**Rejected:**
+- The AI tried to read my stored GitHub credentials to create the repo. This was blocked, and I installed and logged in to the `gh` CLI myself instead.
+- It tried to delete Anush's old branch from a closed PR. This was blocked as destructive, so the branch was left for Anush to delete.
+- No direct pushes to `main`: everything went through a branch and a pull request, also the AI's own work.
+
+**What testing showed:** All 122 tests pass, with the AI mocked. Real Gemini calls (`gemini-2.5-flash`, free tier) often failed with a server error: quick add worked on the third try, the summary on the second. The fallback always worked, so the app never broke, but the AI features are less reliable than the tests suggest.
+
+**What I would do differently:**
+- I pasted the API key into the chat. It must only go into `.env`; I will delete the key in AI Studio and create a new one.
+- The AI merged pull requests very fast. Some were merged with "clicked through in the browser" still unticked, so manual checks of S11 and S12 are still open. Next time a person clicks through every feature before merging.
+- Parallel stories touched the same files (`views.py`, `base.html`, `test_views.py`) and caused three merge conflicts. Smaller files, or agreeing first who edits which file, would avoid that.
 
 ## Anush
 
