@@ -1,6 +1,6 @@
 # Testing
 
-Run `pytest` from the repository root. On the synced S24 branch, `pytest` reports 217 passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
+Run `pytest` from the repository root. On `main` after S24 was merged (commit `2ef7d7d`), all 217 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
 ## Acceptance checks
 
@@ -23,11 +23,11 @@ Run `pytest` from the repository root. On the synced S24 branch, `pytest` report
 | S15 | Pass (tests) | 8 tests: title or note matches, case ignored, works with the open/done filter, empty search shows all, "no matches" message. Click through in the browser still to do. |
 | S16 | Pass (tests) | Tests cover due-date order with undated entries last, newest order, sort kept together with filter, search and tag, current link highlighted. Click through in the browser still to do. |
 | S17 | Pass (tests) | 11 tests in `tests/test_tags.py`: comma-separated tags saved lower-case without duplicates, too-long tag rejected, tags shown and clickable as a filter, edit page keeps them. Click through in the browser still to do. |
-| S18 | Partial | Browser check (2026-12-03, no API key): the normal add form saved the entry without suggested tags or AI marks. The live-key suggestion path was not verified because no `.env` key was configured. |
+| S18 | Partial | Browser check (2026-12-03, no API key): the normal add form saved the entry without suggested tags or AI marks. The live-key suggestion path was not verified in the browser because no `.env` key was configured. Earlier evidence: mocked tests cover AI tags used, typed tags kept and failure; one real `suggest_tags` call (gemini-2.5-flash, 2026-12-03) for "Buy books for the statistics exam" returned `study`, `shopping`, `exam` in 1.1 s. |
 | S19 | Pass | Tests: a ServerError then success returns the answer, two ServerErrors return `None`, client errors and bad answers are not retried, the retry stays within the 10 s deadline. Three real calls (gemini-2.5-flash, 2026-12-03) all worked. |
 | S20 | Pass (tests) | Parametrized rules test (past date, today with past/future time, no date, done entries) in Berlin time, and a list test that only overdue entries get the mark. Click through in the browser still to do. |
 | S21 | Partial | Browser check (2026-12-03, no API key): quick add saved the raw text and showed "AI was not used; the text was saved as-is." The live-key parse/suggestions path was not verified because no `.env` key was configured. |
-| S22 | Partial | Browser check (2026-12-03, no API key): a user-selected High priority appeared without an AI mark; no-key suggestions did not add AI marks. The live AI-mark path was not verified because no `.env` key was configured. |
+| S22 | Partial | Browser check (2026-12-03, no API key): a user-selected High priority appeared without an AI mark; no-key suggestions did not add AI marks. The live AI-mark path was not verified in the browser because no `.env` key was configured. Earlier evidence: one real quick add (gemini-2.5-flash, 2026-12-03, temporary database, 12.7 s) got AI priority `high` with one mark. |
 | S23 | Pass (tests) | Tests: links show global Open/Done/All counts, counts ignore search and tag, zero counts on an empty list. Click through in the browser still to do. |
 | S24 | Pass | Browser check (2026-12-03): canceled the confirm and the done entry remained; confirmed deletion and saw "Deleted 1 done entries." while the open entry remained. Clear done button was hidden once no done entries remained. |
 | S25 | Pass | All 204 tests still pass. Screenshots in headless Chrome (2026-12-03, sample data in a temporary database) at 1100 px and 390 px width: cards, buttons, tab filters and badges as intended, no horizontal scrolling on the phone width; on the edit page date, time and priority share one row on wide screens. |

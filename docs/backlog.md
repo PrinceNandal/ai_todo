@@ -41,11 +41,18 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 22 | F22 | Quick add also suggests priority and tags | testing.md limitation | 3 | 3 | done (merged) — [PR #62](https://github.com/PrinceNandal/ai_todo/pull/62) |
 | 23 | F23 | Show which values the AI chose | Retro: undo an AI choice | 2 | 2 | done (merged) — [PR #64](https://github.com/PrinceNandal/ai_todo/pull/64) |
 | 24 | F24 | Counts in the filter links | Team | 2 | 1 | done (merged) — [PR #66](https://github.com/PrinceNandal/ai_todo/pull/66) |
-| 25 | F25 | Clear all done entries | Team | 2 | 2 | partly — built and reviewed in [PR #67](https://github.com/PrinceNandal/ai_todo/pull/67), waiting for the owner (Vismay) to approve the merge |
+| 25 | F25 | Clear all done entries | Team | 2 | 2 | done (merged) — [PR #67](https://github.com/PrinceNandal/ai_todo/pull/67) |
 | 26 | F26 | Cleaner, friendlier UI (cards, buttons, badges, phone layout) | Team: the plain page did not look inviting | 3 | 3 | done (merged) — [PR #74](https://github.com/PrinceNandal/ai_todo/pull/74) |
 | 27 | F27 | UX fixes from the UX review (busy buttons, readable done entries, focus, touch size, search info) | BMAD UX designer (Sally) review | 3 | 2 | done (merged) — [PR #76](https://github.com/PrinceNandal/ai_todo/pull/76) |
+| **Round 5 (added 2026-12-03; build on 4 Dec): common todo features and AI extras** | | | | | | |
+| 28 | F28 | Plan my day: AI picks the top 3 open entries for today, with a reason | Team: unique AI feature | 5 | 3 | |
+| 29 | F29 | Today and Upcoming views | Team: common in todo apps | 4 | 2 | |
+| 30 | F30 | Subtasks (checklist inside an entry) | Team: common in todo apps | 4 | 5 | |
+| 31 | F31 | AI breaks a task into steps (subtasks) | Team: unique AI feature | 4 | 3 | |
+| 32 | F32 | Recurring todos (daily, weekly, monthly) | Team: common in todo apps | 4 | 3 | |
+| 33 | F33 | Pin important entries to the top | Team: common in todo apps | 3 | 1 | |
 
-**Total: 45 points** for F1-F19 (plus 17 points for F20-F27). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
+**Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
 **Ranking rule:** the MVP comes first, then value per point, respecting dependencies (F9 before F15, F12 before F18, F13 before F16, F19 before any AI feature). The AI path (ranks 12-13) comes before low-value Should items because Sprint 2 on Day 2 is reserved for an AI feature.
 
