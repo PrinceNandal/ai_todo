@@ -19,6 +19,9 @@
       {% for entry in entries %}
         <li class="entry{% if entry.done %} done{% endif %}">
           <strong class="title">{{ entry.title }}</strong>
+          {% if entry.summary %}
+            <p class="summary">Summary: {{ entry.summary }}</p>
+          {% endif %}
           {% if entry.note %}
             <p class="note">{{ entry.note|truncatechars:120 }}</p>
           {% endif %}
@@ -32,6 +35,12 @@
             {% csrf_token %}
             <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}</button>
           </form>
+          {% if entry.has_long_note %}
+            <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit">Summarize</button>
+            </form>
+          {% endif %}
           <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline"
                 onsubmit="return confirm('Delete this entry?');">
             {% csrf_token %}
