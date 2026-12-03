@@ -5,34 +5,132 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Notes & Todos{% endblock %}</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
-    h1 { margin-bottom: 0.25rem; }
-    .add-form label { display: block; }
-    .add-form input, .add-form textarea, .add-form select { width: 100%; box-sizing: border-box; padding: 0.4rem; font: inherit; }
-    .errorlist { color: #b00020; list-style: none; padding: 0; margin: 0; }
-    .entries { list-style: none; padding: 0; }
-    .entry { border-bottom: 1px solid #ddd; padding: 0.6rem 0; }
-    .entry p { margin: 0.2rem 0; }
-    .entry.done .title { text-decoration: line-through; color: #888; }
-    .note { white-space: pre-line; }
-    .meta { font-size: 0.85rem; color: #666; }
-    .filter { margin: 1rem 0 0; }
-    .filter a.active, .filter a.current { font-weight: bold; text-decoration: none; color: #222; }
-    .overdue { color: #b00020; }
-    .priority-high { color: #b00020; font-weight: bold; }
-    .empty { color: #666; }
-    .messages { padding: 0; list-style: none; }
-    .message { padding: 0.5rem; background: #f2f2f2; }
-    .message.error { color: #b00020; }
+    :root {
+      --bg: #f4f6fb; --card: #fff; --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+      --primary: #4f46e5; --primary-dark: #4338ca; --danger: #dc2626; --amber: #b45309;
+      --radius: 0.75rem; --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text);
+           max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; line-height: 1.45; }
+    a { color: var(--primary); }
+    .app-header { margin-bottom: 1.25rem; }
+    h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .app-header p { margin: 0.2rem 0 0; color: var(--muted); }
+    h2 { margin: 0 0 0.75rem; font-size: 1.2rem; }
+
+    /* Panels */
+    .panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; margin-bottom: 1rem; }
+    .panel-title { margin: 0 0 0.6rem; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    details.panel summary { cursor: pointer; font-weight: 600; }
+    details.panel[open] summary { margin-bottom: 0.75rem; }
+
+    /* Form fields */
+    input, textarea, select, button { font: inherit; }
+    input[type=text], input[type=search], input[type=date], input[type=time], textarea, select {
+      width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #d1d5db; border-radius: 0.5rem; background: #fff; color: var(--text); }
+    input[type=text], input[type=search], input[type=date], input[type=time], select { height: 2.55rem; }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .add-form label, .search-form label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .add-form p { margin: 0 0 0.75rem; }
+    .add-form textarea { min-height: 5rem; resize: vertical; }
+    .add-form .helptext { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; }
+    @media (min-width: 36rem) {
+      .add-form.grid { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 0.75rem; }
+      .add-form.grid > * { grid-column: 1 / -1; }
+      .add-form.grid > p:has(#id_due_date), .add-form.grid > p:has(#id_due_time), .add-form.grid > p:has(#id_priority) { grid-column: auto; }
+      .add-form.grid > button, .add-form.grid > .form-actions { justify-self: start; }
+    }
+    .row { display: flex; gap: 0.5rem; }
+    .row input { flex: 1; min-width: 0; }
+    .quick-add .row input { font-size: 1.05rem; padding: 0.65rem 0.8rem; }
+    .hint { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.8rem; }
+
+    /* Buttons */
+    button, .button { display: inline-block; padding: 0.4rem 0.85rem; border-radius: 0.5rem; border: 1px solid #d1d5db; background: #fff;
+             color: var(--text); cursor: pointer; text-decoration: none; font-size: 0.9rem; line-height: 1.4; }
+    button:hover, .button:hover { background: #f3f4f6; }
+    .add-form > button, .quick-add .row > button { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .add-form > button:hover, .quick-add .row > button:hover, .form-actions button:hover { background: var(--primary-dark); }
+    .actions .danger button { color: var(--danger); border-color: #fecaca; }
+    .actions .danger button:hover { background: #fef2f2; }
     form.inline { display: inline; }
-    .tag { display: inline-block; background: #e8eefc; color: #1a3e8c; border-radius: 0.6rem; padding: 0 0.5rem; font-size: 0.85rem; text-decoration: none; }
-    .tags { margin: 0.25rem 0; }
-    .ai-mark { border: 1px solid #888; border-radius: 0.25rem; padding: 0 0.25rem; font-size: 0.7rem; color: #555; }
-    .summary { font-style: italic; margin: 0.25rem 0; }
+    button:disabled { opacity: 0.7; cursor: progress; }
+    .nowrap { white-space: nowrap; display: inline-flex; gap: 0.35rem; align-items: center; }
+    .search-info { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
+    @media (max-width: 36rem) {
+      .actions button, .actions .button, .filter a, .toolbar form.filter button { min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: 0.9rem; }
+      .actions { gap: 0.5rem; }
+    }
+    .form-actions { display: flex; gap: 0.5rem; align-items: center; }
+    .form-actions button { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .search-form { margin-bottom: 0.75rem; }
+    .search-form .row > button { background: #fff; border-color: #d1d5db; color: var(--text); font-weight: 400; }
+
+    /* Toolbar: filter and sort tabs */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; margin: 0.25rem 0 0.75rem; }
+    .filter { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; color: var(--muted); font-size: 0.85rem; }
+    .filter a { padding: 0.25rem 0.7rem; border-radius: 999px; text-decoration: none; color: var(--text); background: #fff; border: 1px solid var(--line); }
+    .filter a:hover { border-color: #c7d2fe; }
+    .filter a.active, .filter a.current { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .toolbar form.filter button { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.85rem; color: var(--danger); border-color: #fecaca; }
+    p.filter { margin-bottom: 0.75rem; }
+
+    /* Entries */
+    .entries { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
+    .entry { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.85rem 1rem; border-left: 4px solid transparent; }
+    .entry:has(.priority-high) { border-left-color: var(--danger); }
+    .entry:has(.overdue) { border-left-color: var(--danger); background: #fffafa; }
+    .entry .title { font-size: 1.05rem; }
+    .entry p { margin: 0.3rem 0; }
+    .entry.done { background: #f9fafb; box-shadow: none; border: 1px solid var(--line); }
+    .entry.done .title { text-decoration: line-through; color: #4b5563; }
+    .note { white-space: pre-line; color: #374151; }
+    .summary { font-style: italic; color: #374151; background: #f5f3ff; border-radius: 0.5rem; padding: 0.4rem 0.6rem; }
+    .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .actions button, .actions .button { padding: 0.25rem 0.7rem; font-size: 0.82rem; }
+
+    /* Badges */
+    .priority, .overdue, .tag, .ai-mark { display: inline-block; border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.75rem; font-weight: 600; text-decoration: none; }
+    .priority-low { background: #f3f4f6; color: #4b5563; }
+    .priority-medium { background: #fef3c7; color: var(--amber); }
+    .priority-high { background: #fee2e2; color: #b91c1c; }
+    .overdue { background: var(--danger); color: #fff; }
+    .tag { background: #e0e7ff; color: #3730a3; }
+    .tag:hover { background: #c7d2fe; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+    .ai-mark { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 0.68rem; }
+
+    /* Messages and errors */
+    .messages { padding: 0; margin: 0 0 1rem; list-style: none; display: grid; gap: 0.4rem; }
+    .message { padding: 0.6rem 0.85rem; border-radius: 0.5rem; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .message.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .message.warning, .message.info { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .errorlist { color: var(--danger); list-style: none; padding: 0; margin: 0 0 0.25rem; font-size: 0.85rem; }
+    .empty { color: var(--muted); text-align: center; padding: 2rem 1rem; background: var(--card); border-radius: var(--radius); border: 1px dashed #d1d5db; }
   </style>
+  <script>
+    // S26: after submit, block a second click while the server (maybe the AI) works.
+    function busy(form, text) {
+      const button = form.querySelector('button[type=submit]');
+      button.dataset.label = button.textContent;
+      button.textContent = text;
+      setTimeout(() => { button.disabled = true; });
+    }
+    // Back button: show the buttons normally again.
+    window.addEventListener('pageshow', () => {
+      document.querySelectorAll('button[data-label]').forEach((b) => { b.disabled = false; b.textContent = b.dataset.label; });
+    });
+  </script>
 </head>
 <body>
-  <h1>Notes &amp; Todos</h1>
+  <header class="app-header">
+    <h1>Notes &amp; Todos</h1>
+    <p>Your notes and todos in one place.</p>
+  </header>
   {% if messages %}
     <ul class="messages">
       {% for message in messages %}

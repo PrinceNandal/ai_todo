@@ -1,6 +1,6 @@
 # Testing
 
-Run `pytest` from the repository root. On the S24 branch at `56a1023`, all 211 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
+Run `pytest` from the repository root. On the synced S24 branch, `pytest` reports 217 passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
 ## Acceptance checks
 
@@ -30,6 +30,8 @@ Run `pytest` from the repository root. On the S24 branch at `56a1023`, all 211 t
 | S22 | Partial | Browser check (2026-12-03, no API key): a user-selected High priority appeared without an AI mark; no-key suggestions did not add AI marks. The live AI-mark path was not verified because no `.env` key was configured. |
 | S23 | Pass (tests) | Tests: links show global Open/Done/All counts, counts ignore search and tag, zero counts on an empty list. Click through in the browser still to do. |
 | S24 | Pass | Browser check (2026-12-03): canceled the confirm and the done entry remained; confirmed deletion and saw "Deleted 1 done entries." while the open entry remained. Clear done button was hidden once no done entries remained. |
+| S25 | Pass | All 204 tests still pass. Screenshots in headless Chrome (2026-12-03, sample data in a temporary database) at 1100 px and 390 px width: cards, buttons, tab filters and badges as intended, no horizontal scrolling on the phone width; on the edit page date, time and priority share one row on wide screens. |
+| S26 | Pass | 6 new tests in `tests/test_ux.py` (busy text on both add forms and Summarize, search count singular/plural, Clear search keeps the sort, AI badge text); 210 tests pass. Screenshots at 390 px: done entries readable, buttons 44 px, search line and AI badges in place, example text fits. The busy button itself still needs a click in a real browser. |
 
 ## Known bugs and limitations
 
