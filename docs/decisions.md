@@ -13,3 +13,6 @@ One line per decision: date, decision, why, who.
 - 2026-12-03: Django 6.1 + SQLite, server-rendered templates, no JS framework. Why: ORM, migrations, forms, admin and test client built in; matches handout run steps; no DB server; least glue for beginners. Who: team.
 - 2026-12-03: One Django app `entries`; all Gemini calls only in entries/ai.py, returning None on any failure so the view falls back to a plain add. Why: one place to mock in tests; app never breaks because of AI. Who: team.
 - 2026-12-03: Tests with pytest + pytest-django; AI always mocked in tests. Why: short tests, no API cost or flakiness. Who: team.
+- 2026-12-03: GitHub repo PrinceNandal/ai_todo (private); main protected: changes only via pull request, no force push. Why: handout rule one story = one branch = one PR, reviewed by a teammate. Who: team.
+- 2026-12-03: Branch names: feature/F<id>-<short-name>, fix/<short-name>, docs/<short-name>, chore/<short-name>; merge with squash; delete branch after merge. Why: one tidy commit per story on main. Who: team.
+- 2026-12-03: Version tags: v0.1.0 planning done (Day 1), v0.2.0 MVP works, v0.3.0 first AI feature, v1.0.0 submitted. Why: clear milestones in history and on GitHub releases. Who: team.
