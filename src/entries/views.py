@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -42,11 +42,22 @@ def entry_list(request):
     tag = request.GET.get('tag', '').strip().lower()
     if tag:
         entries = entries.filter(tags__name=tag)
-    return render(
-        request,
-        'entries/list.html',
-        {'form': form, 'entries': entries, 'show': show, 'q': q, 'tag': tag},
-    )
+    # ?sort=due: earliest due first, undated last; anything else = newest first.
+    sort = request.GET.get('sort')
+    if sort == 'due':
+        entries = entries.order_by(
+            'done',
+            F('due_date').asc(nulls_last=True),
+            F('due_time').asc(nulls_last=True),
+            '-created_at',
+            '-id',
+        )
+    else:
+        sort = 'newest'
+    context = {
+        'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
+    }
+    return render(request, 'entries/list.html', context)
 
 
 @require_POST
