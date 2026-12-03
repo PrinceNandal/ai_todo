@@ -34,6 +34,9 @@ class Entry(models.Model):
         max_length=10, choices=Priority.choices, default=Priority.MEDIUM
     )
     tags = models.ManyToManyField(Tag, blank=True, related_name='entries')
+    # True while a value is the AI's choice and the user has not checked it (S22).
+    ai_priority = models.BooleanField(default=False)
+    ai_tags = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

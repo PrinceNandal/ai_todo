@@ -53,10 +53,12 @@
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
             {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
             <span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
+            {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI</span>{% endif %}
           </p>
           {% if entry.tags.all %}
             <p class="tags">
               {% for t in entry.tags.all %}<a class="tag" href="?tag={{ t.name|urlencode }}">{{ t.name }}</a> {% endfor %}
+              {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI</span>{% endif %}
             </p>
           {% endif %}
           <a href="{% url 'entry_edit' entry.pk %}">Edit</a>
