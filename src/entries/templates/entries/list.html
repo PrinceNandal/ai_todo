@@ -45,6 +45,13 @@
       <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current"{% endif %}>Newest</a>
       <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current"{% endif %}>Due date</a>
     </nav>
+    {% if done_count %}
+      <form method="post" action="{% url 'entry_clear_done' %}" class="filter"
+            onsubmit="return confirm('Delete all done entries?');">
+        {% csrf_token %}
+        <button type="submit">Clear done</button>
+      </form>
+    {% endif %}
   </div>
   {% if tag %}
     <p class="filter">Tag: <span class="tag">{{ tag }}</span> <a href="{% url 'entry_list' %}">Show all tags</a></p>

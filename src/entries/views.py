@@ -163,3 +163,13 @@ def entry_delete(request, pk):
     """Delete one entry. POST only, so opening the URL never deletes anything."""
     get_object_or_404(Entry, pk=pk).delete()
     return redirect('entry_list')
+
+
+@require_POST
+def entry_clear_done(request):
+    """Delete every done entry. POST only, so opening the URL never deletes anything."""
+    _, deleted = Entry.objects.filter(done=True).delete()
+    # The total would also count tag links, so take the entries only.
+    count = deleted.get('entries.Entry', 0)
+    messages.success(request, f'Deleted {count} done entries.')
+    return redirect('entry_list')
