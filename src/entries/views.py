@@ -1,6 +1,10 @@
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
+from . import ai
+from .ai import parse_quick_add
 from .forms import EntryForm
 from .models import Entry
 
@@ -11,13 +15,52 @@ def entry_list(request):
     if request.method == 'POST':
         form = EntryForm(request.POST)
         if form.is_valid():
-            form.save()
+            entry = form.save(commit=False)
+            # Medium is the preselected default: only then may the AI suggest.
+            if entry.priority == Entry.Priority.MEDIUM:
+                suggestion = ai.suggest_priority(entry.title, entry.note)
+                entry.priority = suggestion or entry.priority
+            entry.save()
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
         form = EntryForm()
+    # Filter from the links above the list: ?show=open, ?show=done, anything else = all.
+    show = request.GET.get('show')
     entries = Entry.objects.all()
-    return render(request, 'entries/list.html', {'form': form, 'entries': entries})
+    if show == 'open':
+        entries = entries.filter(done=False)
+    elif show == 'done':
+        entries = entries.filter(done=True)
+    else:
+        show = 'all'
+    return render(
+        request, 'entries/list.html', {'form': form, 'entries': entries, 'show': show}
+    )
+
+
+@require_POST
+def entry_quick_add(request):
+    """Create an entry from natural language, falling back to the raw text."""
+    text = request.POST.get('text', '').strip()
+    if not text:
+        messages.error(request, 'Please enter some text for quick add.')
+        return redirect('entry_list')
+    if len(text) > 200:
+        messages.error(request, 'Quick-add text must be 200 characters or fewer.')
+        return redirect('entry_list')
+
+    parsed = parse_quick_add(text, timezone.localdate())
+    if parsed is None:
+        Entry.objects.create(title=text)
+        messages.info(request, 'AI was not used; the text was saved as-is.')
+    else:
+        Entry.objects.create(
+            title=parsed['title'],
+            due_date=parsed['due_date'],
+            due_time=parsed['due_time'],
+        )
+    return redirect('entry_list')
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
@@ -25,8 +68,12 @@ def entry_edit(request, pk):
     """Edit page: the add form filled with the entry's current values."""
     entry = get_object_or_404(Entry, pk=pk)
     if request.method == 'POST':
+        old_note = entry.note
         form = EntryForm(request.POST, instance=entry)
         if form.is_valid():
+            # Spaces and line endings (\r\n from the browser) do not count as a change.
+            if old_note.split() != form.cleaned_data['note'].split():
+                form.instance.summary = ''  # old summary no longer fits the note
             form.save()
             return redirect('entry_list')
     else:
@@ -40,6 +87,20 @@ def entry_toggle(request, pk):
     entry = get_object_or_404(Entry, pk=pk)
     entry.done = not entry.done
     entry.save()
+    return redirect('entry_list')
+
+
+@require_POST
+def entry_summarize(request, pk):
+    """Ask the AI for a short summary of a long note and store it."""
+    entry = get_object_or_404(Entry, pk=pk)
+    if entry.has_long_note:
+        summary = ai.summarize_note(entry.note)
+        if summary is None:
+            messages.info(request, 'Summary not available right now. Please try again later.')
+        else:
+            entry.summary = summary
+            entry.save(update_fields=['summary', 'updated_at'])
     return redirect('entry_list')
 
 

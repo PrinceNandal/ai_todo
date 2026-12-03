@@ -1,17 +1,34 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
+  <form method="post" action="{% url 'entry_quick_add' %}" class="add-form">
+    {% csrf_token %}
+    <label for="quick-add-text">Quick add with AI</label>
+    <input id="quick-add-text" name="text" type="text" maxlength="200" required>
+    <button type="submit">Quick add</button>
+  </form>
+
   <form method="post" action="{% url 'entry_list' %}" class="add-form">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Add</button>
   </form>
 
+  <nav class="filter">
+    Show:
+    <a href="?show=open"{% if show == 'open' %} class="active"{% endif %}>Open</a>
+    <a href="?show=done"{% if show == 'done' %} class="active"{% endif %}>Done</a>
+    <a href="{% url 'entry_list' %}"{% if show == 'all' %} class="active"{% endif %}>All</a>
+  </nav>
+
   {% if entries %}
     <ul class="entries">
       {% for entry in entries %}
         <li class="entry{% if entry.done %} done{% endif %}">
           <strong class="title">{{ entry.title }}</strong>
+          {% if entry.summary %}
+            <p class="summary">Summary: {{ entry.summary }}</p>
+          {% endif %}
           {% if entry.note %}
             <p class="note">{{ entry.note|truncatechars:120 }}</p>
           {% endif %}
@@ -25,6 +42,12 @@
             {% csrf_token %}
             <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}</button>
           </form>
+          {% if entry.has_long_note %}
+            <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="submit">Summarize</button>
+            </form>
+          {% endif %}
           <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline"
                 onsubmit="return confirm('Delete this entry?');">
             {% csrf_token %}
@@ -34,6 +57,8 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="empty">Nothing here yet. Add your first entry above.</p>
+    <p class="empty">
+      {% if show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+    </p>
   {% endif %}
 {% endblock %}
