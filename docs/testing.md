@@ -1,8 +1,8 @@
 # Testing
 
-Run `pytest` from the repository root. At quick-add commit `f8eea45`, all 77 tests passed.
+Run `pytest` from the repository root. On `main` after S7 was merged (commit `7f3f533`), all 122 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
-## Manual acceptance checks (S1-S10)
+## Manual acceptance checks (S1-S14)
 
 | Story | Result | Evidence |
 |---|---|---|
@@ -12,11 +12,19 @@ Run `pytest` from the repository root. At quick-add commit `f8eea45`, all 77 tes
 | S4 | Pass | Confirmed saved entries appeared on `/` after restart. |
 | S5 | Pass | Marked an entry done, then used Undo; done entries moved below open entries. |
 | S6 | Pass | Mocked tests pass; the real Gemini smoke test (two calls) is recorded in PR #13. |
-| S7 | Not done | Quick-add fallback was checked in the browser; live parsing needs a configured Gemini key. |
+| S7 | Pass | Real Gemini check (gemini-2.5-flash, 2026-12-03) through `/quick-add/`: "I have to go shopping tomorrow at 4 p.m." became "go shopping", due 2026-12-04 16:00. Two earlier tries hit a Gemini ServerError and correctly saved the raw text with the "AI was not used" notice. |
 | S8 | Pass | Deleted an entry and accepted the confirmation dialog. |
 | S9 | Pass | Added an entry with a due date and time; both appeared in the list. |
 | S10 | Pass | Edited an entry and confirmed the updated title and saved details. |
+| S11 | Pass (tests) | Filter open / done / all and unknown value covered by tests; click through in the browser still to do. |
+| S12 | Pass (tests) | Priority select, default Medium, invalid value covered by tests; checked with HTTP requests by Anush. |
+| S13 | Pass | Tests cover user choice wins and fallback to Medium; real Gemini call answered `low` (8.9 s), one call failed and fell back (PR #33). |
+| S14 | Pass | Tests cover button only for long notes, saved summary, failure message; real Gemini call returned a correct one-sentence summary after one ServerError (PR #34). |
 
-## Known limitation
+## Known bugs and limitations
 
-The S7 live Gemini path has not been manually verified in this environment because `GEMINI_API_KEY` is not configured. The no-AI fallback was verified and is covered by tests.
+- Gemini (free tier) often answers with a ServerError. The app then falls back (raw text, Medium priority, "summary not available"), but the AI features feel unreliable.
+- An AI call can make adding an entry take up to 10 s (deadline in `ai.py`).
+- Picking Medium on purpose looks the same as keeping the default, so the AI may change it (S13).
+- Quick add does not fill priority or note; S13's suggestion is only used by the normal add form.
+- Title, note and quick-add text are sent to Google when a key is configured.
