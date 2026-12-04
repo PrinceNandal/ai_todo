@@ -30,6 +30,8 @@
       --muted: #4A4A52;
       --done-text: #52525A;
       --accent: #A0479E;
+      --band-start: var(--accent);
+      --band-end: #E8833A;
       --danger: #B91C1C;
       --danger-bg: #B91C1C;
       --danger-on-bg: #FFFFFF;
@@ -97,6 +99,13 @@
                             background: var(--accent); border-color: var(--accent); position: relative; }
     .header-search button::after { content: "⌕"; position: absolute; inset: 0; display: grid; place-items: center;
                                    color: var(--on-primary); text-indent: 0; font-size: 18px; }
+    /* S48: decorative band of 60 slabs, slowly turning; sin() gives the two humps. */
+    .band { display: flex; align-items: center; gap: 3px; height: 90px; margin: -4px 0 20px; perspective: 600px; overflow: hidden; }
+    .band span { flex: 1 1 0; height: 60%; height: calc(25% + 75% * sin(var(--i) * 6deg) * sin(var(--i) * 6deg));
+                 border-radius: 3px; background: linear-gradient(to bottom, var(--band-start), var(--band-end));
+                 animation: band-turn 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.1s); }
+    @keyframes band-turn { 0%, 100% { transform: rotateX(0deg); } 50% { transform: rotateX(70deg); } }
+    @media (prefers-reduced-motion: reduce) { .band span { animation: none; } }
     h1, h2 { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 500; text-transform: uppercase; margin: 0 0 12px; }
     h1 { font-size: clamp(30px, 3.6vw, 46px); line-height: 1.02; }
     h2 { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.1; }
@@ -262,6 +271,7 @@
       .header-search { order: 3; width: 100%; }
       .header-search input { height: 44px; }
       .header-search button { width: 44px; height: 44px; flex: 0 0 44px; }
+      .band { display: none; }
 
       a { min-height: 44px; display: inline-flex; align-items: center; vertical-align: middle; }
       button, .button, summary, input[type=text], input[type=search], input[type=date],
@@ -316,6 +326,8 @@
         </div>
       </form>
     </header>
+    {# S48: 60 slabs; ''|center:60 is a 60-character string to loop over. #}
+    <div class="band" aria-hidden="true">{% for _ in ''|center:60 %}<span style="--i: {{ forloop.counter0 }}"></span>{% endfor %}</div>
     {% if messages %}
       <div role="status">
       <ul class="messages">
