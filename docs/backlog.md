@@ -70,7 +70,7 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 47 | F47 | Todo list as Tempo rows with a check dot | Design B2 | 4 | 3 | |
 | 48 | F48 | Today greeting and count | Design B | 3 | 2 | |
 | 49 | F49 | Decorative gradient band | Design B | 2 | 1 | |
-| 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | |
+| 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | done (merged) — [PR #124](https://github.com/PrinceNandal/ai_todo/pull/124) |
 
 **Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
