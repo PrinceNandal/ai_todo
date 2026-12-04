@@ -64,7 +64,7 @@ All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry wh
 
 ## Project documents
 
-[Backlog](docs/backlog.md) · [Architecture](docs/architecture.md) · [Stories](docs/stories.md) · [Testing](docs/testing.md) · [Retrospective](docs/retro.md) · [Decisions](docs/decisions.md) · [AI reflection](docs/ai-reflection.md)
+[Product brief](docs/product-brief.md) · [PRD](docs/prd.md) · [UX spec](docs/ux-spec.md) · [Epics](docs/epics.md) · [Backlog](docs/backlog.md) · [Architecture](docs/architecture.md) · [Stories](docs/stories.md) · [Testing](docs/testing.md) · [Retrospective](docs/retro.md) · [Decisions](docs/decisions.md) · [AI reflection](docs/ai-reflection.md)
 
 ## 1. Setup (Thursday 13:30, first workshop block; nothing to prepare in advance)
 
