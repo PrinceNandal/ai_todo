@@ -29,6 +29,8 @@ python manage.py runserver           # then open http://127.0.0.1:8000
 
 Run the tests from the repo root (with the venv active): `pytest`
 
+[![tests](https://github.com/PrinceNandal/ai_todo/actions/workflows/tests.yml/badge.svg)](https://github.com/PrinceNandal/ai_todo/actions/workflows/tests.yml) GitHub runs the same tests on every push and pull request, without a Gemini key.
+
 Pull again later? Run `python manage.py migrate` (in `src/`) after every pull: new features can add database changes.
 
 ## What the app does
