@@ -75,8 +75,8 @@ Picked by the team after S1-S26 were done: four features most todo apps have, an
 
 | Story | Issue | Backlog | Pts | Owner | Done when |
 |---|---|---|---|---|---|
-| S27 Plan my day (AI) | [#78](https://github.com/PrinceNandal/ai_todo/issues/78) | F28 | 3 | Prince | AI picks up to 3 open entries for today with a reason; simple plan without AI |
-| S28 Today and Upcoming views | [#79](https://github.com/PrinceNandal/ai_todo/issues/79) | F29 | 2 | Prince | `?when=today` (due today or overdue), `?when=upcoming` (next 7 days), work with search and sort |
+| S27 Plan my day (AI) | [#78](https://github.com/PrinceNandal/ai_todo/issues/78) | F28 | 3 | Vismay (was Prince) | AI picks up to 3 open entries for today with a reason; simple plan without AI |
+| S28 Today and Upcoming views | [#79](https://github.com/PrinceNandal/ai_todo/issues/79) | F29 | 2 | Vismay (was Prince) | `?when=today` (due today or overdue), `?when=upcoming` (next 7 days), work with search and sort |
 | S29 Subtasks | [#80](https://github.com/PrinceNandal/ai_todo/issues/80) | F30 | 5 | Anush | Subtask model; add, tick, delete on the edit page; progress "2/4" in the list |
 | S30 AI breaks a task into steps | [#81](https://github.com/PrinceNandal/ai_todo/issues/81) | F31 | 3 | Anush | "Suggest steps" saves 2-6 AI steps as subtasks; nothing saved on failure; after S29 |
 | S31 Recurring todos | [#82](https://github.com/PrinceNandal/ai_todo/issues/82) | F32 | 3 | Vismay | Daily/weekly/monthly; done creates the next entry once; needs a due date |
@@ -116,11 +116,30 @@ Added once D9, S35, S38, S29 and D10 were merged. Vismay still had four stories 
 
 Merge order: S40 and S42 after S39; S43 after S33. S44 adds a migration, so pull main and run `makemigrations` again if another migration lands first.
 
+## Round 8: the Tempo design (added 2026-12-04)
+
+From the shared design canvas "Cool UI Ideas", direction B. All values are in [design.md](design.md). Login, team page and voice are not taken (out of scope).
+
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S45 Tempo look: tokens, fonts, panel, header | [#117](https://github.com/PrinceNandal/ai_todo/issues/117) | F46 | 3 | Joshua | All colours are design.md variables; self-hosted fonts; pills; quick-add pill |
+| S46 Todo list as Tempo rows | [#118](https://github.com/PrinceNandal/ai_todo/issues/118) | F47 | 3 | Anush | Rows with check dot, "Task · Tags · Due", filter pills All/Today/Upcoming/Done |
+| S47 Today greeting and count | [#119](https://github.com/PrinceNandal/ai_todo/issues/119) | F48 | 2 | Vismay | "Good afternoon. Three things left today." with the done count |
+| S48 Decorative gradient band | [#120](https://github.com/PrinceNandal/ai_todo/issues/120) | F49 | 1 | Vismay | CSS-only band, hidden from screen readers, still under reduced motion |
+| S49 AI finds todos in a long note | [#121](https://github.com/PrinceNandal/ai_todo/issues/121) | F50 | 3 | Anush | One AI call lists 0-5 todos; "Add them" creates entries; nothing saved on failure |
+
+**Merge order, so nothing breaks:**
+1. S45 goes first: every other design story uses its variables.
+2. Joshua owns base.html CSS: S45, then S39 (colours) and S40 (dark mode = overriding the variables), so only one person changes the shared CSS.
+3. S33 (Vismay) before S46 and S47, because both change list.html.
+4. Anush builds S43 (checkboxes on the rows) before S46 (the new rows), so both row changes are in one person's hands.
+5. S47 and S48 after S45; S49 changes only the edit page and `ai.py` and can merge any time.
+
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S27, S28, S35, S38 (+ D9) | 37 |
-| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S33, S36 | 21 |
-| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44 | 41 |
-| Joshua | S39, S40, S41, S42 (+ D10 CI) | 6 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38 (+ D9) | 32 |
+| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S27, S28 (took them over from Prince), S33, S36, S47, S48 | 29 |
+| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44, S46, S49 | 47 |
+| Joshua | S39, S40, S41, S42, S45 (+ D10 CI) | 9 |
