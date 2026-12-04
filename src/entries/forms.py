@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Entry, Tag
+from .models import Entry, Subtask, Tag
 
 
 class EntryForm(forms.ModelForm):
@@ -50,3 +50,10 @@ class EntryForm(forms.ModelForm):
         super()._save_m2m()
         tags = [Tag.objects.get_or_create(name=name)[0] for name in self.cleaned_data['tags']]
         self.instance.tags.set(tags)
+
+
+class SubtaskForm(forms.ModelForm):
+    class Meta:
+        model = Subtask
+        fields = ['title']
+        error_messages = {'title': {'required': 'Please enter a step.'}}

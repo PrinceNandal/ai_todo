@@ -6,8 +6,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import ai
 from .ai import parse_quick_add
-from .forms import EntryForm
-from .models import Entry, Tag
+from .forms import EntryForm, SubtaskForm
+from .models import Entry, Subtask, Tag
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
@@ -31,7 +31,7 @@ def entry_list(request):
         form = EntryForm()
     q = request.GET.get('q', '').strip()
     show = request.GET.get('show')
-    entries = Entry.objects.prefetch_related('tags')
+    entries = Entry.objects.prefetch_related('tags', 'subtasks')
     if q:
         entries = entries.filter(Q(title__icontains=q) | Q(note__icontains=q))
     if show == 'open':
@@ -173,3 +173,35 @@ def entry_clear_done(request):
     count = deleted.get('entries.Entry', 0)
     messages.success(request, f'Deleted {count} done entries.')
     return redirect('entry_list')
+
+
+@require_POST
+def subtask_add(request, pk):
+    """Add a step to an entry's checklist, from the edit page."""
+    entry = get_object_or_404(Entry, pk=pk)
+    form = SubtaskForm(request.POST)
+    if form.is_valid():
+        entry.add_subtask(form.cleaned_data['title'])
+    else:
+        messages.error(request, ' '.join(form.errors['title']))
+    return redirect('entry_edit', pk=entry.pk)
+
+
+@require_POST
+def subtask_toggle(request, pk):
+    """Tick or untick one step; go back to the page the click came from."""
+    step = get_object_or_404(Subtask, pk=pk)
+    step.done = not step.done
+    step.save(update_fields=['done'])
+    if request.POST.get('from') == 'edit':
+        return redirect('entry_edit', pk=step.entry_id)
+    return redirect('entry_list')
+
+
+@require_POST
+def subtask_delete(request, pk):
+    """Delete one step, from the edit page."""
+    step = get_object_or_404(Subtask, pk=pk)
+    entry_id = step.entry_id
+    step.delete()
+    return redirect('entry_edit', pk=entry_id)
