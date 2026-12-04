@@ -8,6 +8,24 @@ from entries.models import Entry, Tag
 pytestmark = pytest.mark.django_db
 
 
+def test_repeat_form_defaults_to_none(client):
+    form = client.get(reverse('entry_list')).context['form']
+
+    assert form['repeat'].value() == Entry.Repeat.NONE
+
+
+def test_weekly_repeat_badge_is_shown(client):
+    Entry.objects.create(
+        title='Weekly task',
+        due_date=datetime.date(2026, 12, 4),
+        repeat=Entry.Repeat.WEEKLY,
+    )
+
+    content = client.get(reverse('entry_list')).content.decode()
+
+    assert 'Repeats weekly' in content
+
+
 @pytest.mark.parametrize(
     ('repeat', 'current', 'expected'),
     [
