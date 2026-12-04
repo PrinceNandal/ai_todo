@@ -11,8 +11,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import ai
 from .ai import parse_quick_add
-from .forms import EntryForm
-from .models import Entry, Tag
+from .forms import EntryForm, SubtaskForm
+from .models import Entry, Subtask, Tag
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
@@ -32,13 +32,14 @@ def entry_list(request):
             form.save_m2m()  # tags can only be stored once the entry exists
             if ai_tags:
                 entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in ai_tags])
+            messages.success(request, f'Added "{entry.title}".')
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
         form = EntryForm()
     q = request.GET.get('q', '').strip()
     show = request.GET.get('show')
-    entries = Entry.objects.prefetch_related('tags')
+    entries = Entry.objects.prefetch_related('tags', 'subtasks')
     if q:
         entries = entries.filter(Q(title__icontains=q) | Q(note__icontains=q))
     if show == 'open':
@@ -65,6 +66,8 @@ def entry_list(request):
         sort = 'newest'
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
+        # Explain the "AI suggested" mark in visible text when one is shown (S38).
+        'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
     }
     context.update(
         Entry.objects.aggregate(
@@ -168,6 +171,7 @@ def entry_edit(request, pk):
             form.instance.ai_priority = False
             form.instance.ai_tags = False
             form.save()
+            messages.success(request, f'Saved "{entry.title}".')
             return redirect('entry_list')
     else:
         form = EntryForm(instance=entry)
@@ -180,6 +184,8 @@ def entry_toggle(request, pk):
     entry = get_object_or_404(Entry, pk=pk)
     entry.done = not entry.done
     entry.save()
+    state = 'done' if entry.done else 'open again'
+    messages.success(request, f'Marked "{entry.title}" as {state}.')
     return redirect('entry_list')
 
 
@@ -194,13 +200,16 @@ def entry_summarize(request, pk):
         else:
             entry.summary = summary
             entry.save(update_fields=['summary', 'updated_at'])
+            messages.success(request, f'Summarized "{entry.title}".')
     return redirect('entry_list')
 
 
 @require_POST
 def entry_delete(request, pk):
     """Delete one entry. POST only, so opening the URL never deletes anything."""
-    get_object_or_404(Entry, pk=pk).delete()
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.delete()
+    messages.success(request, f'Deleted "{entry.title}".')
     return redirect('entry_list')
 
 
@@ -210,5 +219,40 @@ def entry_clear_done(request):
     _, deleted = Entry.objects.filter(done=True).delete()
     # The total would also count tag links, so take the entries only.
     count = deleted.get('entries.Entry', 0)
-    messages.success(request, f'Deleted {count} done entries.')
+    if count:
+        messages.success(request, f'Deleted {count} done {"entry" if count == 1 else "entries"}.')
+    else:
+        messages.info(request, 'No done entries to delete.')
     return redirect('entry_list')
+
+
+@require_POST
+def subtask_add(request, pk):
+    """Add a step to an entry's checklist, from the edit page."""
+    entry = get_object_or_404(Entry, pk=pk)
+    form = SubtaskForm(request.POST)
+    if form.is_valid():
+        entry.add_subtask(form.cleaned_data['title'])
+    else:
+        messages.error(request, ' '.join(form.errors['title']))
+    return redirect('entry_edit', pk=entry.pk)
+
+
+@require_POST
+def subtask_toggle(request, pk):
+    """Tick or untick one step; go back to the page the click came from."""
+    step = get_object_or_404(Subtask, pk=pk)
+    step.done = not step.done
+    step.save(update_fields=['done'])
+    if request.POST.get('from') == 'edit':
+        return redirect('entry_edit', pk=step.entry_id)
+    return redirect('entry_list')
+
+
+@require_POST
+def subtask_delete(request, pk):
+    """Delete one step, from the edit page."""
+    step = get_object_or_404(Subtask, pk=pk)
+    entry_id = step.entry_id
+    step.delete()
+    return redirect('entry_edit', pk=entry_id)

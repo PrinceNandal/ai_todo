@@ -167,8 +167,8 @@ def test_list_has_done_and_undo_buttons(client):
 
     assert reverse('entry_toggle', args=[open_entry.pk]) in content
     assert reverse('entry_toggle', args=[done_entry.pk]) in content
-    assert '>Done</button>' in content
-    assert '>Undo</button>' in content
+    assert '>Done<span class="visually-hidden">: Open entry</span></button>' in content
+    assert '>Undo<span class="visually-hidden">: Done entry</span></button>' in content
     assert 'class="entry done"' in content
 
 
@@ -454,7 +454,7 @@ def test_filter_shows_the_right_entries(client, query, shown, hidden):
 def test_active_filter_link_is_highlighted(client, query, active):
     content = client.get(reverse('entry_list') + query).content.decode()
 
-    assert f'class="active">{active} (' in content
+    assert f'class="active" aria-current="true">{active} (' in content
     assert content.count('class="active"') == 1
 
 
@@ -705,7 +705,7 @@ def test_sort_and_filter_links_keep_each_other_and_other_parameters(client):
 def test_current_sort_link_is_highlighted(client, query, current):
     content = client.get(reverse('entry_list') + query).content.decode()
 
-    assert f'class="current">{current}</a>' in content
+    assert f'class="current" aria-current="true">{current}</a>' in content
     assert content.count('class="current"') == 1
 
 
