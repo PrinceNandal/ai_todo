@@ -102,11 +102,25 @@ Three BMAD agents (Sally UX, Winston architect, Quinn QA) each reviewed the whol
 
 Merge order: D9 first, then S35 and S34 (both build on its one-call code). S33, S38 and S39 all change list.html, so they merge in that order. S37 merges after S33.
 
+## Round 7: more UI and features (added 2026-12-04)
+
+Added once D9, S35, S38, S29 and D10 were merged. Vismay still had four stories open (S31, S32, S33, S36), so the new ones go to Joshua and Anush.
+
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S40 Dark mode | [#105](https://github.com/PrinceNandal/ai_todo/issues/105) | F41 | 2 | Joshua | Colours are CSS variables; `prefers-color-scheme: dark` keeps everything readable |
+| S41 Keyboard shortcuts | [#106](https://github.com/PrinceNandal/ai_todo/issues/106) | F42 | 1 | Joshua | `n` focuses quick add, `/` focuses search, `Esc` leaves the field |
+| S42 First-run help | [#107](https://github.com/PrinceNandal/ai_todo/issues/107) | F43 | 1 | Joshua | An empty list shows three example quick adds that fill the field |
+| S43 Select several entries | [#108](https://github.com/PrinceNandal/ai_todo/issues/108) | F44 | 3 | Anush | Checked entries marked done or deleted in one POST, with plural messages |
+| S44 Progress line | [#109](https://github.com/PrinceNandal/ai_todo/issues/109) | F45 | 2 | Anush | `done_at` field; "Done today: 2 · This week: 7" |
+
+Merge order: S40 and S42 after S39; S43 after S33. S44 adds a migration, so pull main and run `makemigrations` again if another migration lands first.
+
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
 | Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S27, S28, S35, S38 (+ D9) | 37 |
 | Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S33, S36 | 21 |
-| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37 | 36 |
-| Joshua | S39 (+ D10 CI) | 2 |
+| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44 | 41 |
+| Joshua | S39, S40, S41, S42 (+ D10 CI) | 6 |
