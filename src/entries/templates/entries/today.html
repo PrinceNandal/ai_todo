@@ -1,0 +1,142 @@
+{% extends "entries/base.html" %}
+{# S55-S57: the Today dashboard, as design B: todos, voice, recent notes. #}
+
+{% block band %}{% endblock %}
+
+{% block content %}
+  <div class="dash-heading">
+    <div>
+      <p>{{ greeting.label }}</p>
+      <h1 class="greeting">{{ greeting.hello }}<br>{{ greeting.status }}</h1>
+    </div>
+    <a class="new-note" href="{% url 'entry_list' %}?new=note#add-details">+ New note</a>
+  </div>
+
+  <div class="dash">
+    <section aria-labelledby="todos-heading">
+      <h2 id="todos-heading" class="dash-label">Todos</h2>
+      {% if today_rows %}
+        <ul class="today-rows">
+          {% for row in today_rows %}
+            <li class="{% if row.entry.done %}done{% endif %}">
+              <form method="post" action="{% url 'entry_toggle' row.entry.pk %}" class="dot-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <button type="submit" class="check-dot" title="{% if row.entry.done %}Mark as open again{% else %}Mark as done{% endif %}"><span class="visually-hidden">{% if row.entry.done %}Undo{% else %}Done{% endif %}: {{ row.entry.title }}</span></button>
+              </form>
+              <a class="title" href="{% url 'entry_edit' row.entry.pk %}?next={{ next_url|urlencode }}">{{ row.entry.title }}</a>
+              <span class="when">{{ row.when }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Nothing due today.</p>
+      {% endif %}
+    </section>
+
+    <section class="voice" id="voice" aria-label="Voice quick add">
+      <p class="voice-status" id="voice-status" role="status">Ready</p>
+      <div class="voice-wave" aria-hidden="true">{% include "entries/_slabs.html" with count=36 %}</div>
+      <p class="voice-quote" id="voice-quote">“Remind me to send the CV tomorrow at nine.”</p>
+      <p class="voice-note" id="voice-note" hidden>Voice needs Chrome, Edge or Safari. Type in All todos instead.</p>
+      <form method="post" action="{% url 'entry_quick_add' %}" class="voice-form" id="voice-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <input type="hidden" name="text" id="voice-text">
+        <button type="button" class="talk" id="talk">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9h-2z"/></svg>
+          Hold to talk
+        </button>
+      </form>
+    </section>
+
+    <section aria-labelledby="notes-heading">
+      {% if recent_notes or pinned_note %}
+        <h2 id="notes-heading" class="dash-label">Recent notes</h2>
+        {% for note in recent_notes %}
+          <a class="note-card" href="{% url 'entry_edit' note.entry.pk %}?next={{ next_url|urlencode }}">
+            <small>{{ note.label }}</small>
+            <strong>{{ note.entry.title }}</strong>
+            <span>{{ note.entry.note }}</span>
+          </a>
+        {% endfor %}
+        {% if pinned_note %}
+          <a class="note-card pinned" href="{% url 'entry_edit' pinned_note.pk %}?next={{ next_url|urlencode }}">
+            <small>Pinned</small>
+            <strong>{{ pinned_note.title }}</strong>
+          </a>
+        {% endif %}
+      {% else %}
+        <h2 id="notes-heading" class="dash-label">Recent notes</h2>
+        <p class="empty">No notes yet. Add one with “+ New note”.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <script>
+    // S57: hold to talk. The browser turns speech into text; the text goes through the normal quick add.
+    (function () {
+      const panel = document.getElementById('voice');
+      const button = document.getElementById('talk');
+      const status = document.getElementById('voice-status');
+      const quote = document.getElementById('voice-quote');
+      const note = document.getElementById('voice-note');
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition) {
+        button.disabled = true;
+        note.hidden = false;
+        return;
+      }
+      let recognition = null;
+      let heard = '';
+      let failed = false;
+
+      function start() {
+        if (recognition) return;
+        heard = '';
+        failed = false;
+        recognition = new Recognition();
+        recognition.lang = document.documentElement.lang || 'en';
+        recognition.interimResults = true;
+        recognition.onresult = function (event) {
+          heard = Array.from(event.results).map(function (r) { return r[0].transcript; }).join('');
+          quote.textContent = '“' + heard + '”';
+        };
+        recognition.onerror = function (event) {
+          failed = true;
+          status.textContent = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+            ? 'Microphone blocked: allow it in the browser to talk'
+            : event.error === 'no-speech' ? 'Did not hear anything, try again' : 'Voice did not work, try again';
+        };
+        recognition.onend = function () {
+          recognition = null;
+          panel.classList.remove('listening');
+          const text = heard.trim().slice(0, 200);
+          if (!failed && text) {
+            status.textContent = 'Adding…';
+            document.getElementById('voice-text').value = text;
+            document.getElementById('voice-form').submit();
+          } else if (!failed) {
+            status.textContent = 'Ready';
+          }
+        };
+        recognition.start();
+        panel.classList.add('listening');
+        status.textContent = 'Listening';
+      }
+
+      function stop() {
+        if (recognition) recognition.stop();
+      }
+
+      button.addEventListener('pointerdown', function (event) { event.preventDefault(); start(); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (name) { button.addEventListener(name, stop); });
+      button.addEventListener('keydown', function (event) {
+        if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) { event.preventDefault(); start(); }
+      });
+      button.addEventListener('keyup', function (event) {
+        if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); stop(); }
+      });
+    })();
+  </script>
+{% endblock %}

@@ -35,7 +35,7 @@
     </form>
   </section>
 
-  <details class="panel"{% if form.errors %} open{% endif %}>
+  <details class="panel" id="add-details"{% if form.errors or new_note %} open{% endif %}>
     <summary>Add with details (note, due date, priority, tags)</summary>
     <form method="post" action="{% url 'entry_list' %}" class="add-form grid" onsubmit="busy(this, 'Adding…')">
       {% csrf_token %}
@@ -44,6 +44,9 @@
       <button type="submit">Add</button>
     </form>
   </details>
+  {% if new_note %}
+    <script>document.getElementById('id_note').focus();</script>
+  {% endif %}
 
   <div class="toolbar">
     <nav class="filter" aria-label="Sort entries">

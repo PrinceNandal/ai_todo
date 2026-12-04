@@ -3,7 +3,7 @@
 Source: the shared Claude design canvas "Cool UI Ideas", direction **B** (screens B, B2 and B3: Today dashboard, All todos, Notes editor), chosen by the team on 2026-12-04.
 Round 8 stories (S45-S49) build it. This file is the reference: when a story says "as in design.md", these are the values.
 
-**Not taken from the design:** login (B1), team page (B4), and the voice buttons ("Talk", "Hold to talk", "Dictate"). The backlog keeps accounts, sharing and voice out of scope. The design's "Notes" page becomes the edit page of an entry with a long note. The app has no separate notes.
+**Not taken from the design:** login (B1) and team page (B4). The backlog keeps accounts and sharing out of scope. **Voice was taken on 2026-12-04** (S57): "Hold to talk" on the Today dashboard; "Talk" and "Dictate" on other screens are still not built. The design's "Notes" page becomes the edit page of an entry with a long note. The app has no separate notes.
 
 ## Tokens
 
@@ -47,3 +47,13 @@ Panel: `border-radius: 22px`, `border: 1px solid rgba(255,255,255,.6)`, shadow `
 - Text contrast at least 4.5:1. `--muted` on `--panel` and white on `--accent` must be checked; darken if they fail.
 - Keep everything S38 added: hidden entry titles in buttons, `aria-current`, `role="status"`, the AI legend.
 - Touch targets stay at least 44 px (S26). The 36 px pills need 44 px of clickable height on phones.
+
+## Today dashboard (Round 9, S55-S57)
+
+The Today view is screen B: greeting left, "+ New note" pill right (52 px, `--ink` border), then three equal columns with 40 px gaps.
+
+- **Todos:** label "TODOS", rows of at least 64 px with a 22 px check dot, the title (17 px) and the time on the right (12 px uppercase, `--muted`): the due time, else "Done", "Overdue" or "—".
+- **Voice panel:** `--voice-bg` (#C3C3C8 light, #1C1C21 dark), radius 28 px, at least 620 px high. Status "● READY" / "● LISTENING" (dot turns `--accent`), a 36-slab wave as in the design file: each slab shaded from `hsl(hue 65% 74%)` at the top to `hsl(hue 60% 42%)` at the bottom, the hue running from pink 330 (`--wave-hue-start`) to light blue 200 (`--wave-hue-end`) left to right, 3 px rounded slabs overlapping by 1 px, the spoken sentence as a 22 px quote, and the purple "HOLD TO TALK" pill with a mic icon. The wave turns a full circle every 5 s (1.5 s while listening) and stands still under reduced motion. On Today the S48 band under the header is not shown: the wave is in this panel.
+- **Recent notes:** `--field` cards, radius 18 px: small label ("MEETING · 10:30"), title in Space Grotesk 22 px, note cut to two lines. The pinned card is `--ink` with `--panel` text.
+- Below 900 px the columns stack: todos, notes, voice.
+

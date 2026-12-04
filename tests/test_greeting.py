@@ -72,6 +72,7 @@ def test_greeting_only_on_today_and_progress_not_repeated(client, monkeypatch):
     assert 'Good morning.' not in all_page
     assert 'Done today: 0 · This week: 0' in all_page
 
+    # S55: the dashboard says done today in the label only, as in design B.
     content = today_page(client)
     assert 'Done today:' not in content
-    assert 'This week: 0' in content
+    assert 'This week:' not in content

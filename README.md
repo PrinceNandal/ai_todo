@@ -60,6 +60,8 @@ GEMINI_MODEL=gemini-2.5-flash
 
 All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available", "steps not available"). Tests never call the real API.
 
+**Voice (Today view, "Hold to talk"):** uses the browser's own speech recognition, so it needs Chrome, Edge or Safari and microphone permission. In Chrome the audio is sent to Google's speech service to turn it into text; the text then goes through quick add like a typed sentence. Other browsers show a note and the button stays off.
+
 ## Project documents
 
 [Backlog](docs/backlog.md) · [Architecture](docs/architecture.md) · [Stories](docs/stories.md) · [Testing](docs/testing.md) · [Retrospective](docs/retro.md) · [Decisions](docs/decisions.md) · [AI reflection](docs/ai-reflection.md)
