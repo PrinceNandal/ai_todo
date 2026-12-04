@@ -165,6 +165,7 @@ def test_header_search_preserves_list_filters_and_sort(client):
 def test_header_navigation_and_heading_follow_due_date_filter(client):
     content = page(client, '?when=today')
 
-    assert '<h1>Today</h1>' in content
+    # S47: the Today view's heading is the greeting.
+    assert '<h1 class="greeting">Good ' in content
     assert 'aria-current="page">[ Today ]</a>' in content
     assert 'aria-current="page">[ All todos ]</a>' not in content

@@ -3,8 +3,13 @@
 {% block content %}
   <div class="page-heading">
     <div>
+      {% if greeting %}
+      <p>{{ greeting.label }}</p>
+      <h1 class="greeting">{{ greeting.hello }}<br>{{ greeting.status }}</h1>
+      {% else %}
       <p><a class="open-link{% if show == 'open' and not when %} active{% endif %}" href="{% querystring show='open' when=None %}"{% if show == 'open' and not when %} aria-current="true"{% endif %}>{{ open_count }} open</a> · {{ done_count }} done</p>
       <h1>{% if when == 'today' %}Today{% elif when == 'upcoming' %}Upcoming{% else %}All todos{% endif %}</h1>
+      {% endif %}
     </div>
     <nav class="filter" aria-label="Filter entries">
       <a href="{% url 'entry_list' %}{% querystring show=None when=None %}"{% if show == 'all' and not when %} class="active" aria-current="true"{% endif %}>All ({{ all_count }})</a>
@@ -68,7 +73,11 @@
     <p class="search-info">{{ entries|length }} result{{ entries|length|pluralize }} for “{{ q }}” · <a href="{% querystring q=None %}">Clear search</a></p>
   {% endif %}
 
+  {% if greeting %}
+  <p class="done-progress">This week: {{ done_this_week }}</p>
+  {% else %}
   <p class="done-progress">Done today: {{ done_today }} · This week: {{ done_this_week }}</p>
+  {% endif %}
 
   {% if plan_entries %}
     <section class="panel" aria-labelledby="day-plan-heading">
