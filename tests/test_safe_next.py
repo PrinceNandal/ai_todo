@@ -7,14 +7,15 @@ pytestmark = pytest.mark.django_db
 
 
 def test_list_actions_send_the_full_current_url_as_next(client):
-    entry = Entry.objects.create(title='Task')
+    entry = Entry.objects.create(title='Task', note='word ' * 70)
     entry.tags.add(Tag.objects.create(name='uni'))
     current = reverse('entry_list') + '?q=Ta&show=open&sort=due&tag=uni'
 
     response = client.get(current)
     content = response.content.decode()
 
-    assert 'name="next" value="/?q=Ta&amp;show=open&amp;sort=due&amp;tag=uni"' in content
+    expected_next = 'name="next" value="/?q=Ta&amp;show=open&amp;sort=due&amp;tag=uni"'
+    assert content.count(expected_next) == 8
     assert f'href="{reverse("entry_edit", args=[entry.pk])}?next=' in content
 
 
@@ -33,12 +34,39 @@ def test_day_plan_edit_link_keeps_current_list_url(client):
     )
 
 
+def test_invalid_add_keeps_the_current_list_url(client):
+    current = reverse('entry_list') + '?q=Ta&show=open&sort=due&tag=uni'
+
+    response = client.post(
+        reverse('entry_list'),
+        {'title': '', 'next': current},
+    )
+
+    assert response.status_code == 200
+    assert 'name="next" value="/?q=Ta&amp;show=open&amp;sort=due&amp;tag=uni"' in response.content.decode()
+
 def test_safe_relative_next_redirect_is_used(client):
     entry = Entry.objects.create(title='Task')
     next_url = reverse('entry_list') + '?q=task&show=open&sort=due&tag=uni'
 
     response = client.post(
         reverse('entry_toggle', args=[entry.pk]),
+        {'next': next_url},
+    )
+
+    assert response.status_code == 302
+    assert response.url == next_url
+
+
+@pytest.mark.parametrize('action', ['entry_delete', 'entry_summarize'])
+def test_delete_and_summarize_keep_safe_next(client, monkeypatch, action):
+    entry = Entry.objects.create(title='Task', note='word ' * 70)
+    if action == 'entry_summarize':
+        monkeypatch.setattr('entries.views.ai.summarize_note', lambda note: 'Short summary.')
+    next_url = reverse('entry_list') + '?q=task&show=open&sort=due&tag=uni'
+
+    response = client.post(
+        reverse(action, args=[entry.pk]),
         {'next': next_url},
     )
 
@@ -82,7 +110,8 @@ def test_edit_save_and_cancel_preserve_safe_next(client):
 
 
 def test_filter_sort_search_and_tag_links_keep_other_parameters(client):
-    Entry.objects.create(title='Matching')
+    entry = Entry.objects.create(title='Matching', note='word ' * 70)
+    entry.tags.add(Tag.objects.create(name='uni'))
 
     page = client.get(
         reverse('entry_list'),
@@ -92,4 +121,8 @@ def test_filter_sort_search_and_tag_links_keep_other_parameters(client):
 
     assert 'name="tag" value="uni"' in content
     assert 'name="show" value="open"' in content
-    assert 'sort=due' in content
+    assert 'name="sort" value="due"' in content
+    assert 'href="?q=Match&amp;show=done&amp;sort=due&amp;tag=uni"' in content
+    assert 'href="/?q=Match&amp;sort=due&amp;tag=uni"' in content
+    assert 'href="?q=Match&amp;show=open&amp;sort=due&amp;tag=uni"' in content
+    assert 'href="/?q=Match&amp;show=open&amp;sort=due">Show all tags</a>' in content
