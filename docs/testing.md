@@ -58,6 +58,7 @@ On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day`
 | S42 (#107) | Pass | Tests cover all three examples, global entry state, and search/tag/open/done filters. Browser check: selecting an example fills quick add without creating an entry. |
 | S53 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): "Duplicate" opened "Plan the trip (copy)" with 'Copied "Plan the trip".' |
 | S54 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): "Improve wording" on "Pay rent" suggested "Make monthly rent payment" (0.8 s); "Use it" filled the field; without a key "Not available right now." |
+| S46 | Pass (tests) | Tests cover the header row, the check dot as the Done/Undo button, every row state, actions and bulk checkbox, the four pills with their counts and kept search/tag/sort, the phone rules and done-title contrast. Headless Edge with sample data in a temporary database (2026-12-04): light and dark at 1280 px and 390 px, no horizontal scrolling, 44 px check dot on the phone. Click through by a person still to do. |
 | S27 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): "Plan my day" gave "AI not used; a simple plan was created." without a key and "Your day plan is ready." with one (0.9-1.1 s); "Clear plan" removed it. |
 | S28 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): Today showed the entry due today and the overdue one but not one due in 2 days; Upcoming showed the one in 2 days but not 9 days ahead or overdue. |
 | S35 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): "Let AI choose" for "Buy books for the statistics exam" saved High and tags exam, shopping, uni with "AI suggested" marks (0.7 s); without a key no marks. |
@@ -66,21 +67,6 @@ On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day`
 | S32 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): "Pin" moved the entry to the top of the open entries. |
 | S33 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): on /?show=open&sort=due, Done and Edit + Save both came back to the same filtered, sorted list. |
 | S36 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): a time without a date saved with today's date (team decision in decisions.md). |
-| S46 | Pass (tests) | Tests cover the header row, the check dot as the Done/Undo button, every row state, actions and bulk checkbox, the four pills with their counts and kept search/tag/sort, the phone rules and done-title contrast. Headless Edge with sample data in a temporary database (2026-12-04): light and dark at 1280 px and 390 px, no horizontal scrolling, 44 px check dot on the phone. Click through by a person still to do. |
-
-### S45 — Tempo look
-
-| Check | Result | Evidence |
-|---|---|---|
-| Automated suite | Pass | `uv run --no-project --with-requirements requirements.txt pytest` — 512 tests passed after integrating the latest `main`. |
-| Django checks | Pass | `uv run --no-project --with-requirements requirements.txt python src\manage.py check` — no issues. |
-| Whitespace | Pass | `git diff --check` — no whitespace errors. |
-| Contrast | Pass | `--muted` on `--panel`: 5.65:1 in light mode and 8.47:1 in dark mode; white on `--accent`: 5.40:1. |
-| 1280 px browser | Pass | Headless Edge checked list, edit, backup and weekly-review pages in light and dark modes; the rounded shell remained centered with no horizontal overflow. |
-| 390 px browser | Pass | The same pages reflowed in light and dark modes with no horizontal overflow. All visible links, buttons, form controls and summaries measured at least 44 px; quick add stayed on one 52 px row. |
-| Local fonts | Pass | Inter and Space Grotesk variable TTF files plus SIL OFL notices are under `src/entries/static/fonts/`; both loaded from local static URLs in browser checks, with system fallbacks declared. |
-
-Screenshots: [`1280 px light list`](screenshots/s45-list-1280-light.png), [`1280 px dark list`](screenshots/s45-list-1280-dark.png), [`390 px light list`](screenshots/s45-list-390-light.png), [`390 px dark list`](screenshots/s45-list-390-dark.png), [`1280 px edit`](screenshots/s45-edit-1280-light.png), [`390 px edit`](screenshots/s45-edit-390-light.png), [`1280 px backup`](screenshots/s45-backup-1280-light.png), [`390 px backup`](screenshots/s45-backup-390-light.png), [`1280 px review`](screenshots/s45-review-1280-light.png), [`390 px review`](screenshots/s45-review-390-light.png).
 
 ### S45 — Tempo look
 
