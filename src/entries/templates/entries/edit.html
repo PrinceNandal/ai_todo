@@ -16,6 +16,11 @@
       <a class="button" href="{% url 'entry_list' %}">Cancel</a>
     </div>
   </form>
+  <form method="post" action="{% url 'entry_duplicate' entry.pk %}" class="add-form">
+    {% csrf_token %}
+    <button type="submit">Duplicate</button>
+    <p class="hint">Copies the saved entry with its tags and steps, without the due date. Save your changes first.</p>
+  </form>
   </section>
 
   {% if entry.has_long_note %}
