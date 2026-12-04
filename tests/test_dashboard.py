@@ -168,7 +168,7 @@ def test_voice_panel_has_fallback_status_and_still_wave(client):
     assert 'id="voice-status" role="status">Ready<' in html
     assert 'window.SpeechRecognition || window.webkitSpeechRecognition' in html
     assert 'Microphone blocked' in html
-    assert '.voice.listening .voice-wave span { animation-play-state: running; }' in html
+    assert '.voice.listening .voice-wave span { animation-duration: 1.2s; }' in html
     assert '@media (prefers-reduced-motion: reduce) { .voice-wave span { animation: none; } }' in html
 
 

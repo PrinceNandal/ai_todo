@@ -134,8 +134,8 @@
     .voice-wave span { flex: 1 1 0; height: 50%; height: calc(4% + 96% * sin(var(--i) * 6deg) * sin(var(--i) * 6deg)); border-radius: 1px;
                        background: linear-gradient(to bottom, rgba(255,255,255,.25), rgba(0,0,0,.12)),
                                    color-mix(in oklab, var(--wave-end) calc(var(--i) * 1.7%), var(--wave-start));
-                       animation: band-turn 3s ease-in-out infinite paused; animation-delay: calc(var(--i) * -0.05s); }
-    .voice.listening .voice-wave span { animation-play-state: running; }
+                       animation: band-turn 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.07s); }
+    .voice.listening .voice-wave span { animation-duration: 1.2s; }
     .voice-quote { font-size: 22px; line-height: 1.4; margin: 0; max-width: 18em; min-height: 3em; }
     .voice-note { margin: 0; color: var(--muted); font-size: 13px; }
     .voice-form { margin: 0; }
