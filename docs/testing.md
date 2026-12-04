@@ -37,6 +37,7 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
 | S34 | Pass (tests) | Tests cover the message with and without date and time, escaping of the title, the typed text kept in the note, a past AI date not saved, and unchanged behaviour without AI. Click through in the browser still to do. |
 | S49 | Pass (tests) | Mocked tests cover todos found and added, none found, a failed call and bad answers (nothing saved), a short note (no AI call), a changed note, and a second click. One live call (2026-12-04, sample note of 328 characters, 5.1 s) returned the three real todos and skipped the small talk. Click through in the browser still to do. |
+| S51 | Pass (tests) | Mocked tests cover the three lists, the Monday boundaries of this and next week in local time, a good answer shown and not saved, bad answers, a failed call and no key (lists still shown, message), and no AI call on GET. One live call (2026-12-04, four sample entries, 2.1 s) returned three sentences; screenshot of the page in headless Edge. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 
