@@ -72,10 +72,10 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 49 | F49 | Decorative gradient band | Design B | 2 | 1 | |
 | 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | done (merged) — [PR #124](https://github.com/PrinceNandal/ai_todo/pull/124) |
 | **Round 9 (added 2026-12-04): Prince and Anush while Vismay and Joshua finish** | | | | | | |
-| 51 | F51 | Snooze an entry: tomorrow or next week | Team: overdue entries stay red | 3 | 2 | |
+| 51 | F51 | Snooze an entry: tomorrow or next week | Team: overdue entries stay red | 3 | 2 | done (merged) — [PR #140](https://github.com/PrinceNandal/ai_todo/pull/140) |
 | 52 | F52 | AI weekly review page | Team: AI looks back on the week | 3 | 3 | |
 | **Round 10 (added 2026-12-04): independent of Vismay's and Joshua's open stories** | | | | | | |
-| 53 | F53 | Backup: export and import all entries as JSON | Team: data lives in one file | 3 | 3 | |
+| 53 | F53 | Backup: export and import all entries as JSON | Team: data lives in one file | 3 | 3 | done (merged) — [PR #141](https://github.com/PrinceNandal/ai_todo/pull/141) |
 | 54 | F54 | Duplicate an entry | Team | 2 | 1 | |
 | 55 | F55 | AI: improve the wording of a title | Team: quick-add titles can be clumsy | 2 | 2 | |
 
