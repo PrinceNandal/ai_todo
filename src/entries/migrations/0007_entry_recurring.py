@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('entries', '0005_subtask'),
+        ('entries', '0006_done_at'),
     ]
 
     operations = [
