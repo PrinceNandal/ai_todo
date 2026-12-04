@@ -39,8 +39,8 @@ src/
   manage.py
   config/            settings.py, urls.py   (project settings)
   entries/           the one Django app
-    models.py  forms.py  views.py  urls.py  ai.py  admin.py
-    templates/entries/   base.html  list.html  edit.html
+    models.py  forms.py  views.py  urls.py  ai.py  admin.py  backup.py (S52)
+    templates/entries/   base.html  list.html  edit.html  backup.html
     migrations/
 tests/               test_models.py  test_views.py  test_ai.py
 pytest.ini           DJANGO_SETTINGS_MODULE = config.settings, pythonpath = src
