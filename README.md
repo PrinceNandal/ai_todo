@@ -11,7 +11,7 @@ Team project for the course. Build a simple **Notes & Todos web application** in
 
 The goal is learning by doing, not a perfect app.
 
-**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok.
+**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok, Joshua Thomas K (joined 4 Dec).
 
 ## How to run the app
 
@@ -35,16 +35,17 @@ Pull again later? Run `python manage.py migrate` (in `src/`) after every pull: n
 
 ## What the app does
 
-Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority, tags and a checklist of steps (added on the edit page). Filter by open / done / all, search by text, sort by due date, click a tag to filter; overdue entries are marked.
+Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority, tags and a checklist of steps (added on the edit page). Filter by open / done / all and by Today / Upcoming (next 7 days), search title, note and tags, sort by due date, click a tag to filter; overdue entries are marked. A line shows how many entries you finished today and this week. Every action shows a short message, and the buttons name their entry for screen readers.
 
 ## AI features (optional)
 
 The app works fully without AI. With a Google AI Studio key it also offers:
 
-- **Quick add:** "I have to go shopping tomorrow at 4 p.m." becomes an entry titled "go shopping", due tomorrow at 16:00.
+- **Quick add:** "I have to go shopping tomorrow at 4 p.m." becomes an entry titled "go shopping", due tomorrow at 16:00, with a suggested priority and tags, all from one AI call. A message says what the AI set, and your typed text is kept in the note.
 - **Summary** of long notes (Summarize button on notes of 300+ characters).
-- **Suggested priority** and **automatic tags** when you add an entry without choosing them.
+- **Suggested priority** and **automatic tags** when you add an entry with "Let AI choose" or without tags. A priority you pick yourself is never changed.
 - **Suggest steps:** breaks an open task into 2 to 6 checklist steps.
+- **Plan my day:** picks up to 3 open entries for today, each with a short reason (a simple plan by due date and priority without AI).
 
 To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
 

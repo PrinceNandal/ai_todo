@@ -76,7 +76,7 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 
 **Ranking rule:** the MVP comes first, then value per point, respecting dependencies (F9 before F15, F12 before F18, F13 before F16, F19 before any AI feature). The AI path (ranks 12-13) comes before low-value Should items because Sprint 2 on Day 2 is reserved for an AI feature.
 
-**Final automated test run:** `pytest` on `main` at `3a54878` — 176 passed.
+**Final automated test run:** `pytest` on `main` for v1.0.0 (2026-12-04) — 302 passed; a fresh clone set up with the README steps starts and serves the list.
 
 ## Out of scope
 
