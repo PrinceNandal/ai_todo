@@ -2,6 +2,12 @@
 
 Run `pytest` from the repository root. On `main` after S24 was merged (commit `2ef7d7d`), all 217 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
+## Coverage
+
+CI runs `pytest -q --cov=src/entries --cov-report=term-missing` (D13, #133), so every run prints which lines no test reaches. Run the same command locally after `pip install -r requirements.txt`.
+
+On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day` had no tests, now `tests/test_plan_day_ai.py`), `views.py` 97 %, `models.py` 97 %. The lines still missed are defensive day-plan checks against a changed session.
+
 ## Acceptance checks
 
 | Story | Result | Evidence |
@@ -38,6 +44,12 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S43 | Pass (tests) | Tests cover marking done and deleting several entries, singular and plural messages, nothing selected, unknown and junk ids, GET and missing CSRF token refused, and a named checkbox on each card. The confirm dialog and a browser click-through are still to do. |
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
 | S49 | Pass (tests) | Mocked tests cover todos found and added, none found, a failed call and bad answers (nothing saved), a short note (no AI call), a changed note, and a second click. One live call (2026-12-04, sample note of 328 characters, 5.1 s) returned the three real todos and skipped the small talk. Click through in the browser still to do. |
+| S50 | Pass (tests) | 9 tests in `tests/test_snooze.py`: Tomorrow and Next week (next Monday) keep the time, an entry without a date, the week boundary in Berlin time (Sunday 23:30 UTC is Monday), Saturday, done entries (no buttons, POST ignored), unknown choice, GET refused, CSRF. Click through in the browser still to do. |
+| S52 | Pass (tests) | 30 tests in `tests/test_backup.py`: dated file name and full content, round trip into an empty database gives the same data (created dates included), tags reused by name, defaults for a minimal entry, bad JSON, bad encoding, deep nesting, wrong app or version, 14 kinds of bad entry (one bad entry saves none), too large, no file, POST and CSRF, imported HTML escaped. Click through in the browser still to do. |
+| S39 (#93) | Pass | Tests cover priority chips, form labels, placeholder, delete confirmation, and Clear done. Browser checks at desktop and 375 px in light and dark modes: only overdue entries have the red border; `! High` appears, Medium has no chip, Clear done is a text button, the confirmation names the entry, and the placeholder fits. |
+| S40 (#105) | Pass | CSS follows the system color scheme with no theme toggle or theme JavaScript. Browser checks at desktop and 375 px found no horizontal overflow; measured text contrast was at least 4.67:1 in light mode and 4.83:1 in dark mode across the UI color pairs. |
+| S41 (#106) | Pass | Browser checks: `n` and `/` focus quick add and search from outside fields; typing in a field and Shift+N are not intercepted; Escape blurs it. The shortcut hint is covered by `tests/test_ux.py`. |
+| S42 (#107) | Pass | Tests cover all three examples, global entry state, and search/tag/open/done filters. Browser check: selecting an example fills quick add without creating an entry. |
 
 ## Known bugs and limitations
 

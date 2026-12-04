@@ -1,0 +1,24 @@
+{% extends "entries/base.html" %}
+
+{% block content %}
+  <section class="panel" aria-labelledby="download-heading">
+    <h2 id="download-heading">Download a backup</h2>
+    <p>One JSON file with every entry ({{ entry_count }} now), its tags and its steps. Keep it as a copy, or import it on another computer.</p>
+    <p><a class="button" href="{% url 'backup_download' %}">Download backup</a></p>
+  </section>
+
+  <section class="panel" aria-labelledby="import-heading">
+    <h2 id="import-heading">Import a backup</h2>
+    <form method="post" action="{% url 'backup_import' %}" enctype="multipart/form-data" class="add-form" onsubmit="busy(this, 'Importing…')">
+      {% csrf_token %}
+      <label for="backup-file">Backup file (.json, at most 1 MB)</label>
+      <div class="row">
+        <input id="backup-file" name="file" type="file" accept=".json,application/json" required>
+        <button type="submit">Import</button>
+      </div>
+      <p class="hint">The entries in the file are added to the ones you have. Nothing is deleted or overwritten, so importing the same file twice adds them twice.</p>
+    </form>
+  </section>
+
+  <p><a href="{% url 'entry_list' %}">Back to the list</a></p>
+{% endblock %}

@@ -7,10 +7,11 @@
       <label for="quick-add-text">Quick add with AI</label>
       <div class="row">
         <input id="quick-add-text" name="text" type="text" maxlength="200" required
-               placeholder="Dentist tomorrow 4 p.m.">
+               placeholder="Dentist tomorrow 4pm">
         <button type="submit">Quick add</button>
       </div>
       <p class="hint">Type a sentence; the AI fills in the title, date and time. Without AI the text is saved as typed.</p>
+      <p class="hint keyboard-hint">Press <kbd>n</kbd> to add, <kbd>/</kbd> to search</p>
     </form>
   </section>
 
@@ -58,10 +59,10 @@
       <button type="submit"{% if not has_open_entries %} disabled{% endif %}>{% if has_open_entries %}Plan my day{% else %}Nothing to plan{% endif %}</button>
     </form>
     {% if done_count %}
-      <form method="post" action="{% url 'entry_clear_done' %}" class="filter"
+      <form method="post" action="{% url 'entry_clear_done' %}" class="clear-done-form"
             onsubmit="return confirm('Delete all done entries?');">
         {% csrf_token %}
-        <button type="submit">Clear done</button>
+        <button class="clear-done" type="submit">Clear done</button>
       </form>
     {% endif %}
   </div>
@@ -116,8 +117,13 @@
             {% if entry.due_date %}Due {{ entry.due_date|date:"D j M Y" }}{% endif %}
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
             {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
-            <span class="nowrap"><span class="priority priority-{{ entry.priority }}">{{ entry.get_priority_display }} priority</span>
-            {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}</span>
+            {% if entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
+              <span class="nowrap">
+                {% if entry.priority == 'high' %}<span class="priority priority-high">! High</span>
+                {% elif entry.priority == 'low' %}<span class="priority priority-low">Low priority</span>{% endif %}
+                {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
+              </span>
+            {% endif %}
           </p>
           {% if entry.tags.all %}
             <p class="tags">
@@ -152,7 +158,8 @@
               </form>
             {% endif %}
             <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline danger"
-                  onsubmit="return confirm('Delete this entry?');">
+                  onsubmit="return confirm(this.dataset.confirmMessage);"
+                  data-confirm-message='Delete "{{ entry.title }}"?'>
               {% csrf_token %}
               <button type="submit">Delete<span class="visually-hidden">: {{ entry.title }}</span></button>
             </form>
@@ -164,8 +171,19 @@
       <p class="hint ai-legend"><span class="ai-mark">AI suggested</span> The AI chose the priority or tags it sits next to. Open Edit and save to confirm or change them.</p>
     {% endif %}
   {% else %}
-    <p class="empty">
-      {% if when == 'today' %}Nothing due today.{% elif when == 'upcoming' %}Nothing due in the next 7 days.{% elif q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
-    </p>
+    {% if show_examples %}
+      <div class="empty first-run">
+        <p>Nothing here yet. Try one of these quick adds:</p>
+        <div class="example-sentences" role="group" aria-label="Quick-add examples">
+          <button type="button" class="quick-add-example" data-quick-add-example="Dentist tomorrow 4pm">Dentist tomorrow 4pm</button>
+          <button type="button" class="quick-add-example" data-quick-add-example="Pay rent on Friday, urgent">Pay rent on Friday, urgent</button>
+          <button type="button" class="quick-add-example" data-quick-add-example="Buy books for uni">Buy books for uni</button>
+        </div>
+      </div>
+    {% else %}
+      <p class="empty">
+        {% if when == 'today' %}Nothing due today.{% elif when == 'upcoming' %}Nothing due in the next 7 days.{% elif q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      </p>
+    {% endif %}
   {% endif %}
 {% endblock %}
