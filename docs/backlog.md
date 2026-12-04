@@ -56,20 +56,20 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 35 | F35 | Quick add shows what the AI did and keeps the typed text | Review: Sally, Winston | 4 | 3 | done (merged) — [PR #101](https://github.com/PrinceNandal/ai_todo/pull/101) |
 | 36 | F36 | The user's own priority always wins; one AI call on the add form | Review: Winston, Quinn | 4 | 3 | done (merged) — [PR #100](https://github.com/PrinceNandal/ai_todo/pull/100) |
 | 37 | F37 | Validate time without date and note length | Review: Sally, Quinn | 3 | 2 | done (merged) — [PR #152](https://github.com/PrinceNandal/ai_todo/pull/152) |
-| 38 | F38 | Search finds umlauts and tags; counts follow the search | Review: Winston, Quinn | 3 | 2 | in review (draft): [PR #102](https://github.com/PrinceNandal/ai_todo/pull/102) |
+| 38 | F38 | Search finds umlauts and tags; counts follow the search | Review: Winston, Quinn | 3 | 2 | done (merged) — [PR #102](https://github.com/PrinceNandal/ai_todo/pull/102) |
 | 39 | F39 | Accessible buttons, announced messages, visible AI meaning | Review: Sally | 3 | 2 | done (merged) — [PR #103](https://github.com/PrinceNandal/ai_todo/pull/103) |
 | 40 | F40 | Clearer colours, Clear done and delete confirm | Review: Sally | 2 | 2 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
 | **Round 7 (added 2026-12-04): more UI and features** | | | | | | |
 | 41 | F41 | Dark mode (follows the system setting) | Team: common in todo apps | 3 | 2 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
 | 42 | F42 | Keyboard shortcuts: n for quick add, / for search | Team | 2 | 1 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
 | 43 | F43 | First-run help with example quick adds | Team: new users miss quick add | 3 | 1 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
-| 44 | F44 | Select several entries: done or delete at once | Team: common in todo apps | 3 | 3 | in review (draft): [PR #111](https://github.com/PrinceNandal/ai_todo/pull/111) |
+| 44 | F44 | Select several entries: done or delete at once | Team: common in todo apps | 3 | 3 | done (merged) — [PR #111](https://github.com/PrinceNandal/ai_todo/pull/111) |
 | 45 | F45 | Progress line: done today and this week | Team | 2 | 2 | done (merged) — [PR #110](https://github.com/PrinceNandal/ai_todo/pull/110) |
 | **Round 8 (added 2026-12-04): the Tempo design ([design.md](design.md))** | | | | | | |
-| 46 | F46 | Tempo look: tokens, fonts, panel and header | Design B | 4 | 3 | |
-| 47 | F47 | Todo list as Tempo rows with a check dot | Design B2 | 4 | 3 | |
-| 48 | F48 | Today greeting and count | Design B | 3 | 2 | |
-| 49 | F49 | Decorative gradient band | Design B | 2 | 1 | |
+| 46 | F46 | Tempo look: tokens, fonts, panel and header | Design B | 4 | 3 | done (merged) — [PR #155](https://github.com/PrinceNandal/ai_todo/pull/155) |
+| 47 | F47 | Todo list as Tempo rows with a check dot | Design B2 | 4 | 3 | done (merged) — [PR #156](https://github.com/PrinceNandal/ai_todo/pull/156) |
+| 48 | F48 | Today greeting and count | Design B | 3 | 2 | done (merged) — [PR #157](https://github.com/PrinceNandal/ai_todo/pull/157) |
+| 49 | F49 | Decorative gradient band | Design B | 2 | 1 | done (merged) — [PR #158](https://github.com/PrinceNandal/ai_todo/pull/158) |
 | 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | done (merged) — [PR #124](https://github.com/PrinceNandal/ai_todo/pull/124) |
 | **Round 9 (added 2026-12-04): Prince and Anush while Vismay and Joshua finish** | | | | | | |
 | 51 | F51 | Snooze an entry: tomorrow or next week | Team: overdue entries stay red | 3 | 2 | done (merged) — [PR #140](https://github.com/PrinceNandal/ai_todo/pull/140) |
@@ -78,12 +78,12 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 53 | F53 | Backup: export and import all entries as JSON | Team: data lives in one file | 3 | 3 | done (merged) — [PR #141](https://github.com/PrinceNandal/ai_todo/pull/141) |
 | 54 | F54 | Duplicate an entry | Team | 2 | 1 | done (merged) — [PR #137](https://github.com/PrinceNandal/ai_todo/pull/137) |
 | 55 | F55 | AI: improve the wording of a title | Team: quick-add titles can be clumsy | 2 | 2 | done (merged) — [PR #139](https://github.com/PrinceNandal/ai_todo/pull/139) |
-| 56 | F56 | Today dashboard: three columns as in design B | Prince: "exactly like this" | 4 | 3 | in review |
-| 57 | F57 | Recent notes column on the Today dashboard | Design B | 3 | 2 | in review |
-| 58 | F58 | Voice quick add: hold to talk | Design B (voice was out of scope until 2026-12-04) | 3 | 3 | in review |
-| 59 | F59 | Light theme by default, dark as a header switch | Prince: the app was black on his Mac in dark mode | 3 | 1 | in review |
-| 60 | F60 | Upcoming as a 7-day board in the Today style | Prince: "re design the upcoming section too" | 3 | 2 | in review |
-| 61 | F61 | All todos as design B2: one-line rows, row menu, rainbow band | Prince: "re design all to do tab" | 3 | 3 | in review |
+| 56 | F56 | Today dashboard: three columns as in design B | Prince: "exactly like this" | 4 | 3 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
+| 57 | F57 | Recent notes column on the Today dashboard | Design B | 3 | 2 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
+| 58 | F58 | Voice quick add: hold to talk | Design B (voice was out of scope until 2026-12-04) | 3 | 3 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
+| 59 | F59 | Light theme by default, dark as a header switch | Prince: the app was black on his Mac in dark mode | 3 | 1 | done (merged) — [PR #165](https://github.com/PrinceNandal/ai_todo/pull/165) |
+| 60 | F60 | Upcoming as a 7-day board in the Today style | Prince: "re design the upcoming section too" | 3 | 2 | done (merged) — [PR #165](https://github.com/PrinceNandal/ai_todo/pull/165) |
+| 61 | F61 | All todos as design B2: one-line rows, row menu, rainbow band | Prince: "re design all to do tab" | 3 | 3 | done (merged) — [PR #167](https://github.com/PrinceNandal/ai_todo/pull/167) |
 
 **Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50 and 5 points for F51-F52 and 6 points for F53-F55). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
