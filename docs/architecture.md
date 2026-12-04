@@ -87,6 +87,7 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 - `suggest_steps(title, note) -> list | None`: one call returns 2-6 short steps, saved as subtasks by "Suggest steps" (S30); nothing is saved when it returns `None`.
 - `find_todos(note) -> list | None`: one call returns 0-5 short todo titles hidden in a long note (S49). The titles wait in the session and become open entries only on "Add them"; each gets the note line `From: <entry> (found by AI)`. `None` shows "Not available right now" and saves nothing.
 - `weekly_review(week) -> str | None`: one call gets the three lists of `/review/` (done this week, overdue, due next week; title, priority and due date, no notes) and returns 2-4 sentences (S51). Shown, never saved; `None` shows "Review not available right now." above the lists.
+- `improve_title(title) -> str | None`: one call returns a clearer title of at most 80 characters (S54). The edit page shows it next to the title with "Use it" (fills the field) and "Keep mine"; nothing is saved before Save. `None` shows "Not available right now".
 - Returns `None` when the key is missing, the call fails or times out (10 s), or the answer is not valid JSON. **The view then saves the raw text as the title.** The app never shows an error page because of AI.
 - Key and model name come from `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`. Tests never call the real API (mock `ai.py`).
 
