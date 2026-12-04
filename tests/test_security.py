@@ -12,7 +12,7 @@ pytestmark = pytest.mark.django_db
 
 SRC = Path(__file__).resolve().parent.parent / 'src'
 # Pages that may be opened with GET; every other URL must refuse it.
-GET_PAGES = {'entry_list', 'entry_edit', 'backup', 'backup_download'}
+GET_PAGES = {'entry_list', 'entry_edit', 'entry_review', 'backup', 'backup_download'}
 
 
 def entry_url_names():

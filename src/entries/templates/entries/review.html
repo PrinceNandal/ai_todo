@@ -1,0 +1,59 @@
+{% extends "entries/base.html" %}
+
+{% block content %}
+  <section class="panel" aria-labelledby="review-heading">
+    <h2 id="review-heading">Weekly review</h2>
+    <p><a href="{% url 'entry_list' %}">Back to the list</a></p>
+    {% if asked %}
+      {% if review %}
+        <p role="status">{{ review }}</p>
+        <p class="hint"><span class="ai-mark">AI suggested</span> The AI wrote this review. It is not saved.</p>
+      {% else %}
+        <p role="status">Review not available right now.</p>
+      {% endif %}
+    {% endif %}
+    <form method="post" action="{% url 'entry_review' %}" class="inline" onsubmit="busy(this, 'Writing…')">
+      {% csrf_token %}
+      <button type="submit">Write my review</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="done-heading">
+    <h2 id="done-heading">Done this week ({{ done|length }})</h2>
+    {% if done %}
+      <ul>
+        {% for entry in done %}
+          <li><a href="{% url 'entry_edit' entry.pk %}">{{ entry.title }}</a> — done {{ entry.done_at|date:"D j M" }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Nothing finished since Monday.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="overdue-heading">
+    <h2 id="overdue-heading">Still open and overdue ({{ overdue|length }})</h2>
+    {% if overdue %}
+      <ul>
+        {% for entry in overdue %}
+          <li><a href="{% url 'entry_edit' entry.pk %}">{{ entry.title }}</a> — due {{ entry.due_date|date:"D j M" }}{% if entry.due_time %} {{ entry.due_time|time:"H:i" }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Nothing overdue.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="next-heading">
+    <h2 id="next-heading">Due next week ({{ next_week|length }})</h2>
+    {% if next_week %}
+      <ul>
+        {% for entry in next_week %}
+          <li><a href="{% url 'entry_edit' entry.pk %}">{{ entry.title }}</a> — due {{ entry.due_date|date:"D j M" }}{% if entry.due_time %} {{ entry.due_time|time:"H:i" }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Nothing due next week.</p>
+    {% endif %}
+  </section>
+{% endblock %}

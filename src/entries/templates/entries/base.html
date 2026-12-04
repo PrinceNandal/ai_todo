@@ -199,7 +199,7 @@
     </div>
   {% endif %}
   {% block content %}{% endblock %}
-  <footer><p><a href="{% url 'backup' %}">Backup: download or import your entries</a></p></footer>
+  <footer><p><a href="{% url 'entry_review' %}">Weekly review</a> · <a href="{% url 'backup' %}">Backup: download or import your entries</a></p></footer>
   <script>
     const quickAddInput = document.getElementById('quick-add-text');
     const searchInput = document.getElementById('entry-search');
