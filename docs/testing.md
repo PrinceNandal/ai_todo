@@ -50,6 +50,7 @@ On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day`
 | S40 (#105) | Pass | CSS follows the system color scheme with no theme toggle or theme JavaScript. Browser checks at desktop and 375 px found no horizontal overflow; measured text contrast was at least 4.67:1 in light mode and 4.83:1 in dark mode across the UI color pairs. |
 | S41 (#106) | Pass | Browser checks: `n` and `/` focus quick add and search from outside fields; typing in a field and Shift+N are not intercepted; Escape blurs it. The shortcut hint is covered by `tests/test_ux.py`. |
 | S42 (#107) | Pass | Tests cover all three examples, global entry state, and search/tag/open/done filters. Browser check: selecting an example fills quick add without creating an entry. |
+| S53 | Pass (tests) | Tests cover what is copied (title with " (copy)", note, priority, tags, unticked steps in order) and what is not (due date and time, done, summary, AI marks), a long title, the message, GET and a missing CSRF token refused. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 

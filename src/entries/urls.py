@@ -19,6 +19,7 @@ urlpatterns = [
     path('<int:pk>/delete/', views.entry_delete, name='entry_delete'),
     path('<int:pk>/subtasks/', views.subtask_add, name='subtask_add'),
     path('<int:pk>/suggest-steps/', views.entry_suggest_steps, name='entry_suggest_steps'),
+    path('<int:pk>/duplicate/', views.entry_duplicate, name='entry_duplicate'),
     path('<int:pk>/find-todos/', views.entry_find_todos, name='entry_find_todos'),
     path('<int:pk>/add-todos/', views.entry_add_todos, name='entry_add_todos'),
     path('subtasks/<int:pk>/toggle/', views.subtask_toggle, name='subtask_toggle'),

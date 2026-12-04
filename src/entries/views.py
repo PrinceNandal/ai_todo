@@ -260,6 +260,16 @@ def entry_edit(request, pk):
 
 
 @require_POST
+def entry_duplicate(request, pk):
+    """Copy an entry and open the copy, so a similar todo needs no retyping."""
+    entry = get_object_or_404(Entry, pk=pk)
+    with transaction.atomic():
+        copy = entry.duplicate()
+    messages.success(request, f'Copied "{entry.title}".')
+    return redirect('entry_edit', pk=copy.pk)
+
+
+@require_POST
 def entry_find_todos(request, pk):
     """Ask the AI which todos hide in a long note; nothing is saved yet."""
     entry = get_object_or_404(Entry, pk=pk)

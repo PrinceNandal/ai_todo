@@ -72,6 +72,7 @@ Tags (F13, F16) are a later addition (their own table); not designed until the t
 | `POST /` (`entry_list`) | Create entry, redirect to `/` | F1 |
 | `POST /<id>/toggle/` (`entry_toggle`) | Flip `done` | F3 |
 | `GET/POST /<id>/edit/` (`entry_edit`) | Edit form | F7 |
+| `POST /<id>/duplicate/` (`entry_duplicate`) | Copy the entry (open, no due date, steps unticked), open the copy | F54 |
 | `POST /<id>/delete/` (`entry_delete`) | Delete | F8 |
 | `POST /quick-add/` (`entry_quick_add`) | Text through AI to new entry | F15 |
 | `GET/POST /review/` (`entry_review`) | The week in three lists; POST adds an AI review, saves nothing | F52 |
