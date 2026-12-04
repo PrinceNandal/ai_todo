@@ -28,7 +28,7 @@
       --line: #A9A9AF;
       --ink: #1A1A1F;
       --muted: #4A4A52;
-      --done-text: #6A6A72;
+      --done-text: #52525A;
       --accent: #A0479E;
       --danger: #B91C1C;
       --danger-bg: #B91C1C;
@@ -178,23 +178,47 @@
     .bulk { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0 0 0.65rem; color: var(--muted); font-size: 0.85rem; }
     .bulk button { padding: 0.25rem 0.7rem; font-size: 0.82rem; }
     .bulk .bulk-delete { color: var(--danger); border-color: var(--danger); }
-    .select { display: inline-block; margin-right: 0.45rem; vertical-align: middle; }
     .select input { width: 1.1rem; height: 1.1rem; vertical-align: middle; }
-    @media (max-width: 36rem) { .bulk button { min-height: 2.75rem; } .select { padding: 0.8rem 0.5rem 0.8rem 0; margin-right: 0.2rem; } }
+    @media (max-width: 36rem) { .bulk button { min-height: 2.75rem; } }
 
-    /* Entries */
-    .entries { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
-    .entry { background: var(--field); border-radius: 18px; padding: 0.85rem 1rem; border-left: 4px solid transparent; }
-    .entry:has(.overdue) { border-left-color: var(--danger); background: var(--overdue-surface); }
-    .entry .title { font-size: 1.05rem; }
-    .entry p { margin: 0.3rem 0; }
-    .entry.done { background: var(--subtle-bg); box-shadow: none; border: 1px solid var(--line); }
+    /* Todo rows (S46): dot | task | tags | due, as in design.md */
+    .entry-head, .entry { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 220px) 160px; column-gap: 12px; padding-inline: 8px; }
+    .entry-head { padding-block: 0 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .entries { list-style: none; padding: 0; margin: 0; }
+    .entry { min-height: 52px; padding-block: 12px; border-bottom: 1px solid var(--line); align-items: start; }
+    .entry:has(.overdue) { box-shadow: inset 3px 0 0 var(--danger); }
+    .task { min-width: 0; overflow-wrap: anywhere; }
+    .entry .title { font-size: 14px; font-weight: 600; margin-right: 0.35rem; }
+    .entry p { margin: 0.3rem 0 0; }
     .entry.done .title { text-decoration: line-through; color: var(--done-text); }
     .note { white-space: pre-line; color: var(--ink); }
     .summary { font-style: italic; color: var(--muted); background: var(--field); border-radius: 0.5rem; padding: 0.4rem 0.6rem; }
-    .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-    .actions button, .actions .button { padding: 0.25rem 0.7rem; font-size: 0.82rem; }
+    .meta { color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .tags-cell { min-width: 0; }
+    .entry .tags-cell p { margin: 0; }
+    .due-cell { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .dot-form { margin: 0; }
+    button.check-dot { display: grid; place-items: center; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; }
+    button.check-dot::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink); }
+    button.check-dot:hover { background: var(--field); }
+    .entry.done button.check-dot::before { background: var(--accent); border-color: var(--accent); }
+    .actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 8px; }
+    .actions button, .actions .button { padding: 0.25rem 0.7rem; font-size: 11px; }
+    .actions .button { display: inline-flex; align-items: center; }
+    .actions .select { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: auto; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .open-link { color: var(--muted); }
+    .open-link.active { color: var(--ink); font-weight: 700; }
+    @media (max-width: 36rem) {
+      .entry-head { display: none; }
+      .entry { grid-template-columns: 44px minmax(0, 1fr); column-gap: 6px; padding-inline: 4px; }
+      .dot-form { grid-column: 1; grid-row: 1 / span 4; }
+      button.check-dot { width: 44px; height: 44px; min-height: 44px; }
+      .task, .tags-cell, .due-cell, .actions { grid-column: 2; }
+      .tags-cell, .due-cell { margin-top: 4px; }
+      .actions { justify-content: flex-start; }
+      .actions .select { min-height: 44px; }
+      .entry a.tag { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; }
+    }
 
     /* Checklist (S29) */
     .progress { color: var(--muted); font-size: 0.82rem; }

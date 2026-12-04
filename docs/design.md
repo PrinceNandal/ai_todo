@@ -17,7 +17,7 @@ All colours become CSS variables in `base.html` (S45). Later stories use the var
 | `--line` | `#A9A9AF` | row dividers, header underline |
 | `--ink` | `#1A1A1F` | text, active pill background, check dot border |
 | `--muted` | `#4A4A52` | small labels, due dates |
-| `--done-text` | `#6A6A72` | crossed-out done titles |
+| `--done-text` | `#52525A` (darkened in S46: `#6A6A72` is only 3.4:1 on `--panel`) | crossed-out done titles |
 | `--accent` | `#A0479E` (purple) | primary button, ticked check dot, AI mark |
 | `--danger` | keep the current red | overdue only (S39 rule) |
 

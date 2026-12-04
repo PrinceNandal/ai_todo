@@ -84,8 +84,8 @@ def test_due_date_view_combines_with_search_tag_status_and_sort(client):
     assert 'tag=work' in content
     assert 'show=open' in content
     assert 'sort=due' in content
-    assert 'aria-label="Filter entries by due date"' in content
-    assert 'aria-current="true">Upcoming</a>' in content
+    assert 'aria-label="Filter entries"' in content
+    assert 'class="active" aria-current="true">Upcoming</a>' in content
 
 
 @pytest.mark.parametrize(

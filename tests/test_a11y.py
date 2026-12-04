@@ -17,11 +17,12 @@ def test_card_buttons_name_their_entry(client):
 
     html = page(client)
 
-    for label in ['Edit', 'Done', 'Summarize', 'Delete']:
+    for label in ['Edit', 'Summarize', 'Delete']:
         assert f'{label}<span class="visually-hidden">: Pay rent</span>' in html
+    assert '<span class="visually-hidden">Done: Pay rent</span>' in html  # the check dot
     entry.done = True
     entry.save()
-    assert 'Undo<span class="visually-hidden">: Pay rent</span>' in page(client)
+    assert '<span class="visually-hidden">Undo: Pay rent</span>' in page(client)
 
 
 def test_navs_are_labelled_and_mark_the_current_link(client):
@@ -29,10 +30,9 @@ def test_navs_are_labelled_and_mark_the_current_link(client):
 
     assert 'aria-label="Filter entries"' in html
     assert 'aria-label="Sort entries"' in html
-    assert html.count('aria-current="true"') == 3
-    assert 'class="active" aria-current="true">Open' in html
-    assert 'aria-label="Filter entries by due date"' in html
-    assert 'class="active" aria-current="true">Any date' in html
+    assert html.count('aria-current="true"') == 2
+    assert 'aria-current="true">0 open</a>' in html
+    assert 'class="active" aria-current="true">All (' in page(client)
     assert 'class="current" aria-current="true">Due date' in html
 
 
