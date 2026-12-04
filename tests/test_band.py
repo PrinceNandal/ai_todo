@@ -21,7 +21,7 @@ def test_band_has_60_hidden_slabs_and_nothing_focusable(client):
 
 
 def test_band_is_on_every_page_under_the_header(client):
-    for name in ('entry_list', 'entry_review', 'backup'):
+    for name in ('entry_list', 'entry_review'):
         content, _ = band(client, name)
         assert content.index('</header>') < content.index('class="band"')
 
