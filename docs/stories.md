@@ -170,12 +170,14 @@ Prince asked for the Today view to look exactly like screen B of "Cool UI Ideas"
 | S59 Upcoming as a 7-day board | [#164](https://github.com/PrinceNandal/ai_todo/issues/164) | F60 | 2 | Prince | Heading, "+ New todo", one card per day from tomorrow with rows and times; empty days say "Free" |
 | S60 All todos as design B2 | [#166](https://github.com/PrinceNandal/ai_todo/issues/166) | F61 | 3 | Prince | One-line rows (dot · Task · List · Due · ⋯), actions in the row menu, select on hover, rainbow band as B2 |
 | S61 Remove backup; fix All todos link | [#168](https://github.com/PrinceNandal/ai_todo/issues/168) | F62 | 2 | Prince | Backup page, download, import and footer link removed with their code; header nav links no longer keep the current filter, so All todos works from Today |
+| S62 Calendar month grid | [#170](https://github.com/PrinceNandal/ai_todo/issues/170) | F63 | 3 | Prince | `/calendar/` shows the month Mon-Sun with each day's todos in time order (3, then "+N more"), today marked, done crossed out, overdue red; ‹ / Today / › move months; titles open Edit and come back (epic E05, [epics.md](epics.md)) |
+| S63 Calendar on phones and add for a day | [#171](https://github.com/PrinceNandal/ai_todo/issues/171) | F63 | 2 | Prince | Phones get an agenda of days; a day number opens the add form with that date (after S62) |
 
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50, S52, S47, S48, S55, S56, S57, S58, S59, S60, S61 (+ D8, D9, D11, D12, D13) | 56 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50, S52, S47, S48, S55, S56, S57, S58, S59, S60, S61, S62, S63 (+ D8, D9, D11, D12, D13) | 61 |
 | Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S27, S28 (took them over from Prince), S33, S36 | 26 |
 | Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44, S46, S49, S51, S53, S54 | 53 |
 | Joshua | S39, S40, S41, S42, S45 (+ D10 CI) | 9 |

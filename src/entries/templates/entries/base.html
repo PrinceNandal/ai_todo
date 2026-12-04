@@ -133,6 +133,31 @@
     .day-card.free { background: none; border: 1px dashed var(--line); }
     .free-text { margin: 8px 0 0; color: var(--muted); }
     .empty + .week { margin-top: 20px; }
+    /* S62: Calendar month grid. */
+    .month-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .month-pills a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 18px;
+                     font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+    .month-pills a[aria-current] { background: var(--ink); color: var(--panel); }
+    .month { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 6px; margin: 0 -6px; }
+    .month th { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 10px 4px; }
+    .month td { vertical-align: top; height: 120px; padding: 8px 10px; background: var(--field); border-radius: 14px; border: 2px solid transparent; }
+    .month td.other { background: none; border: 1px dashed var(--line); }
+    .month td.today { border-color: var(--ink); }
+    .month .day-num { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; margin: -2px 0 4px -4px;
+                      font-size: 12px; font-weight: 700; border-radius: 13px; color: var(--muted); }
+    .month td.today .day-num { background: var(--ink); color: var(--panel); }
+    .month ul { list-style: none; margin: 0; padding: 0; }
+    .month li { display: flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 1.5; min-width: 0; }
+    .month li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); align-self: center; }
+    .month li.done::before { background: var(--accent); border-color: var(--accent); }
+    .month li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+    .month li a:hover, .month li a:focus { text-decoration: underline; }
+    .month li.done a { text-decoration: line-through; color: var(--done-text); }
+    .month li.late a, .month li.late .cal-time { color: var(--danger); }
+    .month .cal-time { flex: none; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .month details summary { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); cursor: pointer; padding: 2px 0; }
+    .month-wrap { overflow-x: auto; }
+    @media (max-width: 36rem) { .month { min-width: 640px; } }
     .dash { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; align-items: start; }
     .dash-label { margin: 0 0 14px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .today-rows { list-style: none; margin: 0; padding: 0; }
@@ -412,6 +437,7 @@
         <a href="{% url 'entry_list' %}?when=today"{% if request.resolver_match.url_name == 'entry_list' and when == 'today' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_list' and when == 'today' %}[ Today ]{% else %}Today{% endif %}</a>
         <a href="{% url 'entry_list' %}?show=all"{% if request.resolver_match.url_name == 'entry_list' and show == 'all' and not when and not tag %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_list' and show == 'all' and not when and not tag %}[ All todos ]{% else %}All todos{% endif %}</a>
         <a href="{% url 'entry_list' %}?when=upcoming"{% if request.resolver_match.url_name == 'entry_list' and when == 'upcoming' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_list' and when == 'upcoming' %}[ Upcoming ]{% else %}Upcoming{% endif %}</a>
+        <a href="{% url 'calendar' %}"{% if request.resolver_match.url_name == 'calendar' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'calendar' %}[ Calendar ]{% else %}Calendar{% endif %}</a>
         <a href="{% url 'entry_review' %}"{% if request.resolver_match.url_name == 'entry_review' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_review' %}[ Review ]{% else %}Review{% endif %}</a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
       </nav>
