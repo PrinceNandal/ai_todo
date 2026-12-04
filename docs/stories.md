@@ -4,7 +4,7 @@ Source: [backlog.md](backlog.md) (agreed ranking) and [architecture.md](architec
 Each story is one GitHub issue, one branch (`feature/F<id>-<name>`) and one pull request that says `Closes #<issue>`.
 Full acceptance criteria are checkboxes in each issue; the short version is below.
 
-**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok. We work on one laptop (mob programming): the **owner is the driver** who types for that story, the other two navigate and review. Every commit credits the other two as co-authors.
+**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok, and Joshua Thomas K (joined 2026-12-04). We work on one laptop (mob programming): the **owner is the driver** who types for that story, and the others navigate and review. Every commit credits the others as co-authors.
 
 ## MVP (must be done): 11 points
 
@@ -84,10 +84,43 @@ Picked by the team after S1-S26 were done: four features most todo apps have, an
 
 S29, S31 and S32 each add a migration: whoever opens a PR second pulls main and runs `makemigrations` again. S30 merges after S29.
 
+## Round 6: fixes from the three-agent review (added 2026-12-04)
+
+Three BMAD agents (Sally UX, Winston architect, Quinn QA) each reviewed the whole app, UI first, then argued over each other's findings. Only the findings that survived the debate became stories. Rejected in the debate: soft delete with undo, inline Keep/Undo on the AI badge, timezone change, cleanup of unused tags.
+
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S33 Keep filter, search and sort after every action | [#87](https://github.com/PrinceNandal/ai_todo/issues/87) | F34 | 3 | Vismay | Every action returns to the same filtered view; unsafe `next` falls back to the list |
+| S34 Quick add shows what the AI did | [#88](https://github.com/PrinceNandal/ai_todo/issues/88) | F35 | 3 | Anush | Success message names what the AI set; typed text kept in the note; past AI dates dropped |
+| S35 The user's priority always wins | [#89](https://github.com/PrinceNandal/ai_todo/issues/89) | F36 | 3 | Prince | "Let AI choose" option; an explicit Medium is never sent to the AI; one AI call on the add form |
+| S36 Validate time without date and note length | [#90](https://github.com/PrinceNandal/ai_todo/issues/90) | F37 | 2 | Vismay | Time needs a date; note max 5000 characters |
+| S37 Search finds umlauts and tags | [#91](https://github.com/PrinceNandal/ai_todo/issues/91) | F38 | 2 | Anush | "über" finds "Über"; tag names match; counts follow the search |
+| S38 Accessible buttons and messages | [#92](https://github.com/PrinceNandal/ai_todo/issues/92) | F39 | 2 | Prince | Card buttons name their entry; navs labelled; every action shows a message; AI mark explained on the page |
+| S39 Clearer colours, Clear done, delete confirm | [#93](https://github.com/PrinceNandal/ai_todo/issues/93) | F40 | 2 | Joshua | Red only for overdue; Medium chip gone; delete confirm names the entry; fits a phone |
+| D9 One Gemini call per quick add | [#94](https://github.com/PrinceNandal/ai_todo/issues/94) | - | - | Prince | Quick add makes one call with thinking off (2.5-flash); docs updated |
+| D10 CI runs pytest | [#95](https://github.com/PrinceNandal/ai_todo/issues/95) | - | - | Joshua | GitHub Actions runs `pytest -q` on every push and PR; required for `main` |
+
+Merge order: D9 first, then S35 and S34 (both build on its one-call code). S33, S38 and S39 all change list.html, so they merge in that order. S37 merges after S33.
+
+## Round 7: more UI and features (added 2026-12-04)
+
+Added once D9, S35, S38, S29 and D10 were merged. Vismay still had four stories open (S31, S32, S33, S36), so the new ones go to Joshua and Anush.
+
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S40 Dark mode | [#105](https://github.com/PrinceNandal/ai_todo/issues/105) | F41 | 2 | Joshua | Colours are CSS variables; `prefers-color-scheme: dark` keeps everything readable |
+| S41 Keyboard shortcuts | [#106](https://github.com/PrinceNandal/ai_todo/issues/106) | F42 | 1 | Joshua | `n` focuses quick add, `/` focuses search, `Esc` leaves the field |
+| S42 First-run help | [#107](https://github.com/PrinceNandal/ai_todo/issues/107) | F43 | 1 | Joshua | An empty list shows three example quick adds that fill the field |
+| S43 Select several entries | [#108](https://github.com/PrinceNandal/ai_todo/issues/108) | F44 | 3 | Anush | Checked entries marked done or deleted in one POST, with plural messages |
+| S44 Progress line | [#109](https://github.com/PrinceNandal/ai_todo/issues/109) | F45 | 2 | Anush | `done_at` field; "Done today: 2 · This week: 7" |
+
+Merge order: S40 and S42 after S39; S43 after S33. S44 adds a migration, so pull main and run `makemigrations` again if another migration lands first.
+
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S27, S28 | 32 |
-| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check) | 16 |
-| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30 | 31 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S27, S28, S35, S38 (+ D9) | 37 |
+| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S33, S36 | 21 |
+| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44 | 41 |
+| Joshua | S39, S40, S41, S42 (+ D10 CI) | 6 |
