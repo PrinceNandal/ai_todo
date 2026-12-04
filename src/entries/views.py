@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -193,6 +194,23 @@ def entry_clear_done(request):
         messages.success(request, f'Deleted {count} done {"entry" if count == 1 else "entries"}.')
     else:
         messages.info(request, 'No done entries to delete.')
+    return redirect('entry_list')
+
+
+@require_POST
+def entry_suggest_steps(request, pk):
+    """Let the AI start an open entry's checklist."""
+    entry = get_object_or_404(Entry, pk=pk)
+    if entry.can_suggest_steps:
+        steps = ai.suggest_steps(entry.title, entry.note)
+        if steps is None:
+            messages.info(request, 'Steps not available right now.')
+        else:
+            with transaction.atomic():
+                # The AI takes seconds: do not add to steps created meanwhile.
+                if not entry.subtasks.exists():
+                    for title in steps:
+                        entry.add_subtask(title)
     return redirect('entry_list')
 
 
