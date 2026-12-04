@@ -33,17 +33,23 @@ def entry_list(request):
     show = request.GET.get('show')
     entries = Entry.objects.prefetch_related('tags')
     if q:
-        entries = entries.filter(Q(title__icontains=q) | Q(note__icontains=q))
+        entries = entries.filter(pk__in=_matching_ids(q))
+    # Clicking a tag: ?tag=uni shows only entries with that tag.
+    tag = request.GET.get('tag', '').strip().lower()
+    if tag:
+        entries = entries.filter(tags__name=tag)
+    # Counted before the open/done filter: each link says what it would show.
+    counts = entries.aggregate(
+        open_count=Count('pk', filter=Q(done=False)),
+        done_count=Count('pk', filter=Q(done=True)),
+        all_count=Count('pk'),
+    )
     if show == 'open':
         entries = entries.filter(done=False)
     elif show == 'done':
         entries = entries.filter(done=True)
     else:
         show = 'all'
-    # Clicking a tag: ?tag=uni shows only entries with that tag.
-    tag = request.GET.get('tag', '').strip().lower()
-    if tag:
-        entries = entries.filter(tags__name=tag)
     # ?sort=due: earliest due first, undated last; anything else = newest first.
     sort = request.GET.get('sort')
     if sort == 'due':
@@ -58,14 +64,10 @@ def entry_list(request):
         sort = 'newest'
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
+        # "Clear done" deletes all done entries, so the search must not hide it.
+        'has_done': Entry.objects.filter(done=True).exists(),
+        **counts,
     }
-    context.update(
-        Entry.objects.aggregate(
-            open_count=Count('pk', filter=Q(done=False)),
-            done_count=Count('pk', filter=Q(done=True)),
-            all_count=Count('pk'),
-        )
-    )
     return render(request, 'entries/list.html', context)
 
 
@@ -84,6 +86,22 @@ def _suggest_tags(entry, context):
         entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
         entry.ai_tags = True
         entry.save(update_fields=['ai_tags', 'updated_at'])
+
+
+def _matching_ids(q):
+    """Ids of the entries whose title, note or a tag contains q, ignoring case.
+
+    Compared in Python: SQLite's LIKE ignores case for ASCII only ("über" != "Über").
+    """
+    needle = q.casefold()
+    return [
+        entry.pk
+        for entry in Entry.objects.prefetch_related('tags')
+        if any(
+            needle in text.casefold()
+            for text in (entry.title, entry.note, *(tag.name for tag in entry.tags.all()))
+        )
+    ]
 
 
 @require_POST

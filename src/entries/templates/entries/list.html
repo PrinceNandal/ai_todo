@@ -36,16 +36,16 @@
   <div class="toolbar">
     <nav class="filter">
       Show:
-      <a href="{% querystring show='open' tag=None %}"{% if show == 'open' %} class="active"{% endif %}>Open ({{ open_count }})</a>
-      <a href="{% querystring show='done' tag=None %}"{% if show == 'done' %} class="active"{% endif %}>Done ({{ done_count }})</a>
-      <a href="{% url 'entry_list' %}{% querystring show=None tag=None %}"{% if show == 'all' %} class="active"{% endif %}>All ({{ all_count }})</a>
+      <a href="{% querystring show='open' %}"{% if show == 'open' %} class="active"{% endif %}>Open ({{ open_count }})</a>
+      <a href="{% querystring show='done' %}"{% if show == 'done' %} class="active"{% endif %}>Done ({{ done_count }})</a>
+      <a href="{% url 'entry_list' %}{% querystring show=None %}"{% if show == 'all' %} class="active"{% endif %}>All ({{ all_count }})</a>
     </nav>
     <nav class="filter">
       Sort:
       <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current"{% endif %}>Newest</a>
       <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current"{% endif %}>Due date</a>
     </nav>
-    {% if done_count %}
+    {% if has_done %}
       <form method="post" action="{% url 'entry_clear_done' %}" class="filter"
             onsubmit="return confirm('Delete all done entries?');">
         {% csrf_token %}
@@ -108,7 +108,7 @@
     </ul>
   {% else %}
     <p class="empty">
-      {% if q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      {% if q %}No {% if show != 'all' %}{{ show }} {% endif %}entries match "{{ q }}". <a href="{% url 'entry_list' %}">Show all</a>{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
     </p>
   {% endif %}
 {% endblock %}
