@@ -6,6 +6,7 @@ urlpatterns = [
     path('', views.entry_list, name='entry_list'),
     path('quick-add/', views.entry_quick_add, name='entry_quick_add'),
     path('plan/', views.entry_plan, name='entry_plan'),
+    path('review/', views.entry_review, name='entry_review'),
     path('plan/clear/', views.entry_plan_clear, name='entry_plan_clear'),
     path('backup/', views.backup_page, name='backup'),
     path('backup/download/', views.backup_download, name='backup_download'),
