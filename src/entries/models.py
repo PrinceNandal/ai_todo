@@ -24,6 +24,12 @@ class Entry(models.Model):
         MEDIUM = 'medium', 'Medium'
         HIGH = 'high', 'High'
 
+    class Repeat(models.TextChoices):
+        NONE = 'none', 'Does not repeat'
+        DAILY = 'daily', 'Daily'
+        WEEKLY = 'weekly', 'Weekly'
+        MONTHLY = 'monthly', 'Monthly'
+
     title = models.CharField(max_length=200)
     note = models.TextField(blank=True)
     summary = models.TextField(blank=True)  # AI summary of a long note (S14)
@@ -32,6 +38,16 @@ class Entry(models.Model):
     done_at = models.DateTimeField(null=True, blank=True, editable=False)
     due_date = models.DateField(null=True, blank=True)
     due_time = models.TimeField(null=True, blank=True)
+    repeat = models.CharField(
+        max_length=10, choices=Repeat.choices, default=Repeat.NONE, blank=True
+    )
+    repeats_from = models.OneToOneField(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='next_occurrence',
+    )
     priority = models.CharField(
         max_length=10, choices=Priority.choices, default=Priority.MEDIUM
     )
