@@ -139,3 +139,7 @@ def test_a_timed_out_call_shows_the_message(client, gemini):
 
 def test_without_a_key_the_page_still_works(client):
     assert 'Review not available right now.' in write_review(client).content.decode()
+
+
+def test_every_page_links_to_the_review(client):
+    assert f'href="{reverse("entry_review")}"' in client.get(reverse('entry_list')).content.decode()
