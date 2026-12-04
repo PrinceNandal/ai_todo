@@ -10,10 +10,11 @@
   {% endif %}
   <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form grid">
     {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
     {{ form.as_p }}
     <div class="form-actions">
       <button type="submit">Save</button>
-      <a class="button" href="{% url 'entry_list' %}">Cancel</a>
+      <a class="button" href="{{ next_url }}">Cancel</a>
     </div>
   </form>
   </section>
@@ -63,6 +64,7 @@
             <form method="post" action="{% url 'subtask_delete' step.pk %}" class="inline"
                   onsubmit="return confirm('Delete this step?');">
               {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next_url }}">
               <button type="submit" aria-label="Delete step: {{ step.title }}">Delete</button>
             </form>
           </li>
@@ -71,6 +73,7 @@
     {% endif %}
     <form method="post" action="{% url 'subtask_add' entry.pk %}" class="add-form">
       {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_url }}">
       <label for="subtask-title">New step</label>
       <div class="row">
         <input id="subtask-title" name="title" type="text" maxlength="200" required>
