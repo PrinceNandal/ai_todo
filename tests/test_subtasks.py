@@ -140,5 +140,5 @@ def test_clear_done_counts_entries_not_steps(client, entry):
 
     response = client.post(reverse('entry_clear_done'), follow=True)
 
-    assert 'Deleted 1 done entries.' in response.content.decode()
+    assert 'Deleted 1 done entry.' in response.content.decode()
     assert not Subtask.objects.exists()
