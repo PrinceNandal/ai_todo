@@ -124,6 +124,7 @@ def entry_list(request):
         # Explain the "AI suggested" mark in visible text when one is shown (S38).
         'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
         **_progress(),
+        'greeting': _greeting() if when == 'today' else None,
         'has_open_entries': Entry.objects.filter(done=False).exists(),
         'plan_entries': plan_entries,
     }
@@ -132,6 +133,31 @@ def entry_list(request):
         context['all_count'] == 0 and not q and not tag and not when and show == 'all'
     )
     return render(request, 'entries/list.html', context)
+
+
+NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+
+
+def _greeting():
+    """S47: "Fri · 4 Dec · 2 of 5 done" and "Good afternoon." / "Three things left today."
+
+    Left = open entries due today or earlier (the Today view); done = done today.
+    """
+    today = timezone.localdate()
+    hour = timezone.localtime().hour
+    part = 'morning' if hour < 12 else 'afternoon' if hour < 18 else 'evening'
+    left = Entry.objects.filter(done=False, due_date__lte=today).count()
+    done = Entry.objects.filter(done=True, done_at__date=today).count()
+    if left == 0:
+        status = 'Nothing left today.'
+    else:
+        number = NUMBER_WORDS[left] if left <= 10 else str(left)
+        status = f"{number} thing{'s' if left != 1 else ''} left today."
+    return {
+        'label': f"{today:%a} · {today.day} {today:%b} · {done} of {left + done} done",
+        'hello': f'Good {part}.',
+        'status': status,
+    }
 
 
 def _progress():
