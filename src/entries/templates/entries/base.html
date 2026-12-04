@@ -156,8 +156,17 @@
     .month li.late a, .month li.late .cal-time { color: var(--danger); }
     .month .cal-time { flex: none; font-size: 11px; font-weight: 600; color: var(--muted); }
     .month details summary { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); cursor: pointer; padding: 2px 0; }
-    .month-wrap { overflow-x: auto; }
-    @media (max-width: 36rem) { .month { min-width: 640px; } }
+    .month a.day-num { text-decoration: none; }
+    .month a.day-num:hover, .month a.day-num:focus-visible { background: var(--line); color: var(--ink); }
+    /* S63: phones read the month as an agenda instead of the grid. */
+    .agenda { display: none; }
+    .agenda .late, .agenda .today-rows .when.late { color: var(--danger); }
+    .add-day { display: inline-flex; align-items: center; min-height: 44px; font-size: 11px; font-weight: 700; letter-spacing: .1em;
+               text-transform: uppercase; text-decoration: none; color: var(--muted); }
+    @media (max-width: 36rem) {
+      .month-wrap { display: none; }
+      .agenda { display: grid; grid-template-columns: 1fr; }
+    }
     .dash { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; align-items: start; }
     .dash-label { margin: 0 0 14px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .today-rows { list-style: none; margin: 0; padding: 0; }
