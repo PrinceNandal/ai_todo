@@ -102,6 +102,20 @@ class Entry(models.Model):
         """The AI only starts a checklist: never on done entries or over existing steps."""
         return not self.done and not self.subtasks.all()
 
+    def duplicate(self):
+        """A new open copy: no due date, summary or AI marks; steps unticked (S53)."""
+        suffix = ' (copy)'
+        title_length = self._meta.get_field('title').max_length
+        copy = Entry.objects.create(
+            title=self.title[:title_length - len(suffix)].rstrip() + suffix,
+            note=self.note,
+            priority=self.priority,
+        )
+        copy.tags.set(self.tags.all())
+        for step in self.subtasks.all():
+            copy.subtasks.create(title=step.title, order=step.order)
+        return copy
+
     def add_subtask(self, title):
         """Put a new step at the end of the checklist."""
         last = self.subtasks.aggregate(models.Max('order'))['order__max'] or 0

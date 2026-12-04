@@ -1,6 +1,17 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
+  <script>
+    function dropSuggestion() {
+      document.getElementById('title-suggestion').remove();
+      document.getElementById('id_title').focus();
+    }
+    // Only fills the field: nothing is saved before "Save".
+    function useTitle(button) {
+      document.getElementById('id_title').value = button.dataset.title;
+      dropSuggestion();
+    }
+  </script>
   <section class="panel">
   <h2>Edit entry</h2>
   {% if entry.ai_priority or entry.ai_tags %}
@@ -10,11 +21,27 @@
   {% endif %}
   <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form grid">
     {% csrf_token %}
+    {% if suggestion %}
+      <div id="title-suggestion" role="status">
+        <p><span class="ai-mark">AI suggested</span> Title: <strong>{{ suggestion }}</strong></p>
+        <p>
+          <button type="button" data-title="{{ suggestion }}" onclick="useTitle(this)">Use it</button>
+          <button type="button" onclick="dropSuggestion()">Keep mine</button>
+        </p>
+      </div>
+    {% endif %}
     {{ form.as_p }}
     <div class="form-actions">
       <button type="submit">Save</button>
       <a class="button" href="{% url 'entry_list' %}">Cancel</a>
+      {# After Save, so that pressing Enter in a field still saves. #}
+      <button type="submit" formaction="{% url 'entry_improve_title' entry.pk %}" formnovalidate>Improve wording</button>
     </div>
+  </form>
+  <form method="post" action="{% url 'entry_duplicate' entry.pk %}" class="add-form">
+    {% csrf_token %}
+    <button type="submit">Duplicate</button>
+    <p class="hint">Copies the saved entry with its tags and steps, without the due date. Save your changes first.</p>
   </form>
   </section>
 
