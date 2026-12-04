@@ -1,0 +1,8 @@
+<form method="post" action="{% url 'subtask_toggle' step.pk %}" class="inline">
+  {% csrf_token %}
+  {% if from %}<input type="hidden" name="from" value="{{ from }}">{% endif %}
+  <button type="submit" class="step{% if step.done %} step-done{% endif %}" aria-pressed="{{ step.done|yesno:'true,false' }}">
+    <span aria-hidden="true">{% if step.done %}&#9745;{% else %}&#9744;{% endif %}</span>
+    <span class="step-title">{{ step.title }}</span>
+  </button>
+</form>

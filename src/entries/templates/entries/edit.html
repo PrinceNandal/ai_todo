@@ -3,6 +3,11 @@
 {% block content %}
   <section class="panel">
   <h2>Edit entry</h2>
+  {% if entry.ai_priority or entry.ai_tags %}
+    <p class="hint ai-legend"><span class="ai-mark">AI suggested</span>
+      The AI chose the {% if entry.ai_priority and entry.ai_tags %}priority and tags{% elif entry.ai_priority %}priority{% else %}tags{% endif %}.
+      Change them if needed; saving confirms them.</p>
+  {% endif %}
   <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form grid">
     {% csrf_token %}
     {{ form.as_p }}
@@ -11,5 +16,32 @@
       <a class="button" href="{% url 'entry_list' %}">Cancel</a>
     </div>
   </form>
+  </section>
+
+  <section class="panel">
+    <h2>Checklist{% if entry.subtasks.all %} ({{ entry.subtask_progress }} done){% endif %}</h2>
+    {% if entry.subtasks.all %}
+      <ul class="steps">
+        {% for step in entry.subtasks.all %}
+          <li>
+            {% include "entries/_step_toggle.html" with from="edit" %}
+            <form method="post" action="{% url 'subtask_delete' step.pk %}" class="inline"
+                  onsubmit="return confirm('Delete this step?');">
+              {% csrf_token %}
+              <button type="submit" aria-label="Delete step: {{ step.title }}">Delete</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'subtask_add' entry.pk %}" class="add-form">
+      {% csrf_token %}
+      <label for="subtask-title">New step</label>
+      <div class="row">
+        <input id="subtask-title" name="title" type="text" maxlength="200" required>
+        <button type="submit">Add step</button>
+      </div>
+      <p class="hint">Save changes to the entry above first: adding or ticking a step reloads the page.</p>
+    </form>
   </section>
 {% endblock %}

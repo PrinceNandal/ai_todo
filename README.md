@@ -29,11 +29,13 @@ python manage.py runserver           # then open http://127.0.0.1:8000
 
 Run the tests from the repo root (with the venv active): `pytest`
 
+[![tests](https://github.com/PrinceNandal/ai_todo/actions/workflows/tests.yml/badge.svg)](https://github.com/PrinceNandal/ai_todo/actions/workflows/tests.yml) GitHub runs the same tests on every push and pull request, without a Gemini key.
+
 Pull again later? Run `python manage.py migrate` (in `src/`) after every pull: new features can add database changes.
 
 ## What the app does
 
-Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority and tags. Filter by open / done / all, search title, note and tags, sort by due date, click a tag to filter; overdue entries are marked.
+Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority, tags and a checklist of steps (added on the edit page). Filter by open / done / all, search title, note and tags, sort by due date, click a tag to filter; overdue entries are marked.
 
 ## AI features (optional)
 

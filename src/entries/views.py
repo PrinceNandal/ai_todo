@@ -6,8 +6,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from . import ai
 from .ai import parse_quick_add
-from .forms import EntryForm
-from .models import Entry, Tag
+from .forms import EntryForm, SubtaskForm
+from .models import Entry, Subtask, Tag
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
@@ -17,21 +17,24 @@ def entry_list(request):
         form = EntryForm(request.POST)
         if form.is_valid():
             entry = form.save(commit=False)
-            # Medium is the preselected default: only then may the AI suggest.
-            if entry.priority == Entry.Priority.MEDIUM:
-                _suggest_priority(entry, entry.note)
+            # The user's own priority and tags always win: the AI only fills what was left open.
+            ai_tags = _suggest_details(
+                entry,
+                priority=form.ai_chooses_priority,
+                tags=not form.cleaned_data['tags'],
+            )
             entry.save()
             form.save_m2m()  # tags can only be stored once the entry exists
-            # The user's own tags always win: the AI only fills an empty field.
-            if not form.cleaned_data['tags']:
-                _suggest_tags(entry, entry.note)
+            if ai_tags:
+                entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in ai_tags])
+            messages.success(request, f'Added "{entry.title}".')
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
         form = EntryForm()
     q = request.GET.get('q', '').strip()
     show = request.GET.get('show')
-    entries = Entry.objects.prefetch_related('tags')
+    entries = Entry.objects.prefetch_related('tags', 'subtasks')
     if q:
         entries = entries.filter(pk__in=_matching_ids(q))
     # Clicking a tag: ?tag=uni shows only entries with that tag.
@@ -67,25 +70,30 @@ def entry_list(request):
         # "Clear done" deletes all done entries, so the search must not hide it.
         'has_done': Entry.objects.filter(done=True).exists(),
         **counts,
+        # Explain the "AI suggested" mark in visible text when one is shown (S38).
+        'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
     }
     return render(request, 'entries/list.html', context)
 
 
-def _suggest_priority(entry, context):
-    """Take the AI's priority if it has one; the caller saves the entry."""
-    suggestion = ai.suggest_priority(entry.title, context)
-    if suggestion:
-        entry.priority = suggestion
+def _suggest_details(entry, priority, tags):
+    """Ask the AI once for the parts left open; return its tags, or None.
+
+    Sets the AI's priority (and marks) on the unsaved entry; the caller saves it
+    and stores the returned tags afterwards. No call when nothing is open.
+    """
+    if not (priority or tags):
+        return None
+    details = ai.suggest_details(entry.title, entry.note)
+    if details is None:
+        return None
+    if priority and details['priority']:
+        entry.priority = details['priority']
         entry.ai_priority = True
-
-
-def _suggest_tags(entry, context):
-    """Give a saved entry the AI's tags, if it has any."""
-    names = ai.suggest_tags(entry.title, context)
-    if names:
-        entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+    if tags and details['tags']:
         entry.ai_tags = True
-        entry.save(update_fields=['ai_tags', 'updated_at'])
+        return details['tags']
+    return None
 
 
 def _matching_ids(q):
@@ -125,10 +133,14 @@ def entry_quick_add(request):
             due_date=parsed['due_date'],
             due_time=parsed['due_time'],
         )
-        # The typed text is the context: the short title may drop words like "urgent".
-        _suggest_priority(entry, text)
+        # The one quick-add answer already holds priority and tags: no extra calls.
+        if parsed.get('priority'):
+            entry.priority = parsed['priority']
+            entry.ai_priority = True
+        entry.ai_tags = bool(parsed.get('tags'))
         entry.save()
-        _suggest_tags(entry, text)
+        if entry.ai_tags:
+            entry.tags.set([Tag.objects.get_or_create(name=n)[0] for n in parsed['tags']])
     return redirect('entry_list')
 
 
@@ -147,6 +159,7 @@ def entry_edit(request, pk):
             form.instance.ai_priority = False
             form.instance.ai_tags = False
             form.save()
+            messages.success(request, f'Saved "{entry.title}".')
             return redirect('entry_list')
     else:
         form = EntryForm(instance=entry)
@@ -159,6 +172,8 @@ def entry_toggle(request, pk):
     entry = get_object_or_404(Entry, pk=pk)
     entry.done = not entry.done
     entry.save()
+    state = 'done' if entry.done else 'open again'
+    messages.success(request, f'Marked "{entry.title}" as {state}.')
     return redirect('entry_list')
 
 
@@ -173,13 +188,16 @@ def entry_summarize(request, pk):
         else:
             entry.summary = summary
             entry.save(update_fields=['summary', 'updated_at'])
+            messages.success(request, f'Summarized "{entry.title}".')
     return redirect('entry_list')
 
 
 @require_POST
 def entry_delete(request, pk):
     """Delete one entry. POST only, so opening the URL never deletes anything."""
-    get_object_or_404(Entry, pk=pk).delete()
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.delete()
+    messages.success(request, f'Deleted "{entry.title}".')
     return redirect('entry_list')
 
 
@@ -189,5 +207,40 @@ def entry_clear_done(request):
     _, deleted = Entry.objects.filter(done=True).delete()
     # The total would also count tag links, so take the entries only.
     count = deleted.get('entries.Entry', 0)
-    messages.success(request, f'Deleted {count} done entries.')
+    if count:
+        messages.success(request, f'Deleted {count} done {"entry" if count == 1 else "entries"}.')
+    else:
+        messages.info(request, 'No done entries to delete.')
     return redirect('entry_list')
+
+
+@require_POST
+def subtask_add(request, pk):
+    """Add a step to an entry's checklist, from the edit page."""
+    entry = get_object_or_404(Entry, pk=pk)
+    form = SubtaskForm(request.POST)
+    if form.is_valid():
+        entry.add_subtask(form.cleaned_data['title'])
+    else:
+        messages.error(request, ' '.join(form.errors['title']))
+    return redirect('entry_edit', pk=entry.pk)
+
+
+@require_POST
+def subtask_toggle(request, pk):
+    """Tick or untick one step; go back to the page the click came from."""
+    step = get_object_or_404(Subtask, pk=pk)
+    step.done = not step.done
+    step.save(update_fields=['done'])
+    if request.POST.get('from') == 'edit':
+        return redirect('entry_edit', pk=step.entry_id)
+    return redirect('entry_list')
+
+
+@require_POST
+def subtask_delete(request, pk):
+    """Delete one step, from the edit page."""
+    step = get_object_or_404(Subtask, pk=pk)
+    entry_id = step.entry_id
+    step.delete()
+    return redirect('entry_edit', pk=entry_id)

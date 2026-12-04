@@ -25,7 +25,7 @@ flowchart LR
     V --> M[models.py<br/>Entry]
     M --> DB[(SQLite<br/>db.sqlite3)]
     V --> T[templates/<br/>list, edit]
-    V -- quick add, summary --> A[ai.py]
+    V -- quick add, summary,<br/>priority, tags --> A[ai.py]
     A -- key from .env --> G[Gemini API]
     A -. no key or error .-> V
 ```
@@ -78,8 +78,10 @@ Tags (F13, F16) are a later addition (their own table); not designed until the t
 Every change is a `POST` with CSRF and ends in a redirect (no double submit on refresh).
 
 **AI module** (`entries/ai.py`) (F19): the only place that calls Gemini.
-- `parse_quick_add(text, today) -> dict | None`: returns `{"title", "due_date", "due_time"}` (ISO strings or null). Today's date goes in the prompt so "tomorrow" resolves correctly.
-- `summarize(note) -> str | None`, `suggest_priority(title, note) -> str | None` (later features).
+- `parse_quick_add(text, today) -> dict | None`: one Gemini call returns `{"title", "due_date", "due_time", "priority", "tags"}` (dates and times ISO strings or null). Today's date goes in the prompt so "tomorrow" resolves correctly. A bad priority or bad tags come back as `None` without losing the rest; the view makes no further AI calls for quick add.
+- Thinking is turned off (`thinking_budget=0`) for gemini-2.5-flash models only; gemini-2.5-pro and gemini-3.x reject that setting, so they keep their default.
+- `summarize_note(note) -> str | None`: one call, used by the note summary.
+- `suggest_details(title, note) -> dict | None`: one call returns `{"priority", "tags"}` for the normal add form; a bad priority or bad tags come back as `None` without losing the other part. The view asks only when the user chose "Let AI choose" for priority or typed no tags, and uses only the parts the user left open: a chosen Low, Medium or High and typed tags always win.
 - Returns `None` when the key is missing, the call fails or times out (10 s), or the answer is not valid JSON. **The view then saves the raw text as the title.** The app never shows an error page because of AI.
 - Key and model name come from `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`. Tests never call the real API (mock `ai.py`).
 

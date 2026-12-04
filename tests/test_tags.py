@@ -87,12 +87,11 @@ def test_tag_filter_shows_only_entries_with_that_tag(client):
     add(client, title='Buy milk', tags='shopping')
     add(client, title='No tags')
 
-    content = client.get(reverse('entry_list') + '?tag=UNI').content.decode()
+    response = client.get(reverse('entry_list') + '?tag=UNI')
 
-    assert 'Read paper' in content
-    assert 'Buy milk' not in content
-    assert 'No tags' not in content
-    assert 'Show all tags' in content
+    # Check the listed entries: the "Added ..." messages also name the titles.
+    assert [e.title for e in response.context['entries']] == ['Read paper']
+    assert 'Show all tags' in response.content.decode()
 
 
 def test_tag_filter_works_with_open_done_filter(client):
@@ -100,10 +99,9 @@ def test_tag_filter_works_with_open_done_filter(client):
     add(client, title='Done uni', tags='uni')
     Entry.objects.filter(title='Done uni').update(done=True)
 
-    content = client.get(reverse('entry_list') + '?show=open&tag=uni').content.decode()
+    response = client.get(reverse('entry_list') + '?show=open&tag=uni')
 
-    assert 'Open uni' in content
-    assert 'Done uni' not in content
+    assert [e.title for e in response.context['entries']] == ['Open uni']
 
 
 def test_unknown_tag_says_so(client):
