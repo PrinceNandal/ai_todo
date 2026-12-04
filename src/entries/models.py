@@ -28,6 +28,8 @@ class Entry(models.Model):
     note = models.TextField(blank=True)
     summary = models.TextField(blank=True)  # AI summary of a long note (S14)
     done = models.BooleanField(default=False)
+    # When it was marked done (S44); empty for open entries and those done before S44.
+    done_at = models.DateTimeField(null=True, blank=True, editable=False)
     due_date = models.DateField(null=True, blank=True)
     due_time = models.TimeField(null=True, blank=True)
     priority = models.CharField(
@@ -47,6 +49,11 @@ class Entry(models.Model):
         verbose_name_plural = 'entries'
 
     LONG_NOTE = 300  # notes at least this long can be summarized
+
+    def set_done(self, done):
+        """Mark done or open again and remember when; the caller saves the entry."""
+        self.done = done
+        self.done_at = timezone.now() if done else None
 
     @property
     def has_long_note(self):

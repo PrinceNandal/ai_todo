@@ -73,6 +73,8 @@
     <p class="search-info">{{ entries|length }} result{{ entries|length|pluralize }} for “{{ q }}” · <a href="{% querystring q=None %}">Clear search</a></p>
   {% endif %}
 
+  <p class="done-progress">Done today: {{ done_today }} · This week: {{ done_this_week }}</p>
+
   {% if plan_entries %}
     <section class="panel" aria-labelledby="day-plan-heading">
       <h2 id="day-plan-heading">Plan for today</h2>

@@ -80,6 +80,7 @@ def entry_list(request):
         'when': when,
         # Explain the "AI suggested" mark in visible text when one is shown (S38).
         'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
+        **_progress(),
         'has_open_entries': Entry.objects.filter(done=False).exists(),
         'plan_entries': plan_entries,
     }
@@ -91,6 +92,17 @@ def entry_list(request):
         )
     )
     return render(request, 'entries/list.html', context)
+
+
+def _progress():
+    """How many entries were done today and since Monday, in local time."""
+    today = timezone.localdate()
+    monday = today - timedelta(days=today.weekday())
+    done = Entry.objects.filter(done=True)
+    return {
+        'done_today': done.filter(done_at__date=today).count(),
+        'done_this_week': done.filter(done_at__date__range=(monday, today)).count(),
+    }
 
 
 def _suggest_details(entry, priority, tags):
@@ -171,7 +183,7 @@ def entry_edit(request, pk):
 def entry_toggle(request, pk):
     """Toggle one entry's done state. POST only, so GET never changes it."""
     entry = get_object_or_404(Entry, pk=pk)
-    entry.done = not entry.done
+    entry.set_done(not entry.done)
     entry.save()
     state = 'done' if entry.done else 'open again'
     messages.success(request, f'Marked "{entry.title}" as {state}.')
