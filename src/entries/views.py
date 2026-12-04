@@ -502,6 +502,36 @@ def entry_delete(request, pk):
 
 
 @require_POST
+def entry_bulk(request):
+    """Mark the checked entries done, or delete them, in one request."""
+    # Anything that is not a plausible id is ignored (huge numbers would break SQLite).
+    ids = [int(i) for i in request.POST.getlist('ids') if i.isdecimal() and len(i) < 19]
+    entries = Entry.objects.filter(pk__in=ids)
+    action = request.POST.get('action')
+    if not entries or action not in ('done', 'delete'):
+        messages.info(request, 'No entries selected.')
+    elif action == 'delete':
+        _, deleted = entries.delete()
+        messages.success(request, f'Deleted {_entries(deleted.get("entries.Entry", 0))}.')
+    else:
+        still_open = [entry for entry in entries if not entry.done]
+        with transaction.atomic():
+            for entry in still_open:
+                entry.set_done(True)
+                entry.save(update_fields=['done', 'done_at', 'updated_at'])
+                _create_next_occurrence(entry)  # repeating entries continue, as with Done (S31)
+        if still_open:
+            messages.success(request, f'Marked {_entries(len(still_open))} as done.')
+        else:
+            messages.info(request, 'The selected entries are already done.')
+    return _redirect_back(request)
+
+
+def _entries(count):
+    return f'{count} {"entry" if count == 1 else "entries"}'
+
+
+@require_POST
 def entry_clear_done(request):
     """Delete every done entry. POST only, so opening the URL never deletes anything."""
     _, deleted = Entry.objects.filter(done=True).delete()

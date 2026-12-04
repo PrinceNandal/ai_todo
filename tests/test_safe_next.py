@@ -15,7 +15,8 @@ def test_list_actions_send_the_full_current_url_as_next(client):
     content = response.content.decode()
 
     expected_next = 'name="next" value="/?q=Ta&amp;show=open&amp;sort=due&amp;tag=uni"'
-    assert content.count(expected_next) == 8
+    # Includes the bulk form (S43).
+    assert content.count(expected_next) == 9
     assert f'href="{reverse("entry_edit", args=[entry.pk])}?next=' in content
 
 

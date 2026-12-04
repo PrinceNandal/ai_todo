@@ -97,9 +97,21 @@
   {% endif %}
 
   {% if entries %}
+    {# The card checkboxes join this form through their form attribute: forms cannot be nested. #}
+    <form id="bulk-form" method="post" action="{% url 'entry_bulk' %}" class="bulk">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <span>Selected:</span>
+      <button type="submit" name="action" value="done">Mark done</button>
+      <button type="submit" name="action" value="delete" class="bulk-delete" onclick="return confirmBulkDelete()">Delete</button>
+    </form>
     <ul class="entries">
       {% for entry in entries %}
         <li class="entry{% if entry.done %} done{% endif %}">
+          <label class="select">
+            <input type="checkbox" name="ids" value="{{ entry.pk }}" form="bulk-form">
+            <span class="visually-hidden">Select: {{ entry.title }}</span>
+          </label>
           <strong class="title">{{ entry.title }}</strong>
           {% if entry.pinned %}<span class="tag">Pinned</span>{% endif %}
           {% if entry.summary %}
