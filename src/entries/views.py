@@ -66,6 +66,9 @@ def entry_list(request):
             all_count=Count('pk'),
         )
     )
+    context['show_examples'] = (
+        context['all_count'] == 0 and not q and not tag and show == 'all'
+    )
     return render(request, 'entries/list.html', context)
 
 

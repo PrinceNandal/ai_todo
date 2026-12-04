@@ -32,6 +32,12 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S24 | Pass | Browser check (2026-12-03): canceled the confirm and the done entry remained; confirmed deletion and saw "Deleted 1 done entries." while the open entry remained. Clear done button was hidden once no done entries remained. |
 | S25 | Pass | All 204 tests still pass. Screenshots in headless Chrome (2026-12-03, sample data in a temporary database) at 1100 px and 390 px width: cards, buttons, tab filters and badges as intended, no horizontal scrolling on the phone width; on the edit page date, time and priority share one row on wide screens. |
 | S26 | Pass | 6 new tests in `tests/test_ux.py` (busy text on both add forms and Summarize, search count singular/plural, Clear search keeps the sort, AI badge text); 210 tests pass. Screenshots at 390 px: done entries readable, buttons 44 px, search line and AI badges in place, example text fits. Browser check (2026-12-03, isolated database): clicking Quick add showed "Adding…", disabled the button, and a second click did not fire. |
+| S39 (#93) | Pass | Tests cover priority chips, form labels, placeholder, delete confirmation, and Clear done. Browser checks at desktop and 375 px in light and dark modes: only overdue entries have the red border; `! High` appears, Medium has no chip, Clear done is a text button, the confirmation names the entry, and the placeholder fits. |
+| S40 (#105) | Pass | CSS follows the system color scheme with no theme toggle or theme JavaScript. Browser checks at desktop and 375 px found no horizontal overflow; measured text contrast was at least 4.67:1 in light mode and 4.83:1 in dark mode across the UI color pairs. |
+| S41 (#106) | Pass | Browser checks: `n` and `/` focus quick add and search from outside fields; typing in a field and Shift+N are not intercepted; Escape blurs it. The shortcut hint is covered by `tests/test_ux.py`. |
+| S42 (#107) | Pass | Tests cover all three examples, global entry state, and search/tag/open/done filters. Browser check: selecting an example fills quick add without creating an entry. |
+
+Final test run for S39-S42: `uv run --no-project --with-requirements requirements.txt pytest` — 226 passed.
 
 ## Known bugs and limitations
 
