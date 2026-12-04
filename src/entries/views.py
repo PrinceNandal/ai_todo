@@ -223,7 +223,53 @@ def entry_edit(request, pk):
             return redirect('entry_list')
     else:
         form = EntryForm(instance=entry)
-    return render(request, 'entries/edit.html', {'form': form, 'entry': entry})
+    context = {'form': form, 'entry': entry, 'found': _found_todos(request, entry)}
+    return render(request, 'entries/edit.html', context)
+
+
+@require_POST
+def entry_find_todos(request, pk):
+    """Ask the AI which todos hide in a long note; nothing is saved yet."""
+    entry = get_object_or_404(Entry, pk=pk)
+    if entry.has_long_note:
+        todos = ai.find_todos(entry.note)
+        found = request.session.get('found_todos', {})
+        if todos is None:
+            found.pop(str(entry.pk), None)
+            messages.info(request, 'Not available right now.')
+        else:
+            # Kept in the session until "Add them"; the note shows if it changed since.
+            found[str(entry.pk)] = {'note': entry.note, 'titles': todos}
+        request.session['found_todos'] = found
+    return redirect('entry_edit', pk=entry.pk)
+
+
+@require_POST
+def entry_add_todos(request, pk):
+    """Create one open entry for each todo found in this entry's note."""
+    entry = get_object_or_404(Entry, pk=pk)
+    titles = _found_todos(request, entry)
+    if not titles:
+        messages.info(request, 'Nothing to add. Find the todos again.')
+        return redirect('entry_edit', pk=entry.pk)
+    # Forget them first, so a second click cannot add them twice.
+    found = request.session['found_todos']
+    del found[str(entry.pk)]
+    request.session['found_todos'] = found
+    with transaction.atomic():
+        for title in titles:
+            # The "From:" line shows where the entry came from: the AI worded it.
+            Entry.objects.create(title=title, note=f'From: {entry.title} (found by AI)')
+    messages.success(request, f'Added {len(titles)} todo{"" if len(titles) == 1 else "s"}.')
+    return redirect('entry_edit', pk=entry.pk)
+
+
+def _found_todos(request, entry):
+    """The titles found for this entry's current note; None if not asked or outdated."""
+    item = request.session.get('found_todos', {}).get(str(entry.pk))
+    if item is None or item['note'] != entry.note or not entry.has_long_note:
+        return None
+    return item['titles']
 
 
 @require_POST

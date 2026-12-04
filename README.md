@@ -46,6 +46,7 @@ The app works fully without AI. With a Google AI Studio key it also offers:
 - **Suggested priority** and **automatic tags** when you add an entry with "Let AI choose" or without tags. A priority you pick yourself is never changed.
 - **Suggest steps:** breaks an open task into 2 to 6 checklist steps.
 - **Plan my day:** picks up to 3 open entries for today, each with a short reason (a simple plan by due date and priority without AI).
+- **Find todos in a note:** on the edit page of a long note, the AI lists up to 5 todos; "Add them" creates the entries.
 
 To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
 
