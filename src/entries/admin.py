@@ -15,5 +15,10 @@ class EntryAdmin(admin.ModelAdmin):
     search_fields = ['title', 'note']
     inlines = [SubtaskInline]
 
+    def save_model(self, request, obj, form, change):
+        if 'done' in form.changed_data:
+            obj.set_done(obj.done)
+        super().save_model(request, obj, form, change)
+
 
 admin.site.register(Tag)
