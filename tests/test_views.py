@@ -144,7 +144,7 @@ def test_list_shows_saved_entries_with_details(client):
     assert 'Milk and bread' in content
     assert 'Fri 4 Dec 2026' in content
     assert '16:00' in content
-    assert 'High priority' in content
+    assert '>! High</span>' in content
     assert 'Call mum' in content
     assert 'Nothing here yet' not in content
 
@@ -219,6 +219,33 @@ def test_empty_list_shows_friendly_message(client):
     response = client.get(reverse('entry_list'))
 
     assert b'Nothing here yet' in response.content
+    assert response.content.count(b'class="quick-add-example"') == 3
+
+
+@pytest.mark.parametrize(
+    'query',
+    ['', '?q=missing', '?tag=missing', '?show=open', '?show=done'],
+    ids=['unfiltered', 'search', 'tag', 'open filter', 'done filter'],
+)
+def test_first_run_examples_only_show_on_an_unfiltered_empty_list(client, query):
+    content = client.get(reverse('entry_list') + query).content.decode()
+
+    if query:
+        assert 'class="quick-add-example"' not in content
+    else:
+        assert 'data-quick-add-example="Dentist tomorrow 4pm"' in content
+        assert 'data-quick-add-example="Pay rent on Friday, urgent"' in content
+        assert 'data-quick-add-example="Buy books for uni"' in content
+        assert 'type="button" class="quick-add-example"' in content
+
+
+def test_first_run_examples_stay_hidden_when_entries_exist_even_if_filter_is_empty(client):
+    Entry.objects.create(title='Existing entry')
+
+    content = client.get(reverse('entry_list') + '?q=missing').content.decode()
+
+    assert 'No entries match "missing".' in content
+    assert 'class="quick-add-example"' not in content
 
 
 def test_delete_removes_only_that_entry(client):
@@ -248,12 +275,24 @@ def test_get_on_delete_url_deletes_nothing(client):
 
 
 def test_list_has_a_delete_button_with_confirm(client):
-    entry = Entry.objects.create(title='Has a button')
+    entry = Entry.objects.create(title='Pay rent')
 
     content = client.get(reverse('entry_list')).content.decode()
 
     assert reverse('entry_delete', args=[entry.pk]) in content
-    assert "confirm('Delete this entry?')" in content
+    assert """data-confirm-message='Delete "Pay rent"?'""" in content
+    assert 'confirm(this.dataset.confirmMessage)' in content
+
+
+def test_quick_add_placeholder_and_form_labels_have_no_colon(client):
+    add_content = client.get(reverse('entry_list')).content.decode()
+    edit_entry = Entry.objects.create(title='Edit me')
+    edit_content = client.get(reverse('entry_edit', args=[edit_entry.pk])).content.decode()
+
+    assert 'placeholder="Dentist tomorrow 4pm"' in add_content
+    assert '<label for="id_title">Title</label>' in add_content
+    assert '<label for="id_due_date">Due date</label>' in add_content
+    assert '<label for="id_title">Title</label>' in edit_content
 
 
 def test_add_form_has_optional_date_and_time_pickers(client):
@@ -407,7 +446,13 @@ def test_chosen_priority_is_saved_and_shown(client, priority):
     )
 
     assert Entry.objects.get().priority == priority
-    assert f'class="priority priority-{priority}"' in response.content.decode()
+    content = response.content.decode()
+    if priority == 'medium':
+        assert 'class="priority priority-medium"' not in content
+    elif priority == 'high':
+        assert 'class="priority priority-high">! High</span>' in content
+    else:
+        assert 'class="priority priority-low">Low priority</span>' in content
 
 
 @pytest.mark.parametrize('data', [{}, {'priority': ''}], ids=['missing', 'empty'])

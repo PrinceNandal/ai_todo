@@ -58,11 +58,11 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 37 | F37 | Validate time without date and note length | Review: Sally, Quinn | 3 | 2 | |
 | 38 | F38 | Search finds umlauts and tags; counts follow the search | Review: Winston, Quinn | 3 | 2 | in review (draft): [PR #102](https://github.com/PrinceNandal/ai_todo/pull/102) |
 | 39 | F39 | Accessible buttons, announced messages, visible AI meaning | Review: Sally | 3 | 2 | done (merged) — [PR #103](https://github.com/PrinceNandal/ai_todo/pull/103) |
-| 40 | F40 | Clearer colours, Clear done and delete confirm | Review: Sally | 2 | 2 | |
+| 40 | F40 | Clearer colours, Clear done and delete confirm | Review: Sally | 2 | 2 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
 | **Round 7 (added 2026-12-04): more UI and features** | | | | | | |
-| 41 | F41 | Dark mode (follows the system setting) | Team: common in todo apps | 3 | 2 | |
-| 42 | F42 | Keyboard shortcuts: n for quick add, / for search | Team | 2 | 1 | |
-| 43 | F43 | First-run help with example quick adds | Team: new users miss quick add | 3 | 1 | |
+| 41 | F41 | Dark mode (follows the system setting) | Team: common in todo apps | 3 | 2 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
+| 42 | F42 | Keyboard shortcuts: n for quick add, / for search | Team | 2 | 1 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
+| 43 | F43 | First-run help with example quick adds | Team: new users miss quick add | 3 | 1 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
 | 44 | F44 | Select several entries: done or delete at once | Team: common in todo apps | 3 | 3 | in review (draft): [PR #111](https://github.com/PrinceNandal/ai_todo/pull/111) |
 | 45 | F45 | Progress line: done today and this week | Team | 2 | 2 | done (merged) — [PR #110](https://github.com/PrinceNandal/ai_todo/pull/110) |
 | **Round 8 (added 2026-12-04): the Tempo design ([design.md](design.md))** | | | | | | |

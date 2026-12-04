@@ -99,6 +99,10 @@ def entry_list(request):
         'has_open_entries': Entry.objects.filter(done=False).exists(),
         'plan_entries': plan_entries,
     }
+    # The examples are for a truly empty list; without a filter, all_count is every entry.
+    context['show_examples'] = (
+        context['all_count'] == 0 and not q and not tag and not when and show == 'all'
+    )
     return render(request, 'entries/list.html', context)
 
 
