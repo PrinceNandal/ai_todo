@@ -245,7 +245,7 @@ def test_first_run_examples_stay_hidden_when_entries_exist_even_if_filter_is_emp
 
     content = client.get(reverse('entry_list') + '?q=missing').content.decode()
 
-    assert 'No entries match.' in content
+    assert 'No entries match "missing".' in content
     assert 'class="quick-add-example"' not in content
 
 
@@ -524,7 +524,7 @@ def test_filter_links_show_global_open_done_and_all_counts(client):
     assert '>All (3)</a>' in content
 
 
-def test_filter_counts_ignore_search_and_tag(client):
+def test_filter_counts_follow_search_and_tag(client):
     tagged_open = Entry.objects.create(title='Matching open')
     Entry.objects.create(title='Other open')
     tagged_done = Entry.objects.create(title='Matching done', done=True)
@@ -536,9 +536,9 @@ def test_filter_counts_ignore_search_and_tag(client):
         reverse('entry_list'), {'q': 'Matching', 'tag': 'uni'}
     ).content.decode()
 
-    assert '>Open (2)</a>' in content
+    assert '>Open (1)</a>' in content
     assert '>Done (1)</a>' in content
-    assert '>All (3)</a>' in content
+    assert '>All (2)</a>' in content
 
 
 def test_filter_counts_show_zero_for_an_empty_list(client):
@@ -617,7 +617,7 @@ def test_search_without_matches_shows_message(client):
 
     content = client.get(reverse('entry_list'), {'q': 'missing'}).content.decode()
 
-    assert 'No entries match.' in content
+    assert 'No entries match "missing".' in content
     assert 'Shopping' not in content
 
 
