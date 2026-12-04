@@ -50,6 +50,8 @@ def test_button_is_shown_when_there_are_done_entries(client, entries, query):
 
     assert f'action="{URL}"' in content
     assert 'Delete all done entries?' in content
+    assert 'class="clear-done-form"' in content
+    assert '<button class="clear-done" type="submit">Clear done</button>' in content
 
 
 def test_button_is_hidden_without_done_entries(client):

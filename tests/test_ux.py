@@ -52,3 +52,14 @@ def test_ai_badge_says_ai_suggested(client):
     Entry.objects.create(title='Go shopping', ai_priority=True)
 
     assert '>AI suggested</span>' in page(client)
+
+
+def test_keyboard_shortcut_hint_is_shown(client):
+    assert 'Press <kbd>n</kbd> to add, <kbd>/</kbd> to search' in page(client)
+
+
+def test_dark_mode_uses_the_system_preference(client):
+    content = page(client)
+
+    assert '@media (prefers-color-scheme: dark)' in content
+    assert 'color-scheme: dark' in content
