@@ -47,6 +47,13 @@ class EntryForm(forms.ModelForm):
     def clean_repeat(self):
         return self.cleaned_data['repeat'] or Entry.Repeat.NONE
 
+    def clean(self):
+        cleaned_data = super().clean()
+        repeat = cleaned_data.get('repeat')
+        if repeat and repeat != Entry.Repeat.NONE and cleaned_data.get('due_date') is None:
+            self.add_error('due_date', 'Add a due date for a repeating entry.')
+        return cleaned_data
+
     def clean_tags(self):
         """'Uni, shopping,, uni' -> ['uni', 'shopping']: lower case, no empties, no duplicates."""
         names = []

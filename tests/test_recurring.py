@@ -50,6 +50,25 @@ def test_repeating_entry_without_due_date_creates_nothing(client):
     assert Entry.objects.count() == 1
 
 
+@pytest.mark.parametrize('edit', [False, True], ids=['add', 'edit'])
+def test_repeating_entry_requires_a_due_date_in_forms(client, edit):
+    entry = Entry.objects.create(title='Task') if edit else None
+    url = reverse('entry_edit', args=[entry.pk]) if edit else reverse('entry_list')
+
+    response = client.post(
+        url,
+        {'title': 'Task', 'repeat': 'weekly', 'due_date': ''},
+    )
+
+    assert response.status_code == 200
+    assert 'Add a due date for a repeating entry.' in response.content.decode()
+    if edit:
+        entry.refresh_from_db()
+        assert entry.repeat == Entry.Repeat.NONE
+    else:
+        assert Entry.objects.count() == 0
+
+
 def test_undo_then_done_reuses_the_next_occurrence(client):
     entry = Entry.objects.create(
         title='Daily task',
