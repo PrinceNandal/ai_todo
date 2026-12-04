@@ -39,8 +39,8 @@ src/
   manage.py
   config/            settings.py, urls.py   (project settings)
   entries/           the one Django app
-    models.py  forms.py  views.py  urls.py  ai.py  admin.py
-    templates/entries/   base.html  list.html  edit.html
+    models.py  forms.py  views.py  urls.py  ai.py  admin.py  backup.py (S52)
+    templates/entries/   base.html  list.html  edit.html  backup.html
     migrations/
 tests/               test_models.py  test_views.py  test_ai.py
 pytest.ini           DJANGO_SETTINGS_MODULE = config.settings, pythonpath = src
@@ -94,6 +94,20 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 - `TIME_ZONE = "Europe/Berlin"`, `USE_TZ = True` (team to confirm the time zone).
 - Run: `python3 -m venv .venv` → `source .venv/bin/activate` → `pip install -r requirements.txt` → `cd src` → `python manage.py migrate` → `python manage.py runserver` → open http://127.0.0.1:8000.
 - Tests: `pytest` from the repo root.
+
+### Security (D12)
+
+The app runs on one computer for one person, over plain HTTP on 127.0.0.1. What is protected, and how:
+
+- **Changes need POST and CSRF.** Every view that changes data has `require_POST` (a GET gets 405), and every form has `{% csrf_token %}` with Django's CSRF middleware on; nothing is `csrf_exempt`. `tests/test_security.py` fails if a new action URL accepts GET.
+- **Redirects stay inside the app.** Views only redirect to named URLs (`redirect('entry_list')`, `redirect('entry_edit', pk=...)`); no redirect target comes from the request.
+- **Text is escaped.** Templates never use `|safe` or `mark_safe`. AI answers, imported backups and user text are shown with Django's auto-escaping; the one HTML message (quick add, `format_html`) escapes the title.
+- **AI answers are data.** Prompts say the user's text is data, not instructions; every answer is checked (types, lengths, known ids) before anything is saved, and a bad answer saves nothing.
+- **Secrets stay out of git.** `.env` and `db.sqlite3` are in `.gitignore`. With `DJANGO_DEBUG=False` the app refuses to start without its own `DJANGO_SECRET_KEY`, because the dev key is public.
+- **Uploads are limited.** A backup import (S52) is refused above 1 MB and checked completely before one transaction saves it.
+- **Hosts.** `ALLOWED_HOSTS` is only `localhost` and `127.0.0.1`.
+
+Not done, because the app is local and HTTP only (`manage.py check --deploy` warnings W004, W008, W012, W016): HSTS, HTTPS redirect, secure-only cookies. They are needed before the app is ever put on a server. `mail.E001` (console email backend) does not matter: the app sends no email. `/admin/` has no user until someone runs `createsuperuser`.
 
 ## 6. Risks
 

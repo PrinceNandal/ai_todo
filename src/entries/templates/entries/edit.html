@@ -23,6 +23,18 @@
   </form>
   </section>
 
+  {% if not entry.done %}
+    <section class="panel" aria-labelledby="snooze-heading">
+      <h2 id="snooze-heading">Move the due date</h2>
+      <form method="post" action="{% url 'entry_snooze' entry.pk %}" class="inline">
+        {% csrf_token %}
+        <button type="submit" name="to" value="tomorrow">Tomorrow</button>
+        <button type="submit" name="to" value="next-week">Next week</button>
+      </form>
+      <p class="hint">Sets the date in one click and keeps the time. Save changes to the entry above first.</p>
+    </section>
+  {% endif %}
+
   {% if entry.has_long_note %}
     <section class="panel" aria-labelledby="todos-heading">
       <h2 id="todos-heading">Todos in this note</h2>
