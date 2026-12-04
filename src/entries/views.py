@@ -1,4 +1,4 @@
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from django.contrib import messages
 from django.db import transaction
@@ -37,6 +37,8 @@ def entry_list(request):
         form = EntryForm()
     q = request.GET.get('q', '').strip()
     show = request.GET.get('show')
+    when = request.GET.get('when')
+    today = timezone.localdate()
     entries = Entry.objects.prefetch_related('tags', 'subtasks')
     if q:
         entries = entries.filter(Q(title__icontains=q) | Q(note__icontains=q))
@@ -46,6 +48,16 @@ def entry_list(request):
         entries = entries.filter(done=True)
     else:
         show = 'all'
+    if when == 'today':
+        entries = entries.filter(done=False, due_date__lte=today)
+    elif when == 'upcoming':
+        entries = entries.filter(
+            done=False,
+            due_date__gt=today,
+            due_date__lte=today + timedelta(days=7),
+        )
+    else:
+        when = ''
     # Clicking a tag: ?tag=uni shows only entries with that tag.
     tag = request.GET.get('tag', '').strip().lower()
     if tag:
@@ -65,6 +77,7 @@ def entry_list(request):
     plan_entries = _get_plan_entries(request)
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
+        'when': when,
         # Explain the "AI suggested" mark in visible text when one is shown (S38).
         'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
         'has_open_entries': Entry.objects.filter(done=False).exists(),
