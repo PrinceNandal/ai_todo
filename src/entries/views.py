@@ -225,6 +225,9 @@ def entry_quick_add(request):
         messages.info(request, 'AI was not used; the text was saved as-is.')
     else:
         due_date, due_time = parsed['due_date'], parsed['due_time']
+        # A time without a date is dropped (S36): the AI may have misread it.
+        if due_date is None:
+            due_time = None
         # "Monday" can come back as last Monday: such an entry would be overdue at once.
         in_the_past = due_date is not None and date.fromisoformat(due_date) < today
         if in_the_past:
@@ -452,57 +455,6 @@ def _next_repeat_date(current, repeat):
         day = min(current.day, calendar.monthrange(year, month)[1])
         return date(year, month, day)
     return None
-
-
-def _create_next_occurrence(entry):
-    if entry.repeat == Entry.Repeat.NONE or entry.due_date is None:
-        return None
-
-    next_date = _next_repeat_date(entry.due_date, entry.repeat)
-    if next_date is None:
-        return None
-
-    next_entry, created = Entry.objects.get_or_create(
-        repeats_from=entry,
-        defaults={
-            'title': entry.title,
-            'note': entry.note,
-            'due_date': next_date,
-            'due_time': entry.due_time,
-            'priority': entry.priority,
-            'repeat': entry.repeat,
-            'done': False,
-        },
-    )
-    if created:
-        next_entry.tags.set(entry.tags.all())
-    return next_entry
-
-
-def _next_repeat_date(current, repeat):
-    if repeat == Entry.Repeat.DAILY:
-        return current + timedelta(days=1)
-    if repeat == Entry.Repeat.WEEKLY:
-        return current + timedelta(days=7)
-    if repeat == Entry.Repeat.MONTHLY:
-        if current.month == 12:
-            year, month = current.year + 1, 1
-        else:
-            year, month = current.year, current.month + 1
-        day = min(current.day, calendar.monthrange(year, month)[1])
-        return date(year, month, day)
-    return None
-
-
-@require_POST
-def entry_pin(request, pk):
-    """Toggle pinning for one entry; pins only affect open-entry ordering."""
-    entry = get_object_or_404(Entry, pk=pk)
-    entry.pinned = not entry.pinned
-    entry.save(update_fields=['pinned', 'updated_at'])
-    state = 'pinned' if entry.pinned else 'unpinned'
-    messages.success(request, f'{entry.title} was {state}.')
-    return _redirect_back(request)
 
 
 @require_POST
