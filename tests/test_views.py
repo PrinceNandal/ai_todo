@@ -455,7 +455,7 @@ def test_active_filter_link_is_highlighted(client, query, active):
     content = client.get(reverse('entry_list') + query).content.decode()
 
     assert f'class="active" aria-current="true">{active} (' in content
-    assert content.count('class="active"') == 1
+    assert content.count('class="active"') == 2
 
 
 def test_empty_filter_says_so(client):

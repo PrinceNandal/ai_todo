@@ -1,7 +1,10 @@
 """S37: search handles umlauts and tags, and the counts follow it."""
 
+from datetime import timedelta
+
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from entries.models import Entry, Tag
 
@@ -82,3 +85,18 @@ def test_empty_message_names_the_tag_filter_too(client, query, message):
     Entry.objects.create(title='Buy books').tags.add(Tag.objects.create(name='uni'))
 
     assert f'{message} <a href="/">Show all</a>' in page(client, **query)
+
+
+def test_counts_and_empty_message_follow_the_due_date_view(client):
+    today = timezone.localdate()
+    Entry.objects.create(title='Pay rent', due_date=today)
+    Entry.objects.create(title='Pay tax', due_date=today + timedelta(days=3))
+    Entry.objects.create(title='Pay back', due_date=today, done=True)
+
+    context = client.get(reverse('entry_list'), {'when': 'today', 'q': 'pay'}).context
+    assert (context['open_count'], context['done_count'], context['all_count']) == (1, 0, 1)
+
+    assert 'No entries due today match "zzz".' in page(client, when='today', q='zzz')
+    assert 'No done entries due in the next 7 days match "pay".' in page(
+        client, when='upcoming', show='done', q='pay'
+    )

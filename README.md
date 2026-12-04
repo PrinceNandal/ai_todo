@@ -44,6 +44,7 @@ The app works fully without AI. With a Google AI Studio key it also offers:
 - **Quick add:** "I have to go shopping tomorrow at 4 p.m." becomes an entry titled "go shopping", due tomorrow at 16:00.
 - **Summary** of long notes (Summarize button on notes of 300+ characters).
 - **Suggested priority** and **automatic tags** when you add an entry without choosing them.
+- **Suggest steps:** breaks an open task into 2 to 6 checklist steps.
 
 To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
 
@@ -52,7 +53,7 @@ GEMINI_API_KEY=your-key-from-aistudio.google.com
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available"). Tests never call the real API.
+All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available", "steps not available"). Tests never call the real API.
 
 ## Project documents
 
