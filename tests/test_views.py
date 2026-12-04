@@ -168,8 +168,8 @@ def test_list_has_done_and_undo_buttons(client):
 
     assert reverse('entry_toggle', args=[open_entry.pk]) in content
     assert reverse('entry_toggle', args=[done_entry.pk]) in content
-    assert '>Done<span class="visually-hidden">: Open entry</span></button>' in content
-    assert '>Undo<span class="visually-hidden">: Done entry</span></button>' in content
+    assert '<span class="visually-hidden">Done: Open entry</span></button>' in content
+    assert '<span class="visually-hidden">Undo: Done entry</span></button>' in content
     assert 'class="entry done"' in content
 
 
@@ -495,13 +495,20 @@ def test_filter_shows_the_right_entries(client, query, shown, hidden):
 
 @pytest.mark.parametrize(
     ('query', 'active'),
-    [('?show=open', 'Open'), ('?show=done', 'Done'), ('', 'All'), ('?show=x', 'All')],
+    [('?show=done', 'Done'), ('', 'All'), ('?show=x', 'All')],
 )
 def test_active_filter_link_is_highlighted(client, query, active):
     content = client.get(reverse('entry_list') + query).content.decode()
 
     assert f'class="active" aria-current="true">{active} (' in content
-    assert content.count('class="active"') == 2
+    assert content.count('class="active"') == 1
+
+
+def test_the_open_view_is_highlighted_on_the_open_count(client):
+    content = client.get(reverse('entry_list') + '?show=open').content.decode()
+
+    assert 'class="open-link active" href="?show=open" aria-current="true">0 open</a>' in content
+    assert 'class="active"' not in content
 
 
 def test_empty_filter_says_so(client):
@@ -519,7 +526,7 @@ def test_filter_links_show_global_open_done_and_all_counts(client):
 
     content = client.get(reverse('entry_list')).content.decode()
 
-    assert '>Open (2)</a>' in content
+    assert '>2 open</a>' in content
     assert '>Done (1)</a>' in content
     assert '>All (3)</a>' in content
 
@@ -536,7 +543,7 @@ def test_filter_counts_follow_search_and_tag(client):
         reverse('entry_list'), {'q': 'Matching', 'tag': 'uni'}
     ).content.decode()
 
-    assert '>Open (1)</a>' in content
+    assert '>1 open</a>' in content
     assert '>Done (1)</a>' in content
     assert '>All (2)</a>' in content
 
@@ -544,7 +551,7 @@ def test_filter_counts_follow_search_and_tag(client):
 def test_filter_counts_show_zero_for_an_empty_list(client):
     content = client.get(reverse('entry_list')).content.decode()
 
-    assert '>Open (0)</a>' in content
+    assert '>0 open</a>' in content
     assert '>Done (0)</a>' in content
     assert '>All (0)</a>' in content
 

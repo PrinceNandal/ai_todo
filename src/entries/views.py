@@ -77,6 +77,12 @@ def entry_list(request):
     tag = request.GET.get('tag', '').strip().lower()
     if tag:
         entries = entries.filter(tags__name=tag)
+    # Counted before the date and open/done filters: each pill says what it would show.
+    counts = entries.aggregate(
+        open_count=Count('pk', filter=Q(done=False)),
+        done_count=Count('pk', filter=Q(done=True)),
+        all_count=Count('pk'),
+    )
     # Today and Upcoming hold open entries only.
     if when == 'today':
         entries = entries.filter(done=False, due_date__lte=today)
@@ -88,12 +94,6 @@ def entry_list(request):
         )
     else:
         when = ''
-    # Counted before the open/done filter: each link says what it would show.
-    counts = entries.aggregate(
-        open_count=Count('pk', filter=Q(done=False)),
-        done_count=Count('pk', filter=Q(done=True)),
-        all_count=Count('pk'),
-    )
     if show == 'open':
         entries = entries.filter(done=False)
     elif show == 'done':

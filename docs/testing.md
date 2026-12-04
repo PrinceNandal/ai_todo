@@ -66,6 +66,7 @@ On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day`
 | S32 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): "Pin" moved the entry to the top of the open entries. |
 | S33 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): on /?show=open&sort=due, Done and Edit + Save both came back to the same filtered, sorted list. |
 | S36 | Pass | Browser check (D11, 2026-12-04, real Chrome via Playwright, sample data in an isolated database, once without and once with a Gemini key, gemini-2.5-flash): a time without a date saved with today's date (team decision in decisions.md). |
+| S46 | Pass (tests) | Tests cover the header row, the check dot as the Done/Undo button, every row state, actions and bulk checkbox, the four pills with their counts and kept search/tag/sort, the phone rules and done-title contrast. Headless Edge with sample data in a temporary database (2026-12-04): light and dark at 1280 px and 390 px, no horizontal scrolling, 44 px check dot on the phone. Click through by a person still to do. |
 
 ### S45 — Tempo look
 

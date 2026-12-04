@@ -3,9 +3,15 @@
 {% block content %}
   <div class="page-heading">
     <div>
-      <p>{{ open_count }} open · {{ done_count }} done</p>
+      <p><a class="open-link{% if show == 'open' and not when %} active{% endif %}" href="{% querystring show='open' when=None %}"{% if show == 'open' and not when %} aria-current="true"{% endif %}>{{ open_count }} open</a> · {{ done_count }} done</p>
       <h1>{% if when == 'today' %}Today{% elif when == 'upcoming' %}Upcoming{% else %}All todos{% endif %}</h1>
     </div>
+    <nav class="filter" aria-label="Filter entries">
+      <a href="{% url 'entry_list' %}{% querystring show=None when=None %}"{% if show == 'all' and not when %} class="active" aria-current="true"{% endif %}>All ({{ all_count }})</a>
+      <a href="{% querystring when='today' show=None %}"{% if when == 'today' %} class="active" aria-current="true"{% endif %}>Today</a>
+      <a href="{% querystring when='upcoming' show=None %}"{% if when == 'upcoming' %} class="active" aria-current="true"{% endif %}>Upcoming</a>
+      <a href="{% querystring show='done' when=None %}"{% if show == 'done' and not when %} class="active" aria-current="true"{% endif %}>Done ({{ done_count }})</a>
+    </nav>
   </div>
 
   <section class="panel quick-add">
@@ -35,18 +41,6 @@
   </details>
 
   <div class="toolbar">
-    <nav class="filter" aria-label="Filter entries">
-      Show:
-      <a href="{% querystring show='open' %}"{% if show == 'open' %} class="active" aria-current="true"{% endif %}>Open ({{ open_count }})</a>
-      <a href="{% querystring show='done' %}"{% if show == 'done' %} class="active" aria-current="true"{% endif %}>Done ({{ done_count }})</a>
-      <a href="{% url 'entry_list' %}{% querystring show=None %}"{% if show == 'all' %} class="active" aria-current="true"{% endif %}>All ({{ all_count }})</a>
-    </nav>
-    <nav class="filter" aria-label="Filter entries by due date">
-      Due:
-      <a href="{% querystring when='today' %}"{% if when == 'today' %} class="active" aria-current="true"{% endif %}>Today</a>
-      <a href="{% querystring when='upcoming' %}"{% if when == 'upcoming' %} class="active" aria-current="true"{% endif %}>Upcoming</a>
-      <a href="{% querystring when=None %}"{% if not when %} class="active" aria-current="true"{% endif %}>Any date</a>
-    </nav>
     <nav class="filter" aria-label="Sort entries">
       Sort:
       <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current" aria-current="true"{% endif %}>Newest</a>
@@ -101,49 +95,64 @@
       <button type="submit" name="action" value="done">Mark done</button>
       <button type="submit" name="action" value="delete" class="bulk-delete" onclick="return confirmBulkDelete()">Delete</button>
     </form>
+    <div class="entry-head" aria-hidden="true"><span></span><span>Task</span><span>Tags</span><span>Due</span></div>
     <ul class="entries">
       {% for entry in entries %}
         <li class="entry{% if entry.done %} done{% endif %}">
-          <label class="select">
-            <input type="checkbox" name="ids" value="{{ entry.pk }}" form="bulk-form">
-            <span class="visually-hidden">Select: {{ entry.title }}</span>
-          </label>
-          <strong class="title">{{ entry.title }}</strong>
-          {% if entry.pinned %}<span class="tag">Pinned</span>{% endif %}
-          {% if entry.summary %}
-            <p class="summary">Summary: {{ entry.summary }}</p>
-          {% endif %}
-          {% if entry.note %}
-            <p class="note">{{ entry.note|truncatechars:120 }}</p>
-          {% endif %}
-          <p class="meta">
-            {% if entry.due_date %}Due {{ entry.due_date|date:"D j M Y" }}{% endif %}
-            {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
-            {% if entry.repeat != 'none' %}<span class="tag">Repeats {{ entry.get_repeat_display|lower }}</span>{% endif %}
-            {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
-            {% if entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
-              <span class="nowrap">
-                {% if entry.priority == 'high' %}<span class="priority priority-high">! High</span>
-                {% elif entry.priority == 'low' %}<span class="priority priority-low">Low priority</span>{% endif %}
-                {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
-              </span>
+          <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="dot-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <button type="submit" class="check-dot" title="{% if entry.done %}Mark as open again{% else %}Mark as done{% endif %}"><span class="visually-hidden">{% if entry.done %}Undo{% else %}Done{% endif %}: {{ entry.title }}</span></button>
+          </form>
+          <div class="task">
+            <strong class="title">{{ entry.title }}</strong>
+            {% if entry.pinned %}<span class="tag">Pinned</span>{% endif %}
+            {% if entry.summary %}
+              <p class="summary">Summary: {{ entry.summary }}</p>
             {% endif %}
-          </p>
-          {% if entry.tags.all %}
-            <p class="tags">
-              {% for t in entry.tags.all %}<a class="tag" href="{% querystring tag=t.name %}">{{ t.name }}</a> {% endfor %}
-              {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
-            </p>
-          {% endif %}
-          {% if entry.subtasks.all %}
-            <p class="progress">Steps done: {{ entry.subtask_progress }}</p>
-            <ul class="steps">
-              {% for step in entry.subtasks.all %}
-                <li>{% include "entries/_step_toggle.html" %}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
+            {% if entry.note %}
+              <p class="note">{{ entry.note|truncatechars:120 }}</p>
+            {% endif %}
+            {% if entry.repeat != 'none' or entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
+              <p class="meta">
+                {% if entry.repeat != 'none' %}<span class="tag">Repeats {{ entry.get_repeat_display|lower }}</span>{% endif %}
+                {% if entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
+                  <span class="nowrap">
+                    {% if entry.priority == 'high' %}<span class="priority priority-high">! High</span>
+                    {% elif entry.priority == 'low' %}<span class="priority priority-low">Low priority</span>{% endif %}
+                    {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
+                  </span>
+                {% endif %}
+              </p>
+            {% endif %}
+            {% if entry.subtasks.all %}
+              <p class="progress">Steps done: {{ entry.subtask_progress }}</p>
+              <ul class="steps">
+                {% for step in entry.subtasks.all %}
+                  <li>{% include "entries/_step_toggle.html" %}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+          <div class="tags-cell">
+            {% if entry.tags.all %}
+              <p class="tags">
+                {% for t in entry.tags.all %}<a class="tag" href="{% querystring tag=t.name %}">{{ t.name }}</a> {% endfor %}
+                {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
+              </p>
+            {% endif %}
+          </div>
+          <div class="due-cell">
+            {% if entry.due_date %}<span>Due {{ entry.due_date|date:"D j M Y" }}</span>{% endif %}
+            {% if entry.due_time %}<span>at {{ entry.due_time|time:"H:i" }}</span>{% endif %}
+            {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
+          </div>
           <div class="actions">
+            <label class="select">
+              <input type="checkbox" name="ids" value="{{ entry.pk }}" form="bulk-form">
+              <span aria-hidden="true">Select</span>
+              <span class="visually-hidden">Select: {{ entry.title }}</span>
+            </label>
             <form method="post" action="{% url 'entry_pin' entry.pk %}" class="inline">
               {% csrf_token %}
               <input type="hidden" name="next" value="{{ next_url }}">
@@ -154,11 +163,6 @@
             {% else %}
               <a class="button" href="{% url 'entry_edit' entry.pk %}">Edit<span class="visually-hidden">: {{ entry.title }}</span></a>
             {% endif %}
-            <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="inline">
-              {% csrf_token %}
-              <input type="hidden" name="next" value="{{ next_url }}">
-              <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}<span class="visually-hidden">: {{ entry.title }}</span></button>
-            </form>
             {% if entry.can_suggest_steps %}
               <form method="post" action="{% url 'entry_suggest_steps' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
                 {% csrf_token %}
