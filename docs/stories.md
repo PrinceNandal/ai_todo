@@ -124,8 +124,8 @@ From the shared design canvas "Cool UI Ideas", direction B. All values are in [d
 |---|---|---|---|---|---|
 | S45 Tempo look: tokens, fonts, panel, header | [#117](https://github.com/PrinceNandal/ai_todo/issues/117) | F46 | 3 | Joshua | All colours are design.md variables; self-hosted fonts; pills; quick-add pill |
 | S46 Todo list as Tempo rows | [#118](https://github.com/PrinceNandal/ai_todo/issues/118) | F47 | 3 | Anush | Rows with check dot, "Task · Tags · Due", filter pills All/Today/Upcoming/Done |
-| S47 Today greeting and count | [#119](https://github.com/PrinceNandal/ai_todo/issues/119) | F48 | 2 | Vismay | "Good afternoon. Three things left today." with the done count |
-| S48 Decorative gradient band | [#120](https://github.com/PrinceNandal/ai_todo/issues/120) | F49 | 1 | Vismay | CSS-only band, hidden from screen readers, still under reduced motion |
+| S47 Today greeting and count | [#119](https://github.com/PrinceNandal/ai_todo/issues/119) | F48 | 2 | Prince (took it over from Vismay) | "Good afternoon. Three things left today." with the done count |
+| S48 Decorative gradient band | [#120](https://github.com/PrinceNandal/ai_todo/issues/120) | F49 | 1 | Prince (took it over from Vismay) | CSS-only band, hidden from screen readers, still under reduced motion |
 | S49 AI finds todos in a long note | [#121](https://github.com/PrinceNandal/ai_todo/issues/121) | F50 | 3 | Anush | One AI call lists 0-5 todos; "Add them" creates entries; nothing saved on failure |
 
 **Merge order, so nothing breaks:**
@@ -157,11 +157,21 @@ None of these touch base.html CSS, the list rows or toolbar, or the list redirec
 | S53 Duplicate an entry | [#134](https://github.com/PrinceNandal/ai_todo/issues/134) | F54 | 1 | Anush | "Duplicate" copies title, note, priority, tags, steps; the copy is open, without a date |
 | S54 AI: improve the wording of a title | [#135](https://github.com/PrinceNandal/ai_todo/issues/135) | F55 | 2 | Anush | One AI call suggests a clearer title; "Use it" or "Keep mine" |
 
+## Round 9: Today dashboard exactly as design B (2026-12-04)
+
+Prince asked for the Today view to look exactly like screen B of "Cool UI Ideas". All three stories are Prince's.
+
+| Story | Issue | Feature | Points | Owner | Done when |
+|---|---|---|---|---|---|
+| S55 Today dashboard: three columns | [#159](https://github.com/PrinceNandal/ai_todo/issues/159) | F56 | 3 | Prince | Greeting, "+ New note", then Todos · voice panel · Recent notes; compact rows with time; nav starts with Today |
+| S56 Recent notes column | [#160](https://github.com/PrinceNandal/ai_todo/issues/160) | F57 | 2 | Prince | Two newest open entries with a note as cards ("Meeting · 10:30"), the newest pinned entry as a dark card |
+| S57 Voice quick add: hold to talk | [#161](https://github.com/PrinceNandal/ai_todo/issues/161) | F58 | 3 | Prince | Hold the button, speak, release: the sentence goes through quick add; fallback text without speech recognition |
+
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50, S52 (+ D8, D9, D11, D12, D13) | 37 |
-| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S27, S28 (took them over from Prince), S33, S36, S47, S48 | 29 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50, S52, S47, S48, S55, S56, S57 (+ D8, D9, D11, D12, D13) | 48 |
+| Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S27, S28 (took them over from Prince), S33, S36 | 26 |
 | Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44, S46, S49, S51, S53, S54 | 53 |
 | Joshua | S39, S40, S41, S42, S45 (+ D10 CI) | 9 |
