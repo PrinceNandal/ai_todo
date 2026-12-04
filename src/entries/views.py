@@ -1,3 +1,4 @@
+import calendar
 import json
 from datetime import date, time, timedelta
 
@@ -358,11 +359,55 @@ def entry_snooze(request, pk):
 def entry_toggle(request, pk):
     """Toggle one entry's done state. POST only, so GET never changes it."""
     entry = get_object_or_404(Entry, pk=pk)
-    entry.set_done(not entry.done)
-    entry.save()
+    was_done = entry.done
+    with transaction.atomic():
+        entry.set_done(not entry.done)
+        entry.save(update_fields=['done', 'done_at', 'updated_at'])
+        if not was_done and entry.done:
+            _create_next_occurrence(entry)
     state = 'done' if entry.done else 'open again'
     messages.success(request, f'Marked "{entry.title}" as {state}.')
     return redirect('entry_list')
+
+
+def _create_next_occurrence(entry):
+    if entry.repeat == Entry.Repeat.NONE or entry.due_date is None:
+        return None
+
+    next_date = _next_repeat_date(entry.due_date, entry.repeat)
+    if next_date is None:
+        return None
+
+    next_entry, created = Entry.objects.get_or_create(
+        repeats_from=entry,
+        defaults={
+            'title': entry.title,
+            'note': entry.note,
+            'due_date': next_date,
+            'due_time': entry.due_time,
+            'priority': entry.priority,
+            'repeat': entry.repeat,
+            'done': False,
+        },
+    )
+    if created:
+        next_entry.tags.set(entry.tags.all())
+    return next_entry
+
+
+def _next_repeat_date(current, repeat):
+    if repeat == Entry.Repeat.DAILY:
+        return current + timedelta(days=1)
+    if repeat == Entry.Repeat.WEEKLY:
+        return current + timedelta(days=7)
+    if repeat == Entry.Repeat.MONTHLY:
+        if current.month == 12:
+            year, month = current.year + 1, 1
+        else:
+            year, month = current.year, current.month + 1
+        day = min(current.day, calendar.monthrange(year, month)[1])
+        return date(year, month, day)
+    return None
 
 
 @require_POST

@@ -13,7 +13,7 @@ class EntryForm(forms.ModelForm):
 
     class Meta:
         model = Entry
-        fields = ['title', 'note', 'due_date', 'due_time', 'priority']
+        fields = ['title', 'note', 'due_date', 'due_time', 'repeat', 'priority']
         widgets = {
             'note': forms.Textarea(attrs={'rows': 3}),
             # Browser pickers only accept ISO values, so set the format explicitly.
@@ -26,6 +26,7 @@ class EntryForm(forms.ModelForm):
         kwargs.setdefault('label_suffix', '')
         super().__init__(*args, **kwargs)
         self.fields['priority'].required = False
+        self.fields['repeat'].required = False
         # True after cleaning when a new entry's priority was left to the AI.
         self.ai_chooses_priority = False
         if self.instance.pk:
@@ -42,6 +43,16 @@ class EntryForm(forms.ModelForm):
         if not priority and not self.instance.pk:
             self.ai_chooses_priority = True
         return priority or self.instance.priority
+
+    def clean_repeat(self):
+        return self.cleaned_data['repeat'] or Entry.Repeat.NONE
+
+    def clean(self):
+        cleaned_data = super().clean()
+        repeat = cleaned_data.get('repeat')
+        if repeat and repeat != Entry.Repeat.NONE and cleaned_data.get('due_date') is None:
+            self.add_error('due_date', 'Add a due date for a repeating entry.')
+        return cleaned_data
 
     def clean_tags(self):
         """'Uni, shopping,, uni' -> ['uni', 'shopping']: lower case, no empties, no duplicates."""

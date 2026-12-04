@@ -105,6 +105,7 @@
           <p class="meta">
             {% if entry.due_date %}Due {{ entry.due_date|date:"D j M Y" }}{% endif %}
             {% if entry.due_time %}at {{ entry.due_time|time:"H:i" }}{% endif %}
+            {% if entry.repeat != 'none' %}<span class="tag">Repeats {{ entry.get_repeat_display|lower }}</span>{% endif %}
             {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
             {% if entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
               <span class="nowrap">
