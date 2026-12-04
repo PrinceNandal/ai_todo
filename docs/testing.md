@@ -37,6 +37,7 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S34 | Pass (tests) | Tests cover the message with and without date and time, escaping of the title, the typed text kept in the note, a past AI date not saved, and unchanged behaviour without AI. Click through in the browser still to do. |
 | S43 | Pass (tests) | Tests cover marking done and deleting several entries, singular and plural messages, nothing selected, unknown and junk ids, GET and missing CSRF token refused, and a named checkbox on each card. The confirm dialog and a browser click-through are still to do. |
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
+| S49 | Pass (tests) | Mocked tests cover todos found and added, none found, a failed call and bad answers (nothing saved), a short note (no AI call), a changed note, and a second click. One live call (2026-12-04, sample note of 328 characters, 5.1 s) returned the three real todos and skipped the small talk. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 

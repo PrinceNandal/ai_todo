@@ -83,6 +83,7 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 - `summarize_note(note) -> str | None`: one call, used by the note summary.
 - `suggest_details(title, note) -> dict | None`: one call returns `{"priority", "tags"}` for the normal add form; a bad priority or bad tags come back as `None` without losing the other part. The view asks only when the user chose "Let AI choose" for priority or typed no tags, and uses only the parts the user left open: a chosen Low, Medium or High and typed tags always win.
 - `suggest_steps(title, note) -> list | None`: one call returns 2-6 short steps, saved as subtasks by "Suggest steps" (S30); nothing is saved when it returns `None`.
+- `find_todos(note) -> list | None`: one call returns 0-5 short todo titles hidden in a long note (S49). The titles wait in the session and become open entries only on "Add them"; each gets the note line `From: <entry> (found by AI)`. `None` shows "Not available right now" and saves nothing.
 - Returns `None` when the key is missing, the call fails or times out (10 s), or the answer is not valid JSON. **The view then saves the raw text as the title.** The app never shows an error page because of AI.
 - Key and model name come from `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`. Tests never call the real API (mock `ai.py`).
 
