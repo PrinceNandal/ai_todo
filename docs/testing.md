@@ -89,7 +89,7 @@ On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day`
 | 390 px browser | Pass | The same pages reflowed in light and dark modes with no horizontal overflow. All visible links, buttons, form controls and summaries measured at least 44 px; quick add stayed on one 52 px row. |
 | Local fonts | Pass | Inter and Space Grotesk variable TTF files plus SIL OFL notices are under `src/entries/static/fonts/`; both loaded from local static URLs in browser checks, with system fallbacks declared. |
 
-Screenshots: [`1280 px light list`](screenshots/s45-list-1280-light.png), [`1280 px dark list`](screenshots/s45-list-1280-dark.png), [`390 px light list`](screenshots/s45-list-390-light.png), [`390 px dark list`](screenshots/s45-list-390-dark.png), [`1280 px edit`](screenshots/s45-edit-1280-light.png), [`390 px edit`](screenshots/s45-edit-390-light.png), [`1280 px backup`](screenshots/s45-backup-1280-light.png), [`390 px backup`](screenshots/s45-backup-390-light.png), [`1280 px review`](screenshots/s45-review-1280-light.png), [`390 px review`](screenshots/s45-review-390-light.png).
+Screenshots: [`1280 px light list`](screenshots/s45-list-1280-light.png), [`1280 px dark list`](screenshots/s45-list-1280-dark.png), [`390 px light list`](screenshots/s45-list-390-light.png), [`390 px dark list`](screenshots/s45-list-390-dark.png), [`1280 px edit`](screenshots/s45-edit-1280-light.png), [`390 px edit`](screenshots/s45-edit-390-light.png), [`1280 px review`](screenshots/s45-review-1280-light.png), [`390 px review`](screenshots/s45-review-390-light.png).
 
 ## Known bugs and limitations
 
