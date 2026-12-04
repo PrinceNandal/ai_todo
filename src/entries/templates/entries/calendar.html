@@ -25,7 +25,7 @@
             {% for day in week %}
               {% if day.in_month %}
                 <td class="{% if day.is_today %}today{% endif %}"{% if day.is_today %} aria-current="date"{% endif %}>
-                  <span class="day-num"><span class="visually-hidden">{{ day.date|date:"l j F" }}</span><span aria-hidden="true">{{ day.date.day }}</span></span>
+                  <a class="day-num" href="{% url 'entry_list' %}?new=todo&amp;due={{ day.date|date:'Y-m-d' }}&amp;next={{ next_url|urlencode }}#add-details" title="Add for {{ day.date|date:'j M' }}"><span class="visually-hidden">{{ day.date|date:"l j F" }}: add a todo</span><span aria-hidden="true">{{ day.date.day }}</span></a>
                   {% if day.rows %}
                     <ul>
                       {% for row in day.rows %}{% include "entries/_calendar_item.html" %}{% endfor %}
@@ -46,5 +46,33 @@
         {% endfor %}
       </tbody>
     </table>
+  </div>
+
+  {# S63: phones get an agenda of the days that have todos, styled like the Upcoming cards. #}
+  <div class="agenda week">
+    {% for day in agenda %}
+      <section class="day-card{% if not day.rows %} free{% endif %}" aria-labelledby="agenda-{{ forloop.counter }}">
+        <h2 id="agenda-{{ forloop.counter }}" class="dash-label">{{ day.label }}<span>{{ day.rows|length }}</span></h2>
+        {% if day.rows %}
+          <ul class="today-rows">
+            {% for row in day.rows %}
+              <li{% if row.entry.done %} class="done"{% endif %}>
+                <form method="post" action="{% url 'entry_toggle' row.entry.pk %}" class="dot-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ next_url }}">
+                  <button type="submit" class="check-dot" title="{% if row.entry.done %}Mark as not done{% else %}Mark as done{% endif %}"><span class="visually-hidden">{% if row.entry.done %}Undo{% else %}Done{% endif %}: {{ row.entry.title }}</span></button>
+                </form>
+                <a class="title{% if row.overdue %} late{% endif %}" href="{% url 'entry_edit' row.entry.pk %}?next={{ next_url|urlencode }}">{{ row.entry.title }}</a>
+                <span class="when{% if row.overdue %} late{% endif %}">{% if row.overdue %}Overdue{% else %}{{ row.when|default:"—" }}{% endif %}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="free-text">Free</p>
+        {% endif %}
+        <a class="add-day" href="{% url 'entry_list' %}?new=todo&amp;due={{ day.date|date:'Y-m-d' }}&amp;next={{ next_url|urlencode }}#add-details">+ Add for {{ day.date|date:"j M" }}</a>
+      </section>
+    {% endfor %}
+    <p class="free-text">No other todos this month.</p>
   </div>
 {% endblock %}

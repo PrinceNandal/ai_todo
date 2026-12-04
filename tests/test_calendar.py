@@ -97,7 +97,7 @@ def test_done_and_overdue_are_marked(client):
     Entry.objects.create(title='Finished', due_date=datetime.date(2026, 12, 2), done=True)
     Entry.objects.create(title='Missed', due_date=datetime.date(2026, 12, 2))
 
-    cell = html(client).split('>2</span></span>')[1].split('</td>')[0]
+    cell = html(client).split('>2</span></a>')[1].split('</td>')[0]
 
     assert re.search(r'<li class="done">.*Finished</a><span class="visually-hidden">, done</span>', cell)
     assert re.search(r'<li class="late">.*Missed</a><span class="visually-hidden">, overdue</span>', cell)
@@ -154,3 +154,69 @@ def test_header_nav_has_calendar_after_upcoming(client):
 
 def test_calendar_only_reads(client):
     assert client.post(reverse('calendar')).status_code == 405
+
+
+# S63: phones and add for a day
+
+def agenda(content):
+    return content.split('<div class="agenda week">')[1]
+
+
+def test_phone_agenda_lists_days_with_todos_and_today(client):
+    Entry.objects.create(title='Pay rent', due_date=datetime.date(2026, 12, 2))
+    Entry.objects.create(title='Dentist', due_date=datetime.date(2026, 12, 9), due_time=datetime.time(16, 0))
+    Entry.objects.create(title='Sprint review', due_date=datetime.date(2026, 12, 1), done=True)
+
+    part = agenda(html(client))
+    labels = re.findall(r'class="dash-label">([^<]+)<span>(\d+)</span>', part)
+
+    assert labels == [('Tue · 1 Dec', '1'), ('Wed · 2 Dec', '1'), ('Fri · 4 Dec', '0'), ('Wed · 9 Dec', '1')]
+    assert 'Undo: Sprint review' in part
+    assert re.search(r'Pay rent</a>\s*<span class="when late">Overdue</span>', part)
+    assert re.search(r'Dentist</a>\s*<span class="when">16:00</span>', part)
+    assert '<p class="free-text">Free</p>' in part  # today, nothing due
+    assert part.index('Wed · 9 Dec') < part.index('No other todos this month.')
+
+
+def test_phone_agenda_swaps_with_the_grid_below_36rem(client):
+    content = html(client)
+    assert '.agenda { display: none; }' in content
+    assert '.month-wrap { display: none; }' in content
+
+
+def test_agenda_toggle_returns_to_the_month(client):
+    entry = Entry.objects.create(title='Dentist', due_date=datetime.date(2027, 1, 12))
+    part = agenda(html(client, '2027-01'))
+    assert f'action="{reverse("entry_toggle", args=[entry.pk])}"' in part
+    assert 'name="next" value="/calendar/?month=2027-01"' in part
+
+
+def test_day_links_open_the_add_form_with_that_date(client):
+    content = html(client, '2027-01')
+    link = '/?new=todo&amp;due=2027-01-12&amp;next=/calendar/%3Fmonth%3D2027-01#add-details'
+    assert f'<a class="day-num" href="{link}" title="Add for 12 Jan">' in content
+    assert f'<a class="add-day" href="{link}">+ Add for 12 Jan</a>' not in content  # no agenda card without todos
+    assert 'Tuesday 12 January: add a todo' in content
+
+    page = client.get('/', {'new': 'todo', 'due': '2027-01-12', 'next': '/calendar/?month=2027-01'}).content.decode()
+    assert '<details class="panel" id="add-details" open>' in page
+    assert 'name="due_date" value="2027-01-12"' in page
+    # Focus waits for load: the jump to #add-details would otherwise take it back (found in S63).
+    assert "window.addEventListener('load', function () { document.getElementById('id_title').focus(); });" in page
+    assert 'name="next" value="/calendar/?month=2027-01"' in page
+
+
+@pytest.mark.parametrize('bad', ['', 'tomorrow', '2027-13-01', '2027-02-30', '20270112', '2027-1-12'])
+def test_invalid_due_opens_the_form_without_a_date(client, bad):
+    page = client.get('/', {'new': 'todo', 'due': bad}).content.decode()
+    assert '<details class="panel" id="add-details" open>' in page
+    assert re.search(r'name="due_date"(?![^>]*value=)[^>]*>', page)
+
+
+def test_adding_from_a_day_returns_to_the_calendar(client):
+    response = client.post('/', {
+        'title': 'Exam', 'due_date': '2027-01-12', 'priority': 'medium', 'repeat': '',
+        'next': '/calendar/?month=2027-01',
+    })
+    assert response.url == '/calendar/?month=2027-01'
+    assert 'Exam' in day_cell(html(client, '2027-01'), 12)
