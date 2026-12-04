@@ -73,8 +73,8 @@ def test_row_actions_are_ordinary_links_and_buttons(client):
 
 
 @pytest.mark.parametrize(('query', 'pill'), [
-    # Today is the dashboard (S55): it has no pills; a search on Today shows them.
-    ({}, 'All (2)'), ({'when': 'today', 'q': 'n'}, 'Today'), ({'when': 'upcoming'}, 'Upcoming'),
+    # Today and Upcoming are boards (S55, S59): no pills; a search on them shows the list.
+    ({}, 'All (2)'), ({'when': 'today', 'q': 'n'}, 'Today'), ({'when': 'upcoming', 'q': 'n'}, 'Upcoming'),
     ({'show': 'done'}, 'Done (1)'),
 ])
 def test_four_pills_sit_with_the_title(client, query, pill):
@@ -112,7 +112,7 @@ def _luminance(colour):
 
 
 def test_done_titles_are_readable_in_light_and_dark(client):
-    roots = re.findall(r':root\s*\{([^}]*)\}', page(client))
+    roots = re.findall(r':root(?:\[data-theme="dark"\])?\s*\{([^}]*)\}', page(client))
     assert len(roots) == 2
     for root in roots:
         text, panel = (

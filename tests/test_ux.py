@@ -82,11 +82,15 @@ def test_keyboard_shortcut_hint_is_shown(client):
     assert 'Press <kbd>n</kbd> to add, <kbd>/</kbd> to search' in page(client)
 
 
-def test_dark_mode_uses_the_system_preference(client):
+def test_light_by_default_with_a_dark_switch(client):
+    # S58: design B is light; dark is a choice kept in the browser.
     content = page(client)
 
-    assert '@media (prefers-color-scheme: dark)' in content
+    assert '@media (prefers-color-scheme: dark)' not in content
+    assert ':root[data-theme="dark"] {' in content
     assert 'color-scheme: dark' in content
+    assert '<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>' in content
+    assert "localStorage.getItem('theme') === 'dark'" in content
 
 
 def test_tempo_tokens_fonts_and_header_are_rendered(client):
@@ -116,7 +120,7 @@ def test_tempo_fonts_are_self_hosted_with_their_licenses():
 def test_tempo_color_tokens_meet_contrast_and_hold_all_hex_values(client):
     content = page(client)
     styles = re.search(r'<style>(.*?)</style>', content, re.DOTALL).group(1)
-    roots = re.findall(r':root\s*\{([^}]*)\}', styles)
+    roots = re.findall(r':root(?:\[data-theme="dark"\])?\s*\{([^}]*)\}', styles)
     assert len(roots) == 2
 
     for declarations in roots:
@@ -129,7 +133,7 @@ def test_tempo_color_tokens_meet_contrast_and_hold_all_hex_values(client):
         assert _contrast_ratio('#FFFFFF', accent) >= 4.5
         assert _contrast_ratio(danger_on_bg, danger_bg) >= 4.5
 
-    styles_without_tokens = re.sub(r':root\s*\{[^}]*\}', '', styles)
+    styles_without_tokens = re.sub(r':root(?:\[data-theme="dark"\])?\s*\{[^}]*\}', '', styles)
     assert re.search(r'#[0-9a-fA-F]{3,8}\b', styles_without_tokens) is None
 
 

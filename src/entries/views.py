@@ -133,11 +133,18 @@ def entry_list(request):
         context['all_count'] == 0 and not q and not tag and not when and show == 'all'
     )
     # "+ New note" (S55) opens the details form with the note field focused.
-    context['new_note'] = request.GET.get('new') == 'note'
+    # "+ New todo" (S59) does the same with the title field.
+    new = request.GET.get('new')
+    context['new_note'] = new in ('note', 'todo')
+    context['new_field'] = 'id_note' if new == 'note' else 'id_title'
     # Today is the design-B dashboard (S55-S57); a search or tag shows the normal list.
     if when == 'today' and not q and not tag:
         context.update(_dashboard())
         return render(request, 'entries/today.html', context)
+    # S59: Upcoming is a board of the next 7 days in the same style.
+    if when == 'upcoming' and not q and not tag:
+        context.update(_upcoming())
+        return render(request, 'entries/upcoming.html', context)
     return render(request, 'entries/list.html', context)
 
 
@@ -164,6 +171,36 @@ def _dashboard():
         'today_rows': today_rows,
         'recent_notes': [{'entry': e, 'label': _note_label(e, today)} for e in recent],
         'pinned_note': Entry.objects.filter(pinned=True).order_by('-created_at', '-id').first(),
+    }
+
+
+def _upcoming():
+    """S59: one card per day for the next 7 days, open entries in time order."""
+    today = timezone.localdate()
+    entries = Entry.objects.filter(
+        done=False, due_date__gt=today, due_date__lte=today + timedelta(days=7)
+    ).order_by('due_date', F('due_time').asc(nulls_last=True), 'created_at', 'id')
+    by_day = {}
+    for entry in entries:
+        when = entry.due_time.strftime('%H:%M') if entry.due_time else '—'
+        by_day.setdefault(entry.due_date, []).append({'entry': entry, 'when': when})
+    days = []
+    for offset in range(1, 8):
+        day = today + timedelta(days=offset)
+        name = 'Tomorrow' if offset == 1 else f'{day:%a}'
+        days.append({'label': f'{name} · {day.day} {day:%b}', 'rows': by_day.get(day, [])})
+    total = len(entries)
+    last = today + timedelta(days=7)
+    if total == 0:
+        status = 'Nothing planned this week.'
+    else:
+        number = NUMBER_WORDS[total] if total <= 10 else str(total)
+        status = f"{number} thing{'s' if total != 1 else ''} this week."
+    return {
+        'days': days,
+        'upcoming_label': f'{today + timedelta(days=1):%a} {(today + timedelta(days=1)).day} {today + timedelta(days=1):%b}'
+                          f' – {last:%a} {last.day} {last:%b} · {total} open',
+        'upcoming_status': status,
     }
 
 
