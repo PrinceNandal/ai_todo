@@ -1,8 +1,10 @@
+import json
 from datetime import date, time, timedelta
 
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, F, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -10,7 +12,7 @@ from django.utils.formats import date_format
 from django.utils.html import format_html
 from django.views.decorators.http import require_http_methods, require_POST
 
-from . import ai
+from . import ai, backup
 from .ai import parse_quick_add
 from .forms import EntryForm, SubtaskForm
 from .models import Entry, Subtask, Tag
@@ -300,6 +302,22 @@ def _found_todos(request, entry):
 
 
 @require_POST
+def entry_snooze(request, pk):
+    """Move an open entry's due date to tomorrow or next Monday; the time is kept (S50)."""
+    entry = get_object_or_404(Entry, pk=pk)
+    today = timezone.localdate()
+    new_date = {
+        'tomorrow': today + timedelta(days=1),
+        'next-week': today + timedelta(days=7 - today.weekday()),
+    }.get(request.POST.get('to'))
+    if new_date and not entry.done:
+        entry.due_date = new_date
+        entry.save(update_fields=['due_date', 'updated_at'])
+        messages.success(request, f'Moved "{entry.title}" to {date_format(new_date, "D j M")}.')
+    return redirect('entry_edit', pk=entry.pk)
+
+
+@require_POST
 def entry_toggle(request, pk):
     """Toggle one entry's done state. POST only, so GET never changes it."""
     entry = get_object_or_404(Entry, pk=pk)
@@ -529,3 +547,37 @@ def _get_plan_entries(request):
     if cleaned != raw_plan:
         request.session['day_plan'] = cleaned
     return plan_entries
+
+
+@require_http_methods(['GET', 'HEAD'])
+def backup_page(request):
+    """Download all entries as JSON, or add entries from such a file (S52)."""
+    return render(request, 'entries/backup.html', {'entry_count': Entry.objects.count()})
+
+
+@require_http_methods(['GET', 'HEAD'])
+def backup_download(request):
+    response = JsonResponse(backup.export_entries(), json_dumps_params={'ensure_ascii': False, 'indent': 2})
+    name = f'notes-todos-{timezone.localdate().isoformat()}.json'
+    response['Content-Disposition'] = f'attachment; filename="{name}"'
+    return response
+
+
+@require_POST
+def backup_import(request):
+    upload = request.FILES.get('file')
+    if upload is None:
+        messages.error(request, 'Please choose a backup file.')
+    elif upload.size > backup.MAX_BYTES:
+        messages.error(request, 'The file is larger than 1 MB. Nothing was imported.')
+    else:
+        try:
+            count = backup.import_entries(json.loads(upload.read()))
+        # BackupError: wrong shape. ValueError: bad JSON or text encoding. RecursionError: deep nesting.
+        except (ValueError, RecursionError) as exc:
+            reason = exc if isinstance(exc, backup.BackupError) else 'The file is not valid JSON.'
+            messages.error(request, f'{reason} Nothing was imported.')
+        else:
+            messages.success(request, f'Imported {count} entr{"y" if count == 1 else "ies"}.')
+            return redirect('entry_list')
+    return redirect('backup')

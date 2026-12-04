@@ -2,6 +2,12 @@
 
 Run `pytest` from the repository root. On `main` after S24 was merged (commit `2ef7d7d`), all 217 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
+## Coverage
+
+CI runs `pytest -q --cov=src/entries --cov-report=term-missing` (D13, #133), so every run prints which lines no test reaches. Run the same command locally after `pip install -r requirements.txt`.
+
+On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day` had no tests, now `tests/test_plan_day_ai.py`), `views.py` 97 %, `models.py` 97 %. The lines still missed are defensive day-plan checks against a changed session.
+
 ## Acceptance checks
 
 | Story | Result | Evidence |
@@ -37,7 +43,9 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
 | S34 | Pass (tests) | Tests cover the message with and without date and time, escaping of the title, the typed text kept in the note, a past AI date not saved, and unchanged behaviour without AI. Click through in the browser still to do. |
 | S49 | Pass (tests) | Mocked tests cover todos found and added, none found, a failed call and bad answers (nothing saved), a short note (no AI call), a changed note, and a second click. One live call (2026-12-04, sample note of 328 characters, 5.1 s) returned the three real todos and skipped the small talk. Click through in the browser still to do. |
+| S50 | Pass (tests) | 9 tests in `tests/test_snooze.py`: Tomorrow and Next week (next Monday) keep the time, an entry without a date, the week boundary in Berlin time (Sunday 23:30 UTC is Monday), Saturday, done entries (no buttons, POST ignored), unknown choice, GET refused, CSRF. Click through in the browser still to do. |
 | S51 | Pass (tests) | Mocked tests cover the three lists, the Monday boundaries of this and next week in local time, a good answer shown and not saved, bad answers, a failed call and no key (lists still shown, message), and no AI call on GET. One live call (2026-12-04, four sample entries, 2.1 s) returned three sentences; screenshot of the page in headless Edge. Click through in the browser still to do. |
+| S52 | Pass (tests) | 30 tests in `tests/test_backup.py`: dated file name and full content, round trip into an empty database gives the same data (created dates included), tags reused by name, defaults for a minimal entry, bad JSON, bad encoding, deep nesting, wrong app or version, 14 kinds of bad entry (one bad entry saves none), too large, no file, POST and CSRF, imported HTML escaped. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 
