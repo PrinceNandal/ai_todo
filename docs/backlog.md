@@ -49,13 +49,13 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 29 | F29 | Today and Upcoming views | Team: common in todo apps | 4 | 2 | done (merged) — [PR #116](https://github.com/PrinceNandal/ai_todo/pull/116) |
 | 30 | F30 | Subtasks (checklist inside an entry) | Team: common in todo apps | 4 | 5 | done (merged) — [PR #97](https://github.com/PrinceNandal/ai_todo/pull/97) |
 | 31 | F31 | AI breaks a task into steps (subtasks) | Team: unique AI feature | 4 | 3 | done (merged) — [PR #98](https://github.com/PrinceNandal/ai_todo/pull/98) |
-| 32 | F32 | Recurring todos (daily, weekly, monthly) | Team: common in todo apps | 4 | 3 | |
-| 33 | F33 | Pin important entries to the top | Team: common in todo apps | 3 | 1 | |
+| 32 | F32 | Recurring todos (daily, weekly, monthly) | Team: common in todo apps | 4 | 3 | done (merged) — [PR #149](https://github.com/PrinceNandal/ai_todo/pull/149) |
+| 33 | F33 | Pin important entries to the top | Team: common in todo apps | 3 | 1 | done (merged) — [PR #150](https://github.com/PrinceNandal/ai_todo/pull/150) |
 | **Round 6 (added 2026-12-04): fixes from the three-agent review (Sally UX, Winston architect, Quinn QA)** | | | | | | |
-| 34 | F34 | Keep filter, search and sort after every action | Review: all three ranked it #1 | 5 | 3 | |
+| 34 | F34 | Keep filter, search and sort after every action | Review: all three ranked it #1 | 5 | 3 | done (merged) — [PR #151](https://github.com/PrinceNandal/ai_todo/pull/151) |
 | 35 | F35 | Quick add shows what the AI did and keeps the typed text | Review: Sally, Winston | 4 | 3 | done (merged) — [PR #101](https://github.com/PrinceNandal/ai_todo/pull/101) |
 | 36 | F36 | The user's own priority always wins; one AI call on the add form | Review: Winston, Quinn | 4 | 3 | done (merged) — [PR #100](https://github.com/PrinceNandal/ai_todo/pull/100) |
-| 37 | F37 | Validate time without date and note length | Review: Sally, Quinn | 3 | 2 | |
+| 37 | F37 | Validate time without date and note length | Review: Sally, Quinn | 3 | 2 | done (merged) — [PR #152](https://github.com/PrinceNandal/ai_todo/pull/152) |
 | 38 | F38 | Search finds umlauts and tags; counts follow the search | Review: Winston, Quinn | 3 | 2 | in review (draft): [PR #102](https://github.com/PrinceNandal/ai_todo/pull/102) |
 | 39 | F39 | Accessible buttons, announced messages, visible AI meaning | Review: Sally | 3 | 2 | done (merged) — [PR #103](https://github.com/PrinceNandal/ai_todo/pull/103) |
 | 40 | F40 | Clearer colours, Clear done and delete confirm | Review: Sally | 2 | 2 | done (merged) — [PR #143](https://github.com/PrinceNandal/ai_todo/pull/143) |
@@ -73,11 +73,11 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | done (merged) — [PR #124](https://github.com/PrinceNandal/ai_todo/pull/124) |
 | **Round 9 (added 2026-12-04): Prince and Anush while Vismay and Joshua finish** | | | | | | |
 | 51 | F51 | Snooze an entry: tomorrow or next week | Team: overdue entries stay red | 3 | 2 | done (merged) — [PR #140](https://github.com/PrinceNandal/ai_todo/pull/140) |
-| 52 | F52 | AI weekly review page | Team: AI looks back on the week | 3 | 3 | |
+| 52 | F52 | AI weekly review page | Team: AI looks back on the week | 3 | 3 | done (merged) — [PR #132](https://github.com/PrinceNandal/ai_todo/pull/132) |
 | **Round 10 (added 2026-12-04): independent of Vismay's and Joshua's open stories** | | | | | | |
 | 53 | F53 | Backup: export and import all entries as JSON | Team: data lives in one file | 3 | 3 | done (merged) — [PR #141](https://github.com/PrinceNandal/ai_todo/pull/141) |
-| 54 | F54 | Duplicate an entry | Team | 2 | 1 | |
-| 55 | F55 | AI: improve the wording of a title | Team: quick-add titles can be clumsy | 2 | 2 | |
+| 54 | F54 | Duplicate an entry | Team | 2 | 1 | done (merged) — [PR #137](https://github.com/PrinceNandal/ai_todo/pull/137) |
+| 55 | F55 | AI: improve the wording of a title | Team: quick-add titles can be clumsy | 2 | 2 | done (merged) — [PR #139](https://github.com/PrinceNandal/ai_todo/pull/139) |
 
 **Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50 and 5 points for F51-F52 and 6 points for F53-F55). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
