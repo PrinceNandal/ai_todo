@@ -225,6 +225,8 @@ def entry_quick_add(request):
         messages.info(request, 'AI was not used; the text was saved as-is.')
     else:
         due_date, due_time = parsed['due_date'], parsed['due_time']
+        if due_date is None:
+            due_time = None
         # "Monday" can come back as last Monday: such an entry would be overdue at once.
         in_the_past = due_date is not None and date.fromisoformat(due_date) < today
         if in_the_past:
