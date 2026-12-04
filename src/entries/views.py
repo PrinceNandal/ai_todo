@@ -107,10 +107,14 @@ def entry_quick_add(request):
             due_date=parsed['due_date'],
             due_time=parsed['due_time'],
         )
-        # The typed text is the context: the short title may drop words like "urgent".
-        _suggest_priority(entry, text)
+        # The one quick-add answer already holds priority and tags: no extra calls.
+        if parsed.get('priority'):
+            entry.priority = parsed['priority']
+            entry.ai_priority = True
+        entry.ai_tags = bool(parsed.get('tags'))
         entry.save()
-        _suggest_tags(entry, text)
+        if entry.ai_tags:
+            entry.tags.set([Tag.objects.get_or_create(name=n)[0] for n in parsed['tags']])
     return redirect('entry_list')
 
 
