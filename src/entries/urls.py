@@ -10,4 +10,7 @@ urlpatterns = [
     path('<int:pk>/toggle/', views.entry_toggle, name='entry_toggle'),
     path('<int:pk>/summarize/', views.entry_summarize, name='entry_summarize'),
     path('<int:pk>/delete/', views.entry_delete, name='entry_delete'),
+    path('<int:pk>/subtasks/', views.subtask_add, name='subtask_add'),
+    path('subtasks/<int:pk>/toggle/', views.subtask_toggle, name='subtask_toggle'),
+    path('subtasks/<int:pk>/delete/', views.subtask_delete, name='subtask_delete'),
 ]

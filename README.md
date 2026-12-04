@@ -35,7 +35,7 @@ Pull again later? Run `python manage.py migrate` (in `src/`) after every pull: n
 
 ## What the app does
 
-Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority and tags. Filter by open / done / all, search by text, sort by due date, click a tag to filter; overdue entries are marked.
+Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority, tags and a checklist of steps (added on the edit page). Filter by open / done / all, search by text, sort by due date, click a tag to filter; overdue entries are marked.
 
 ## AI features (optional)
 

@@ -68,5 +68,33 @@ class Entry(models.Model):
     def is_overdue(self):
         return self.overdue_at(timezone.localtime())
 
+    @property
+    def subtask_progress(self):
+        """Done steps out of all steps, such as "2/4"."""
+        steps = self.subtasks.all()  # already loaded on the home page (prefetch)
+        return f'{sum(step.done for step in steps)}/{len(steps)}'
+
+    def add_subtask(self, title):
+        """Put a new step at the end of the checklist."""
+        last = self.subtasks.aggregate(models.Max('order'))['order__max'] or 0
+        return self.subtasks.create(title=title, order=last + 1)
+
+    def __str__(self):
+        return self.title
+
+
+class Subtask(models.Model):
+    """One step in an entry's checklist (S29)."""
+
+    MAX_LENGTH = 200
+
+    entry = models.ForeignKey(Entry, on_delete=models.CASCADE, related_name='subtasks')
+    title = models.CharField(max_length=MAX_LENGTH)
+    done = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['order', 'id']
+
     def __str__(self):
         return self.title

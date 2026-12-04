@@ -85,6 +85,14 @@
               {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
             </p>
           {% endif %}
+          {% if entry.subtasks.all %}
+            <p class="progress">Steps done: {{ entry.subtask_progress }}</p>
+            <ul class="steps">
+              {% for step in entry.subtasks.all %}
+                <li>{% include "entries/_step_toggle.html" %}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
           <div class="actions">
             <a class="button" href="{% url 'entry_edit' entry.pk %}">Edit<span class="visually-hidden">: {{ entry.title }}</span></a>
             <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="inline">
