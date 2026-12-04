@@ -83,10 +83,7 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 58 | F58 | Voice quick add: hold to talk | Design B (voice was out of scope until 2026-12-04) | 3 | 3 | in review |
 | 59 | F59 | Light theme by default, dark as a header switch | Prince: the app was black on his Mac in dark mode | 3 | 1 | in review |
 | 60 | F60 | Upcoming as a 7-day board in the Today style | Prince: "re design the upcoming section too" | 3 | 2 | in review |
-<<<<<<< HEAD
 | 61 | F61 | All todos as design B2: one-line rows, row menu, rainbow band | Prince: "re design all to do tab" | 3 | 3 | in review |
-=======
->>>>>>> origin/main
 
 **Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50 and 5 points for F51-F52 and 6 points for F53-F55). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 

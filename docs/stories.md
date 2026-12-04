@@ -168,20 +168,13 @@ Prince asked for the Today view to look exactly like screen B of "Cool UI Ideas"
 | S57 Voice quick add: hold to talk | [#161](https://github.com/PrinceNandal/ai_todo/issues/161) | F58 | 3 | Prince | Hold the button, speak, release: the sentence goes through quick add; fallback text without speech recognition |
 | S58 Light by default, dark as a switch | [#163](https://github.com/PrinceNandal/ai_todo/issues/163) | F59 | 1 | Prince | Light whatever the system setting; a header "Dark"/"Light" button, kept in the browser |
 | S59 Upcoming as a 7-day board | [#164](https://github.com/PrinceNandal/ai_todo/issues/164) | F60 | 2 | Prince | Heading, "+ New todo", one card per day from tomorrow with rows and times; empty days say "Free" |
-<<<<<<< HEAD
 | S60 All todos as design B2 | [#166](https://github.com/PrinceNandal/ai_todo/issues/166) | F61 | 3 | Prince | One-line rows (dot · Task · List · Due · ⋯), actions in the row menu, select on hover, rainbow band as B2 |
-=======
->>>>>>> origin/main
 
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-<<<<<<< HEAD
 | Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50, S52, S47, S48, S55, S56, S57, S58, S59, S60 (+ D8, D9, D11, D12, D13) | 54 |
-=======
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50, S52, S47, S48, S55, S56, S57, S58, S59 (+ D8, D9, D11, D12, D13) | 51 |
->>>>>>> origin/main
 | Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S27, S28 (took them over from Prince), S33, S36 | 26 |
 | Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44, S46, S49, S51, S53, S54 | 53 |
 | Joshua | S39, S40, S41, S42, S45 (+ D10 CI) | 9 |
