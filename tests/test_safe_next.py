@@ -124,5 +124,7 @@ def test_filter_sort_search_and_tag_links_keep_other_parameters(client):
     assert 'name="sort" value="due"' in content
     assert 'href="?q=Match&amp;show=done&amp;sort=due&amp;tag=uni"' in content
     assert 'href="/?q=Match&amp;sort=due&amp;tag=uni"' in content
-    assert 'href="?q=Match&amp;show=open&amp;sort=due&amp;tag=uni"' in content
+    assert 'href="?q=Match&amp;show=open&amp;sort=due&amp;tag=uni">Due date</a>' in content
+    assert 'href="?q=Match&amp;show=open&amp;tag=uni">Newest</a>' in content
+    assert 'href="?q=Match&amp;show=open&amp;sort=due&amp;tag=uni">uni</a>' in content
     assert 'href="/?q=Match&amp;show=open&amp;sort=due">Show all tags</a>' in content
