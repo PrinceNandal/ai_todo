@@ -31,6 +31,7 @@ def export_entries():
                 'due_time': _iso(e.due_time),
                 'priority': e.priority,
                 'repeat': e.repeat,
+                'pinned': e.pinned,
                 'tags': [t.name for t in e.tags.all()],
                 'ai_priority': e.ai_priority,
                 'ai_tags': e.ai_tags,
@@ -87,7 +88,7 @@ def _clean_entry(item, n):
         if not isinstance(value, str):
             fail(f'{key} must be text')
         fields[key] = value
-    for key in ('done', 'ai_priority', 'ai_tags'):
+    for key in ('done', 'pinned', 'ai_priority', 'ai_tags'):
         value = item.get(key, False)
         if not isinstance(value, bool):
             fail(f'{key} must be true or false')

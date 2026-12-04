@@ -17,7 +17,7 @@ pytestmark = pytest.mark.django_db
 def make_sample():
     rent = Entry.objects.create(
         title='Pay rent', note='Landlord: Ümit', summary='Rent', priority='high',
-        due_date=date(2026, 12, 8), due_time=time(9, 30), ai_tags=True, repeat='weekly',
+        due_date=date(2026, 12, 8), due_time=time(9, 30), ai_tags=True, repeat='weekly', pinned=True,
     )
     rent.tags.set([Tag.objects.create(name='home'), Tag.objects.create(name='money')])
     rent.add_subtask('Check balance')
@@ -47,7 +47,7 @@ def messages_after(response):
 def snapshot():
     """Everything a user sees of the data, without ids."""
     return [
-        (e.title, e.note, e.summary, e.done, e.done_at, e.due_date, e.due_time, e.priority, e.repeat,
+        (e.title, e.note, e.summary, e.done, e.done_at, e.due_date, e.due_time, e.priority, e.repeat, e.pinned,
          e.ai_priority, e.ai_tags, e.created_at, [t.name for t in e.tags.all()],
          [(s.title, s.done, s.order) for s in e.subtasks.all()])
         for e in Entry.objects.order_by('created_at', 'id')
@@ -75,7 +75,7 @@ def test_download_is_a_dated_json_file_with_everything(client, monkeypatch):
     first, second = data['entries']
     assert first == {
         'title': 'Pay rent', 'note': 'Landlord: Ümit', 'summary': 'Rent', 'done': False,
-        'done_at': None, 'due_date': '2026-12-08', 'due_time': '09:30:00', 'priority': 'high', 'repeat': 'weekly',
+        'done_at': None, 'due_date': '2026-12-08', 'due_time': '09:30:00', 'priority': 'high', 'repeat': 'weekly', 'pinned': True,
         'tags': ['home', 'money'], 'ai_priority': False, 'ai_tags': True,
         'created_at': rent.created_at.isoformat(),
         'subtasks': [{'title': 'Check balance', 'done': False, 'order': 1},

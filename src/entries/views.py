@@ -371,17 +371,6 @@ def entry_toggle(request, pk):
     return redirect('entry_list')
 
 
-@require_POST
-def entry_pin(request, pk):
-    """Toggle pinning for one entry; pins only affect open-entry ordering."""
-    entry = get_object_or_404(Entry, pk=pk)
-    entry.pinned = not entry.pinned
-    entry.save(update_fields=['pinned', 'updated_at'])
-    state = 'pinned' if entry.pinned else 'unpinned'
-    messages.success(request, f'{entry.title} was {state}.')
-    return redirect('entry_list')
-
-
 def _create_next_occurrence(entry):
     if entry.repeat == Entry.Repeat.NONE or entry.due_date is None:
         return None
@@ -420,6 +409,17 @@ def _next_repeat_date(current, repeat):
         day = min(current.day, calendar.monthrange(year, month)[1])
         return date(year, month, day)
     return None
+
+
+@require_POST
+def entry_pin(request, pk):
+    """Toggle pinning for one entry; pins only affect open-entry ordering."""
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.pinned = not entry.pinned
+    entry.save(update_fields=['pinned', 'updated_at'])
+    state = 'pinned' if entry.pinned else 'unpinned'
+    messages.success(request, f'{entry.title} was {state}.')
+    return redirect('entry_list')
 
 
 @require_POST
