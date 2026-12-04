@@ -72,13 +72,12 @@ def entry_list(request):
     today = timezone.localdate()
     entries = Entry.objects.prefetch_related('tags', 'subtasks')
     if q:
-        entries = entries.filter(Q(title__icontains=q) | Q(note__icontains=q))
-    if show == 'open':
-        entries = entries.filter(done=False)
-    elif show == 'done':
-        entries = entries.filter(done=True)
-    else:
-        show = 'all'
+        entries = entries.filter(pk__in=_matching_ids(q))
+    # Clicking a tag: ?tag=uni shows only entries with that tag.
+    tag = request.GET.get('tag', '').strip().lower()
+    if tag:
+        entries = entries.filter(tags__name=tag)
+    # Today and Upcoming hold open entries only.
     if when == 'today':
         entries = entries.filter(done=False, due_date__lte=today)
     elif when == 'upcoming':
@@ -89,10 +88,18 @@ def entry_list(request):
         )
     else:
         when = ''
-    # Clicking a tag: ?tag=uni shows only entries with that tag.
-    tag = request.GET.get('tag', '').strip().lower()
-    if tag:
-        entries = entries.filter(tags__name=tag)
+    # Counted before the open/done filter: each link says what it would show.
+    counts = entries.aggregate(
+        open_count=Count('pk', filter=Q(done=False)),
+        done_count=Count('pk', filter=Q(done=True)),
+        all_count=Count('pk'),
+    )
+    if show == 'open':
+        entries = entries.filter(done=False)
+    elif show == 'done':
+        entries = entries.filter(done=True)
+    else:
+        show = 'all'
     # ?sort=due: earliest due first, undated last; anything else = newest first.
     sort = request.GET.get('sort')
     if sort == 'due':
@@ -109,6 +116,9 @@ def entry_list(request):
     plan_entries = _get_plan_entries(request)
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
+        # "Clear done" deletes all done entries, so the search must not hide it.
+        'has_done': Entry.objects.filter(done=True).exists(),
+        **counts,
         'when': when,
         'next_url': _safe_next(request) or request.get_full_path(),
         # Explain the "AI suggested" mark in visible text when one is shown (S38).
@@ -117,13 +127,7 @@ def entry_list(request):
         'has_open_entries': Entry.objects.filter(done=False).exists(),
         'plan_entries': plan_entries,
     }
-    context.update(
-        Entry.objects.aggregate(
-            open_count=Count('pk', filter=Q(done=False)),
-            done_count=Count('pk', filter=Q(done=True)),
-            all_count=Count('pk'),
-        )
-    )
+    # The examples are for a truly empty list; without a filter, all_count is every entry.
     context['show_examples'] = (
         context['all_count'] == 0 and not q and not tag and not when and show == 'all'
     )
@@ -205,6 +209,22 @@ def _suggest_details(entry, priority, tags):
         entry.ai_tags = True
         return details['tags']
     return None
+
+
+def _matching_ids(q):
+    """Ids of the entries whose title, note or a tag contains q, ignoring case.
+
+    Compared in Python: SQLite's LIKE ignores case for ASCII only ("über" != "Über").
+    """
+    needle = q.casefold()
+    return [
+        entry.pk
+        for entry in Entry.objects.prefetch_related('tags')
+        if any(
+            needle in text.casefold()
+            for text in (entry.title, entry.note, *(tag.name for tag in entry.tags.all()))
+        )
+    ]
 
 
 @require_POST

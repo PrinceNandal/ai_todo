@@ -61,7 +61,7 @@
       <input type="hidden" name="next" value="{{ next_url }}">
       <button type="submit"{% if not has_open_entries %} disabled{% endif %}>{% if has_open_entries %}Plan my day{% else %}Nothing to plan{% endif %}</button>
     </form>
-    {% if done_count %}
+    {% if has_done %}
       <form method="post" action="{% url 'entry_clear_done' %}" class="clear-done-form"
             onsubmit="return confirm('Delete all done entries?');">
         {% csrf_token %}
@@ -191,7 +191,7 @@
       </div>
     {% else %}
       <p class="empty">
-        {% if when == 'today' %}Nothing due today.{% elif when == 'upcoming' %}Nothing due in the next 7 days.{% elif q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+        {% if q or tag %}No {% if show != 'all' %}{{ show }} {% endif %}entries{% if when == 'today' %} due today{% elif when == 'upcoming' %} due in the next 7 days{% endif %}{% if tag %} with the tag "{{ tag }}"{% endif %}{% if q %} match "{{ q }}"{% endif %}. <a href="{% url 'entry_list' %}">Show all</a>{% elif when == 'today' %}Nothing due today.{% elif when == 'upcoming' %}Nothing due in the next 7 days.{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
       </p>
     {% endif %}
   {% endif %}
