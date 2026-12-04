@@ -107,7 +107,7 @@
       <button type="submit" name="action" value="done">Mark done</button>
       <button type="submit" name="action" value="delete" class="bulk-delete" onclick="return confirmBulkDelete()">Delete</button>
     </form>
-    <div class="entry-head" aria-hidden="true"><span></span><span>Task</span><span>Tags</span><span>Due</span></div>
+    <div class="entry-head" aria-hidden="true"><span></span><span>Task</span><span>List</span><span>Due</span><span></span></div>
     <ul class="entries">
       {% for entry in entries %}
         <li class="entry{% if entry.done %} done{% endif %}">
@@ -117,16 +117,14 @@
             <button type="submit" class="check-dot" title="{% if entry.done %}Mark as open again{% else %}Mark as done{% endif %}"><span class="visually-hidden">{% if entry.done %}Undo{% else %}Done{% endif %}: {{ entry.title }}</span></button>
           </form>
           <div class="task">
-            <strong class="title">{{ entry.title }}</strong>
-            {% if entry.pinned %}<span class="tag">Pinned</span>{% endif %}
-            {% if entry.summary %}
-              <p class="summary">Summary: {{ entry.summary }}</p>
-            {% endif %}
-            {% if entry.note %}
-              <p class="note">{{ entry.note|truncatechars:120 }}</p>
-            {% endif %}
-            {% if entry.repeat != 'none' or entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
+            <label class="select">
+              <input type="checkbox" name="ids" value="{{ entry.pk }}" form="bulk-form">
+              <span class="visually-hidden">Select: {{ entry.title }}</span>
+            </label>
+            <a class="title" href="{% url 'entry_edit' entry.pk %}{% if q or show != 'all' or sort == 'due' or tag or when %}?next={{ next_url|urlencode }}{% endif %}">{{ entry.title }}</a>
+            {% if entry.pinned or entry.repeat != 'none' or entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority or entry.subtasks.all %}
               <p class="meta">
+                {% if entry.pinned %}<span class="tag">Pinned</span>{% endif %}
                 {% if entry.repeat != 'none' %}<span class="tag">Repeats {{ entry.get_repeat_display|lower }}</span>{% endif %}
                 {% if entry.priority == 'high' or entry.priority == 'low' or entry.ai_priority %}
                   <span class="nowrap">
@@ -135,10 +133,12 @@
                     {% if entry.ai_priority %}<span class="ai-mark" title="Priority chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
                   </span>
                 {% endif %}
+                {% if entry.subtasks.all %}<span class="progress">Steps done: {{ entry.subtask_progress }}</span>{% endif %}
               </p>
             {% endif %}
+            {% if entry.summary %}<p class="summary">Summary: {{ entry.summary }}</p>{% endif %}
+            {% if entry.note and entry.note != entry.title %}<p class="note">{{ entry.note|truncatechars:120 }}</p>{% endif %}
             {% if entry.subtasks.all %}
-              <p class="progress">Steps done: {{ entry.subtask_progress }}</p>
               <ul class="steps">
                 {% for step in entry.subtasks.all %}
                   <li>{% include "entries/_step_toggle.html" %}</li>
@@ -147,56 +147,45 @@
             {% endif %}
           </div>
           <div class="tags-cell">
-            {% if entry.tags.all %}
-              <p class="tags">
-                {% for t in entry.tags.all %}<a class="tag" href="{% querystring tag=t.name %}">{{ t.name }}</a> {% endfor %}
-                {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
-              </p>
-            {% endif %}
+            {% for t in entry.tags.all %}<a class="tag" href="{% querystring tag=t.name %}">{{ t.name }}</a>{% empty %}<span class="none" aria-hidden="true">—</span>{% endfor %}
+            {% if entry.ai_tags and entry.tags.all %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
           </div>
-          <div class="due-cell">
-            {% if entry.due_date %}<span>Due {{ entry.due_date|date:"D j M Y" }}</span>{% endif %}
-            {% if entry.due_time %}<span>at {{ entry.due_time|time:"H:i" }}</span>{% endif %}
-            {% if entry.is_overdue %}<strong class="overdue">Overdue</strong>{% endif %}
+          <div class="due-cell{% if entry.is_overdue and not entry.done %} late{% endif %}">
+            <span aria-hidden="true">{{ entry.due_label }}</span>
+            {% if entry.due_date %}<span class="visually-hidden">Due {{ entry.due_date|date:"D j M Y" }}{% if entry.due_time %} at {{ entry.due_time|time:"H:i" }}{% endif %}{% if entry.is_overdue and not entry.done %}, overdue{% endif %}</span>{% endif %}
           </div>
-          <div class="actions">
-            <label class="select">
-              <input type="checkbox" name="ids" value="{{ entry.pk }}" form="bulk-form">
-              <span aria-hidden="true">Select</span>
-              <span class="visually-hidden">Select: {{ entry.title }}</span>
-            </label>
-            <form method="post" action="{% url 'entry_pin' entry.pk %}" class="inline">
-              {% csrf_token %}
-              <input type="hidden" name="next" value="{{ next_url }}">
-              <button type="submit">{% if entry.pinned %}Unpin{% else %}Pin{% endif %}<span class="visually-hidden">: {{ entry.title }}</span></button>
-            </form>
-            {% if q or show != 'all' or sort == 'due' or tag or when %}
-              <a class="button" href="{% url 'entry_edit' entry.pk %}?next={{ next_url|urlencode }}">Edit<span class="visually-hidden">: {{ entry.title }}</span></a>
-            {% else %}
-              <a class="button" href="{% url 'entry_edit' entry.pk %}">Edit<span class="visually-hidden">: {{ entry.title }}</span></a>
-            {% endif %}
-            {% if entry.can_suggest_steps %}
-              <form method="post" action="{% url 'entry_suggest_steps' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
+          <details class="row-menu">
+            <summary title="More actions"><span aria-hidden="true">⋯</span><span class="visually-hidden">Actions: {{ entry.title }}</span></summary>
+            <div class="actions">
+              <form method="post" action="{% url 'entry_pin' entry.pk %}" class="inline">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ next_url }}">
-                <button type="submit">Suggest steps</button>
+                <button type="submit">{% if entry.pinned %}Unpin{% else %}Pin{% endif %}<span class="visually-hidden">: {{ entry.title }}</span></button>
               </form>
-            {% endif %}
-            {% if entry.has_long_note %}
-              <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline" onsubmit="busy(this, 'Summarizing…')">
+              <a class="button" href="{% url 'entry_edit' entry.pk %}{% if q or show != 'all' or sort == 'due' or tag or when %}?next={{ next_url|urlencode }}{% endif %}">Edit<span class="visually-hidden">: {{ entry.title }}</span></a>
+              {% if entry.can_suggest_steps %}
+                <form method="post" action="{% url 'entry_suggest_steps' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ next_url }}">
+                  <button type="submit">Suggest steps</button>
+                </form>
+              {% endif %}
+              {% if entry.has_long_note %}
+                <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline" onsubmit="busy(this, 'Summarizing…')">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ next_url }}">
+                  <button type="submit">Summarize<span class="visually-hidden">: {{ entry.title }}</span></button>
+                </form>
+              {% endif %}
+              <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline danger"
+                    onsubmit="return confirm(this.dataset.confirmMessage);"
+                    data-confirm-message='Delete "{{ entry.title }}"?'>
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ next_url }}">
-                <button type="submit">Summarize<span class="visually-hidden">: {{ entry.title }}</span></button>
+                <button type="submit">Delete<span class="visually-hidden">: {{ entry.title }}</span></button>
               </form>
-            {% endif %}
-            <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline danger"
-                  onsubmit="return confirm(this.dataset.confirmMessage);"
-                  data-confirm-message='Delete "{{ entry.title }}"?'>
-              {% csrf_token %}
-              <input type="hidden" name="next" value="{{ next_url }}">
-              <button type="submit">Delete<span class="visually-hidden">: {{ entry.title }}</span></button>
-            </form>
-          </div>
+            </div>
+          </details>
         </li>
       {% endfor %}
     </ul>
