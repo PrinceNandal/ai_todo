@@ -320,3 +320,18 @@ def test_retry_stays_within_the_deadline(monkeypatch, generate):
         assert len(calls) == 2
     finally:
         release.set()
+
+
+# S64: the app is English only, so every AI answer is in English (French steps came back for "shopping").
+
+@pytest.mark.parametrize('prompt', [
+    ai.PROMPT, ai.SUMMARY_PROMPT, ai.STEPS_PROMPT, ai.TODOS_PROMPT, ai.WORDING_PROMPT,
+])
+def test_every_prompt_asks_for_english(prompt):
+    assert 'Always write in English' in prompt
+    assert 'language of the' not in prompt
+    assert 'same language' not in prompt
+
+
+def test_steps_prompt_asks_for_steps_that_fit_the_todo():
+    assert 'concrete action for this todo, not general advice' in ai.STEPS_PROMPT
