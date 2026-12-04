@@ -56,12 +56,13 @@ flowchart LR
     H --> U[Upcoming<br/>/?when=upcoming]
     H --> C[Calendar<br/>/calendar/ NEW]
     T & A & U & C -- title --> E[Edit entry<br/>/id/edit/]
-    F[Footer] --> R[Weekly review<br/>/review/]
+    H --> R[Weekly review<br/>/review/]
+    F[Footer] --> R
 ```
 
-- **Header nav order:** Today · All todos · Upcoming · Calendar. The current page shows in brackets and bold (`[ Today ]`) with `aria-current="page"`. Nav links never carry the current filter (fixed in S61).
+- **Header nav order:** Today · All todos · Upcoming · Calendar · Review, then the Dark/Light switch. The current page shows in brackets and bold (`[ Today ]`) with `aria-current="page"`. Nav links never carry the current filter (fixed in S61).
 - **Search** is in the header on every page; a search or tag on Today, Upcoming or Calendar shows the All todos list with results.
-- **Footer:** Weekly review only.
+- **Footer:** a second link to Weekly review.
 - **Modals:** none. Forms open inline (`<details>`), confirmations use the browser's confirm dialog.
 - **Breakpoints:** 900 px (Today columns stack: todos, notes, voice); 36 rem ≈ 576 px (phone: rows on two lines, band hidden, 44 px touch targets, calendar becomes an agenda).
 
