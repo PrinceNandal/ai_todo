@@ -67,7 +67,7 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 45 | F45 | Progress line: done today and this week | Team | 2 | 2 | done (merged) — [PR #110](https://github.com/PrinceNandal/ai_todo/pull/110) |
 | **Round 8 (added 2026-12-04): the Tempo design ([design.md](design.md))** | | | | | | |
 | 46 | F46 | Tempo look: tokens, fonts, panel and header | Design B | 4 | 3 | done (merged) — [PR #155](https://github.com/PrinceNandal/ai_todo/pull/155) |
-| 47 | F47 | Todo list as Tempo rows with a check dot | Design B2 | 4 | 3 | |
+| 47 | F47 | Todo list as Tempo rows with a check dot | Design B2 | 4 | 3 | done (merged) — [PR #156](https://github.com/PrinceNandal/ai_todo/pull/156) |
 | 48 | F48 | Today greeting and count | Design B | 3 | 2 | |
 | 49 | F49 | Decorative gradient band | Design B | 2 | 1 | |
 | 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | done (merged) — [PR #124](https://github.com/PrinceNandal/ai_todo/pull/124) |
