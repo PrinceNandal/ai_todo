@@ -132,7 +132,53 @@ def entry_list(request):
     context['show_examples'] = (
         context['all_count'] == 0 and not q and not tag and not when and show == 'all'
     )
+    # "+ New note" (S55) opens the details form with the note field focused.
+    context['new_note'] = request.GET.get('new') == 'note'
+    # Today is the design-B dashboard (S55-S57); a search or tag shows the normal list.
+    if when == 'today' and not q and not tag:
+        context.update(_dashboard())
+        return render(request, 'entries/today.html', context)
     return render(request, 'entries/list.html', context)
+
+
+def _dashboard():
+    """S55/S56: the Today columns: today's rows, two recent notes, one pinned entry."""
+    today = timezone.localdate()
+    rows = Entry.objects.filter(
+        Q(done=False, due_date__lte=today) | Q(done=True, done_at__date=today)
+    ).order_by(F('due_time').asc(nulls_last=True), 'created_at', 'id')
+    today_rows = []
+    for entry in rows:
+        if entry.due_time:
+            when = entry.due_time.strftime('%H:%M')
+        elif entry.done:
+            when = 'Done'
+        elif entry.due_date < today:
+            when = 'Overdue'
+        else:
+            when = '—'
+        today_rows.append({'entry': entry, 'when': when})
+    recent = Entry.objects.filter(done=False, pinned=False).exclude(note='')
+    recent = recent.prefetch_related('tags').order_by('-created_at', '-id')[:2]
+    return {
+        'today_rows': today_rows,
+        'recent_notes': [{'entry': e, 'label': _note_label(e, today)} for e in recent],
+        'pinned_note': Entry.objects.filter(pinned=True).order_by('-created_at', '-id').first(),
+    }
+
+
+def _note_label(entry, today):
+    """"Meeting · 10:30": first tag (or "Note") and when the note was written."""
+    tags = list(entry.tags.all())
+    kind = tags[0].name if tags else 'Note'
+    made = timezone.localtime(entry.created_at)
+    if made.date() == today:
+        when = made.strftime('%H:%M')
+    elif made.date() == today - timedelta(days=1):
+        when = 'Yesterday'
+    else:
+        when = f'{made.day} {made:%b}'
+    return f'{kind} · {when}'
 
 
 NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
