@@ -81,6 +81,11 @@ class Entry(models.Model):
         steps = self.subtasks.all()  # already loaded on the home page (prefetch)
         return f'{sum(step.done for step in steps)}/{len(steps)}'
 
+    @property
+    def can_suggest_steps(self):
+        """The AI only starts a checklist: never on done entries or over existing steps."""
+        return not self.done and not self.subtasks.all()
+
     def add_subtask(self, title):
         """Put a new step at the end of the checklist."""
         last = self.subtasks.aggregate(models.Max('order'))['order__max'] or 0
