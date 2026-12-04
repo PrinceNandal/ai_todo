@@ -135,11 +135,21 @@ From the shared design canvas "Cool UI Ideas", direction B. All values are in [d
 4. Anush builds S43 (checkboxes on the rows) before S46 (the new rows), so both row changes are in one person's hands.
 5. S47 and S48 after S45; S49 changes only the edit page and `ai.py` and can merge any time.
 
+## Round 9: Prince and Anush (added 2026-12-04)
+
+Vismay and Joshua get no new stories until their open ones are done (Vismay: S31, S32, S33, S36, S47, S48; Joshua: S39, S40, S41, S42, S45). New work goes to Prince and Anush. It stays out of base.html CSS and the list rows, so it does not collide with those open stories.
+
+| Story | Issue | Backlog | Pts | Owner | Done when |
+|---|---|---|---|---|---|
+| S50 Snooze an entry | [#126](https://github.com/PrinceNandal/ai_todo/issues/126) | F51 | 2 | Prince | "Tomorrow" and "Next week" on the edit page move the due date in one click |
+| S51 AI weekly review page | [#127](https://github.com/PrinceNandal/ai_todo/issues/127) | F52 | 3 | Anush | `/review/` lists the week; one AI call writes 2-4 sentences; lists still show without AI |
+| D11 Browser check after v1.0.0 | [#128](https://github.com/PrinceNandal/ai_todo/issues/128) | - | - | Prince | testing.md rows for S27-S30, S34, S35, S38, S44, S49 checked in the browser; then v1.1.0 |
+
 ## Ownership summary
 
 | Person | Stories | Points |
 |---|---|---|
-| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38 (+ D9) | 32 |
+| Prince | S1, S4, S8, S10, S11, S14, S17, S19, S20, S25, S26, S35, S38, S50 (+ D8, D9, D11) | 34 |
 | Vismay | S2, S5, S7, S15, S23, S31, S32 (+ D1 testing, D4 backlog status, D7 browser checks, S24 sync and browser check), S27, S28 (took them over from Prince), S33, S36, S47, S48 | 29 |
-| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44, S46, S49 | 47 |
+| Anush | S3, S6, S9, S12, S13, S16, S18, S21, S22, S24, S29, S30, S34, S37, S43, S44, S46, S49, S51 | 50 |
 | Joshua | S39, S40, S41, S42, S45 (+ D10 CI) | 9 |
