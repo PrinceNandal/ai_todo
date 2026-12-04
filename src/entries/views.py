@@ -1,7 +1,12 @@
+from datetime import date
+
 from django.contrib import messages
 from django.db.models import Count, F, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.html import format_html
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import ai
@@ -97,15 +102,23 @@ def entry_quick_add(request):
         messages.error(request, 'Quick-add text must be 200 characters or fewer.')
         return redirect('entry_list')
 
-    parsed = parse_quick_add(text, timezone.localdate())
+    today = timezone.localdate()
+    parsed = parse_quick_add(text, today)
     if parsed is None:
         Entry.objects.create(title=text)
         messages.info(request, 'AI was not used; the text was saved as-is.')
     else:
+        due_date, due_time = parsed['due_date'], parsed['due_time']
+        # "Monday" can come back as last Monday: such an entry would be overdue at once.
+        in_the_past = due_date is not None and date.fromisoformat(due_date) < today
+        if in_the_past:
+            due_date = due_time = None
         entry = Entry(
             title=parsed['title'],
-            due_date=parsed['due_date'],
-            due_time=parsed['due_time'],
+            # Keep the user's own words when the AI rewrote them.
+            note=text if parsed['title'] != text else '',
+            due_date=due_date,
+            due_time=due_time,
         )
         # The one quick-add answer already holds priority and tags: no extra calls.
         if parsed.get('priority'):
@@ -115,7 +128,24 @@ def entry_quick_add(request):
         entry.save()
         if entry.ai_tags:
             entry.tags.set([Tag.objects.get_or_create(name=n)[0] for n in parsed['tags']])
+        messages.success(request, _quick_add_message(entry, due_date, due_time, in_the_past))
     return redirect('entry_list')
+
+
+def _quick_add_message(entry, due_date, due_time, in_the_past):
+    """Say what the AI made, with a link to correct it."""
+    due = []
+    if due_date:
+        due.append(date_format(date.fromisoformat(due_date), 'D j M'))
+    if due_time:
+        due.append(due_time)
+    return format_html(
+        'Added "{}"{} (AI).{} <a href="{}">Edit</a>',
+        entry.title,
+        f', due {" ".join(due)}' if due else '',
+        ' The AI gave a date in the past, so no date was set.' if in_the_past else '',
+        reverse('entry_edit', args=[entry.pk]),
+    )
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
