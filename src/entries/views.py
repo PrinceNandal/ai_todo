@@ -63,7 +63,8 @@ def entry_list(request):
             # Redirect so that refreshing the page does not add it twice.
             return _redirect_back(request)
     else:
-        form = EntryForm()
+        # S63: "Add for 12 Jan" in the calendar opens the form with that due date.
+        form = EntryForm(initial={'due_date': _date_param(request.GET.get('due'))})
     q = request.GET.get('q', '').strip()
     show = request.GET.get('show')
     when = request.GET.get('when')
@@ -227,12 +228,19 @@ def calendar_month(request):
             row.append({'date': day, 'in_month': day.month == first.month, 'is_today': day == today,
                         'rows': items[:CALENDAR_CELL_LIMIT], 'more': items[CALENDAR_CELL_LIMIT:]})
         grid.append(row)
+    # S63: on phones the month is an agenda of the days that have entries, plus today.
+    agenda = [
+        {'date': day, 'label': f'{day:%a} · {day.day} {day:%b}', 'rows': by_day.get(day, [])}
+        for week in weeks for day in week
+        if day.month == first.month and (day in by_day or day == today)
+    ]
     open_count = sum(1 for entry in entries if not entry.done)
     previous = (first - timedelta(days=1)).replace(day=1)
     following = last + timedelta(days=1)
     return render(request, 'entries/calendar.html', {
         'month': first,
         'weeks': grid,
+        'agenda': agenda,
         'weekdays': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
         'has_entries': bool(by_day),
         'open_count': open_count,
@@ -244,6 +252,14 @@ def calendar_month(request):
 
 
 CALENDAR_CELL_LIMIT = 3
+
+
+def _date_param(value):
+    """"2027-01-12" as a date; None for anything else."""
+    try:
+        return date.fromisoformat(value) if value and len(value) == 10 else None
+    except ValueError:
+        return None
 
 
 def _month_param(value):
