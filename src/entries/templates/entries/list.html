@@ -1,15 +1,23 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
+  <div class="page-heading">
+    <div>
+      <p>{{ open_count }} open · {{ done_count }} done</p>
+      <h1>{% if when == 'today' %}Today{% elif when == 'upcoming' %}Upcoming{% else %}All todos{% endif %}</h1>
+    </div>
+  </div>
+
   <section class="panel quick-add">
     <form method="post" action="{% url 'entry_quick_add' %}" class="add-form" onsubmit="busy(this, 'Adding…')">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next_url }}">
-      <label for="quick-add-text">Quick add with AI</label>
+      <label for="quick-add-text" class="visually-hidden">Quick add with AI</label>
       <div class="row">
+        <span class="quick-add-plus" aria-hidden="true">+</span>
         <input id="quick-add-text" name="text" type="text" maxlength="200" required
-               placeholder="Dentist tomorrow 4pm">
-        <button type="submit">Quick add</button>
+               placeholder="Add a todo… e.g. Dentist tomorrow 4pm">
+        <button type="submit" aria-label="Quick add">Enter ↵</button>
       </div>
       <p class="hint">Type a sentence; the AI fills in the title, date and time. Without AI the text is saved as typed.</p>
       <p class="hint keyboard-hint">Press <kbd>n</kbd> to add, <kbd>/</kbd> to search</p>
@@ -25,18 +33,6 @@
       <button type="submit">Add</button>
     </form>
   </details>
-
-  <form method="get" action="{% url 'entry_list' %}" class="search-form">
-    <label for="entry-search" class="visually-hidden">Search entries</label>
-    <div class="row">
-      <input id="entry-search" type="search" name="q" value="{{ q }}" placeholder="Search entries">
-      {% if show != 'all' %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
-      {% if sort == 'due' %}<input type="hidden" name="sort" value="due">{% endif %}
-      {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
-      {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
-      <button type="submit">Search</button>
-    </div>
-  </form>
 
   <div class="toolbar">
     <nav class="filter" aria-label="Filter entries">

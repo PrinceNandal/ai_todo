@@ -290,7 +290,7 @@ def test_quick_add_placeholder_and_form_labels_have_no_colon(client):
     edit_entry = Entry.objects.create(title='Edit me')
     edit_content = client.get(reverse('entry_edit', args=[edit_entry.pk])).content.decode()
 
-    assert 'placeholder="Dentist tomorrow 4pm"' in add_content
+    assert 'placeholder="Add a todo… e.g. Dentist tomorrow 4pm"' in add_content
     assert '<label for="id_title">Title</label>' in add_content
     assert '<label for="id_due_date">Due date</label>' in add_content
     assert '<label for="id_title">Title</label>' in edit_content
