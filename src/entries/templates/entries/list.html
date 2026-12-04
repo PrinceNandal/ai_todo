@@ -29,6 +29,8 @@
       <input id="entry-search" type="search" name="q" value="{{ q }}" placeholder="Search entries">
       {% if show != 'all' %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
       {% if sort == 'due' %}<input type="hidden" name="sort" value="due">{% endif %}
+      {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
+      {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
       <button type="submit">Search</button>
     </div>
   </form>
@@ -39,6 +41,12 @@
       <a href="{% querystring show='open' tag=None %}"{% if show == 'open' %} class="active" aria-current="true"{% endif %}>Open ({{ open_count }})</a>
       <a href="{% querystring show='done' tag=None %}"{% if show == 'done' %} class="active" aria-current="true"{% endif %}>Done ({{ done_count }})</a>
       <a href="{% url 'entry_list' %}{% querystring show=None tag=None %}"{% if show == 'all' %} class="active" aria-current="true"{% endif %}>All ({{ all_count }})</a>
+    </nav>
+    <nav class="filter" aria-label="Filter entries by due date">
+      Due:
+      <a href="{% querystring when='today' %}"{% if when == 'today' %} class="active" aria-current="true"{% endif %}>Today</a>
+      <a href="{% querystring when='upcoming' %}"{% if when == 'upcoming' %} class="active" aria-current="true"{% endif %}>Upcoming</a>
+      <a href="{% querystring when=None %}"{% if not when %} class="active" aria-current="true"{% endif %}>Any date</a>
     </nav>
     <nav class="filter" aria-label="Sort entries">
       Sort:
@@ -100,7 +108,7 @@
           </p>
           {% if entry.tags.all %}
             <p class="tags">
-              {% for t in entry.tags.all %}<a class="tag" href="?tag={{ t.name|urlencode }}">{{ t.name }}</a> {% endfor %}
+              {% for t in entry.tags.all %}<a class="tag" href="{% querystring tag=t.name %}">{{ t.name }}</a> {% endfor %}
               {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
             </p>
           {% endif %}
@@ -144,7 +152,7 @@
     {% endif %}
   {% else %}
     <p class="empty">
-      {% if q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      {% if when == 'today' %}Nothing due today.{% elif when == 'upcoming' %}Nothing due in the next 7 days.{% elif q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
     </p>
   {% endif %}
 {% endblock %}
