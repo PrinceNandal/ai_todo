@@ -257,8 +257,42 @@ def entry_edit(request, pk):
             return redirect('entry_list')
     else:
         form = EntryForm(instance=entry)
-    context = {'form': form, 'entry': entry, 'found': _found_todos(request, entry)}
+    return _edit_page(request, entry, form)
+
+
+def _edit_page(request, entry, form, **extra):
+    context = {'form': form, 'entry': entry, 'found': _found_todos(request, entry), **extra}
     return render(request, 'entries/edit.html', context)
+
+
+@require_POST
+def entry_duplicate(request, pk):
+    """Copy an entry and open the copy, so a similar todo needs no retyping."""
+    entry = get_object_or_404(Entry, pk=pk)
+    with transaction.atomic():
+        copy = entry.duplicate()
+    messages.success(request, f'Copied "{entry.title}".')
+    return redirect('entry_edit', pk=copy.pk)
+
+
+@require_POST
+def entry_improve_title(request, pk):
+    """Suggest a clearer title for what is in the form now; nothing is saved.
+
+    The page is shown again with the typed values, so unsaved changes survive.
+    """
+    entry = get_object_or_404(Entry, pk=pk)
+    # A second copy: showing the bound form writes the typed values onto its instance.
+    form = EntryForm(request.POST, instance=Entry.objects.get(pk=entry.pk))
+    title = request.POST.get('title', '').strip()[:200]
+    suggestion = None
+    if not title:
+        messages.info(request, 'Enter a title first.')
+    else:
+        suggestion = ai.improve_title(title)
+        if suggestion is None:
+            messages.info(request, 'Not available right now.')
+    return _edit_page(request, entry, form, suggestion=suggestion)
 
 
 @require_POST

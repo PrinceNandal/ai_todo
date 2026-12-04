@@ -17,7 +17,7 @@ pytestmark = pytest.mark.django_db
 def make_sample():
     rent = Entry.objects.create(
         title='Pay rent', note='Landlord: Ümit', summary='Rent', priority='high',
-        due_date=date(2026, 12, 8), due_time=time(9, 30), ai_tags=True,
+        due_date=date(2026, 12, 8), due_time=time(9, 30), ai_tags=True, repeat='weekly',
     )
     rent.tags.set([Tag.objects.create(name='home'), Tag.objects.create(name='money')])
     rent.add_subtask('Check balance')
@@ -47,7 +47,7 @@ def messages_after(response):
 def snapshot():
     """Everything a user sees of the data, without ids."""
     return [
-        (e.title, e.note, e.summary, e.done, e.done_at, e.due_date, e.due_time, e.priority,
+        (e.title, e.note, e.summary, e.done, e.done_at, e.due_date, e.due_time, e.priority, e.repeat,
          e.ai_priority, e.ai_tags, e.created_at, [t.name for t in e.tags.all()],
          [(s.title, s.done, s.order) for s in e.subtasks.all()])
         for e in Entry.objects.order_by('created_at', 'id')
@@ -75,7 +75,7 @@ def test_download_is_a_dated_json_file_with_everything(client, monkeypatch):
     first, second = data['entries']
     assert first == {
         'title': 'Pay rent', 'note': 'Landlord: Ümit', 'summary': 'Rent', 'done': False,
-        'done_at': None, 'due_date': '2026-12-08', 'due_time': '09:30:00', 'priority': 'high',
+        'done_at': None, 'due_date': '2026-12-08', 'due_time': '09:30:00', 'priority': 'high', 'repeat': 'weekly',
         'tags': ['home', 'money'], 'ai_priority': False, 'ai_tags': True,
         'created_at': rent.created_at.isoformat(),
         'subtasks': [{'title': 'Check balance', 'done': False, 'order': 1},
@@ -142,6 +142,7 @@ def test_bad_file_saves_nothing(client, content, reason):
     ({'title': 'A', 'note': 5}, 'Entry 2: note must be text.'),
     ({'title': 'A', 'done': 'yes'}, 'Entry 2: done must be true or false.'),
     ({'title': 'A', 'priority': 'urgent'}, 'Entry 2: priority must be low, medium or high.'),
+    ({'title': 'A', 'repeat': 'yearly'}, 'Entry 2: repeat must be none, daily, weekly or monthly.'),
     ({'title': 'A', 'due_date': '2026-13-01'}, 'Entry 2: due_date is not a valid ISO value.'),
     ({'title': 'A', 'due_time': 930}, 'Entry 2: due_time is not a valid ISO value.'),
     ({'title': 'A', 'done_at': '2026-12-04T10:00:00'}, 'Entry 2: done_at needs a time zone.'),
