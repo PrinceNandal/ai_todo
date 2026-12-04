@@ -11,7 +11,7 @@ Team project for the course. Build a simple **Notes & Todos web application** in
 
 The goal is learning by doing, not a perfect app.
 
-**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok.
+**Team:** Prince Nandal, Vismay S Raj, Anush P Ashok, Joshua Thomas K (joined 4 Dec).
 
 ## How to run the app
 
@@ -29,19 +29,25 @@ python manage.py runserver           # then open http://127.0.0.1:8000
 
 Run the tests from the repo root (with the venv active): `pytest`
 
+[![tests](https://github.com/PrinceNandal/ai_todo/actions/workflows/tests.yml/badge.svg)](https://github.com/PrinceNandal/ai_todo/actions/workflows/tests.yml) GitHub runs the same tests on every push and pull request, without a Gemini key.
+
 Pull again later? Run `python manage.py migrate` (in `src/`) after every pull: new features can add database changes.
 
 ## What the app does
 
-Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority and tags. Filter by open / done / all, search by text, sort by due date, click a tag to filter; overdue entries are marked.
+Add, list, edit, delete and mark entries done (open first, newest first; saved in SQLite and shown on start). Entries can have a note, due date and time, priority, tags and a checklist of steps (added on the edit page). Filter by open / done / all and by Today / Upcoming (next 7 days), search title, note and tags, sort by due date, click a tag to filter; overdue entries are marked. A line shows how many entries you finished today and this week. Every action shows a short message, and the buttons name their entry for screen readers.
 
 ## AI features (optional)
 
 The app works fully without AI. With a Google AI Studio key it also offers:
 
-- **Quick add:** "I have to go shopping tomorrow at 4 p.m." becomes an entry titled "go shopping", due tomorrow at 16:00.
+- **Quick add:** "I have to go shopping tomorrow at 4 p.m." becomes an entry titled "go shopping", due tomorrow at 16:00, with a suggested priority and tags, all from one AI call. A message says what the AI set, and your typed text is kept in the note.
 - **Summary** of long notes (Summarize button on notes of 300+ characters).
-- **Suggested priority** and **automatic tags** when you add an entry without choosing them.
+- **Suggested priority** and **automatic tags** when you add an entry with "Let AI choose" or without tags. A priority you pick yourself is never changed.
+- **Suggest steps:** breaks an open task into 2 to 6 checklist steps.
+- **Plan my day:** picks up to 3 open entries for today, each with a short reason (a simple plan by due date and priority without AI).
+- **Backup:** the footer link opens `/backup/`: download every entry (with tags and steps) as one JSON file, or import such a file; imported entries are added, never overwritten.
+- **Find todos in a note:** on the edit page of a long note, the AI lists up to 5 todos; "Add them" creates the entries.
 
 To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
 
@@ -50,7 +56,7 @@ GEMINI_API_KEY=your-key-from-aistudio.google.com
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available"). Tests never call the real API.
+All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available", "steps not available"). Tests never call the real API.
 
 ## Project documents
 

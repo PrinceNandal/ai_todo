@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# The tests only need to read the code. No secrets: the AI is always mocked.
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'  # the oldest version the README allows
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q --cov=src/entries --cov-report=term-missing

@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Entry, Tag
+from .models import Entry, Subtask, Tag
 
 
 class EntryForm(forms.ModelForm):
@@ -26,12 +26,22 @@ class EntryForm(forms.ModelForm):
         kwargs.setdefault('label_suffix', '')
         super().__init__(*args, **kwargs)
         self.fields['priority'].required = False
+        # True after cleaning when a new entry's priority was left to the AI.
+        self.ai_chooses_priority = False
         if self.instance.pk:
             self.initial['tags'] = ', '.join(t.name for t in self.instance.tags.all())
+        else:
+            # Add form only: a blank first choice, so an explicit Medium stays Medium.
+            priority = self.fields['priority']
+            priority.choices = [('', 'Let AI choose'), *priority.choices]
+            self.initial['priority'] = ''
 
     def clean_priority(self):
         # Nothing sent: keep what the entry has (Medium for a new one).
-        return self.cleaned_data['priority'] or self.instance.priority
+        priority = self.cleaned_data['priority']
+        if not priority and not self.instance.pk:
+            self.ai_chooses_priority = True
+        return priority or self.instance.priority
 
     def clean_tags(self):
         """'Uni, shopping,, uni' -> ['uni', 'shopping']: lower case, no empties, no duplicates."""
@@ -51,3 +61,10 @@ class EntryForm(forms.ModelForm):
         super()._save_m2m()
         tags = [Tag.objects.get_or_create(name=name)[0] for name in self.cleaned_data['tags']]
         self.instance.tags.set(tags)
+
+
+class SubtaskForm(forms.ModelForm):
+    class Meta:
+        model = Subtask
+        fields = ['title']
+        error_messages = {'title': {'required': 'Please enter a step.'}}

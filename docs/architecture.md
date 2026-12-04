@@ -25,7 +25,7 @@ flowchart LR
     V --> M[models.py<br/>Entry]
     M --> DB[(SQLite<br/>db.sqlite3)]
     V --> T[templates/<br/>list, edit]
-    V -- quick add, summary --> A[ai.py]
+    V -- quick add, summary,<br/>priority, tags --> A[ai.py]
     A -- key from .env --> G[Gemini API]
     A -. no key or error .-> V
 ```
@@ -39,8 +39,8 @@ src/
   manage.py
   config/            settings.py, urls.py   (project settings)
   entries/           the one Django app
-    models.py  forms.py  views.py  urls.py  ai.py  admin.py
-    templates/entries/   base.html  list.html  edit.html
+    models.py  forms.py  views.py  urls.py  ai.py  admin.py  backup.py (S52)
+    templates/entries/   base.html  list.html  edit.html  backup.html
     migrations/
 tests/               test_models.py  test_views.py  test_ai.py
 pytest.ini           DJANGO_SETTINGS_MODULE = config.settings, pythonpath = src
@@ -78,8 +78,12 @@ Tags (F13, F16) are a later addition (their own table); not designed until the t
 Every change is a `POST` with CSRF and ends in a redirect (no double submit on refresh).
 
 **AI module** (`entries/ai.py`) (F19): the only place that calls Gemini.
-- `parse_quick_add(text, today) -> dict | None`: returns `{"title", "due_date", "due_time"}` (ISO strings or null). Today's date goes in the prompt so "tomorrow" resolves correctly.
-- `summarize(note) -> str | None`, `suggest_priority(title, note) -> str | None` (later features).
+- `parse_quick_add(text, today) -> dict | None`: one Gemini call returns `{"title", "due_date", "due_time", "priority", "tags"}` (dates and times ISO strings or null). Today's date goes in the prompt so "tomorrow" resolves correctly. A bad priority or bad tags come back as `None` without losing the rest; the view makes no further AI calls for quick add.
+- Thinking is turned off (`thinking_budget=0`) for gemini-2.5-flash models only; gemini-2.5-pro and gemini-3.x reject that setting, so they keep their default.
+- `summarize_note(note) -> str | None`: one call, used by the note summary.
+- `suggest_details(title, note) -> dict | None`: one call returns `{"priority", "tags"}` for the normal add form; a bad priority or bad tags come back as `None` without losing the other part. The view asks only when the user chose "Let AI choose" for priority or typed no tags, and uses only the parts the user left open: a chosen Low, Medium or High and typed tags always win.
+- `suggest_steps(title, note) -> list | None`: one call returns 2-6 short steps, saved as subtasks by "Suggest steps" (S30); nothing is saved when it returns `None`.
+- `find_todos(note) -> list | None`: one call returns 0-5 short todo titles hidden in a long note (S49). The titles wait in the session and become open entries only on "Add them"; each gets the note line `From: <entry> (found by AI)`. `None` shows "Not available right now" and saves nothing.
 - Returns `None` when the key is missing, the call fails or times out (10 s), or the answer is not valid JSON. **The view then saves the raw text as the title.** The app never shows an error page because of AI.
 - Key and model name come from `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`. Tests never call the real API (mock `ai.py`).
 
@@ -89,6 +93,20 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 - `TIME_ZONE = "Europe/Berlin"`, `USE_TZ = True` (team to confirm the time zone).
 - Run: `python3 -m venv .venv` → `source .venv/bin/activate` → `pip install -r requirements.txt` → `cd src` → `python manage.py migrate` → `python manage.py runserver` → open http://127.0.0.1:8000.
 - Tests: `pytest` from the repo root.
+
+### Security (D12)
+
+The app runs on one computer for one person, over plain HTTP on 127.0.0.1. What is protected, and how:
+
+- **Changes need POST and CSRF.** Every view that changes data has `require_POST` (a GET gets 405), and every form has `{% csrf_token %}` with Django's CSRF middleware on; nothing is `csrf_exempt`. `tests/test_security.py` fails if a new action URL accepts GET.
+- **Redirects stay inside the app.** Views only redirect to named URLs (`redirect('entry_list')`, `redirect('entry_edit', pk=...)`); no redirect target comes from the request.
+- **Text is escaped.** Templates never use `|safe` or `mark_safe`. AI answers, imported backups and user text are shown with Django's auto-escaping; the one HTML message (quick add, `format_html`) escapes the title.
+- **AI answers are data.** Prompts say the user's text is data, not instructions; every answer is checked (types, lengths, known ids) before anything is saved, and a bad answer saves nothing.
+- **Secrets stay out of git.** `.env` and `db.sqlite3` are in `.gitignore`. With `DJANGO_DEBUG=False` the app refuses to start without its own `DJANGO_SECRET_KEY`, because the dev key is public.
+- **Uploads are limited.** A backup import (S52) is refused above 1 MB and checked completely before one transaction saves it.
+- **Hosts.** `ALLOWED_HOSTS` is only `localhost` and `127.0.0.1`.
+
+Not done, because the app is local and HTTP only (`manage.py check --deploy` warnings W004, W008, W012, W016): HSTS, HTTPS redirect, secure-only cookies. They are needed before the app is ever put on a server. `mail.E001` (console email backend) does not matter: the app sends no email. `/admin/` has no user until someone runs `createsuperuser`.
 
 ## 6. Risks
 

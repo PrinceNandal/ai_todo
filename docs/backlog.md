@@ -6,7 +6,7 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 
 > **Status: agreed by the team on 2026-12-03** (analyst agent proposed, team accepted without changes).
 > Assumptions: Django or a similar framework with an ORM; 1 point is about 30 minutes for one person with AI help.
-> Capacity: 3 people on one laptop (mob programming), about 4-5 points per 105-minute sprint. Plan: skeleton (F6) on Day 1, rest of the MVP in Sprint 1, F19 + F15 in Sprint 2 if the MVP is done.
+> Capacity: 3 people (4 since 2026-12-04) on one laptop (mob programming), about 4-5 points per 105-minute sprint. Plan: skeleton (F6) on Day 1, rest of the MVP in Sprint 1, F19 + F15 in Sprint 2 if the MVP is done.
 
 ## Features
 
@@ -45,18 +45,45 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 26 | F26 | Cleaner, friendlier UI (cards, buttons, badges, phone layout) | Team: the plain page did not look inviting | 3 | 3 | done (merged) — [PR #74](https://github.com/PrinceNandal/ai_todo/pull/74) |
 | 27 | F27 | UX fixes from the UX review (busy buttons, readable done entries, focus, touch size, search info) | BMAD UX designer (Sally) review | 3 | 2 | done (merged) — [PR #76](https://github.com/PrinceNandal/ai_todo/pull/76) |
 | **Round 5 (added 2026-12-03; build on 4 Dec): common todo features and AI extras** | | | | | | |
-| 28 | F28 | Plan my day: AI picks the top 3 open entries for today, with a reason | Team: unique AI feature | 5 | 3 | |
-| 29 | F29 | Today and Upcoming views | Team: common in todo apps | 4 | 2 | |
-| 30 | F30 | Subtasks (checklist inside an entry) | Team: common in todo apps | 4 | 5 | |
-| 31 | F31 | AI breaks a task into steps (subtasks) | Team: unique AI feature | 4 | 3 | |
+| 28 | F28 | Plan my day: AI picks the top 3 open entries for today, with a reason | Team: unique AI feature | 5 | 3 | done (merged) — [PR #115](https://github.com/PrinceNandal/ai_todo/pull/115) |
+| 29 | F29 | Today and Upcoming views | Team: common in todo apps | 4 | 2 | done (merged) — [PR #116](https://github.com/PrinceNandal/ai_todo/pull/116) |
+| 30 | F30 | Subtasks (checklist inside an entry) | Team: common in todo apps | 4 | 5 | done (merged) — [PR #97](https://github.com/PrinceNandal/ai_todo/pull/97) |
+| 31 | F31 | AI breaks a task into steps (subtasks) | Team: unique AI feature | 4 | 3 | done (merged) — [PR #98](https://github.com/PrinceNandal/ai_todo/pull/98) |
 | 32 | F32 | Recurring todos (daily, weekly, monthly) | Team: common in todo apps | 4 | 3 | |
 | 33 | F33 | Pin important entries to the top | Team: common in todo apps | 3 | 1 | |
+| **Round 6 (added 2026-12-04): fixes from the three-agent review (Sally UX, Winston architect, Quinn QA)** | | | | | | |
+| 34 | F34 | Keep filter, search and sort after every action | Review: all three ranked it #1 | 5 | 3 | |
+| 35 | F35 | Quick add shows what the AI did and keeps the typed text | Review: Sally, Winston | 4 | 3 | done (merged) — [PR #101](https://github.com/PrinceNandal/ai_todo/pull/101) |
+| 36 | F36 | The user's own priority always wins; one AI call on the add form | Review: Winston, Quinn | 4 | 3 | done (merged) — [PR #100](https://github.com/PrinceNandal/ai_todo/pull/100) |
+| 37 | F37 | Validate time without date and note length | Review: Sally, Quinn | 3 | 2 | |
+| 38 | F38 | Search finds umlauts and tags; counts follow the search | Review: Winston, Quinn | 3 | 2 | in review (draft): [PR #102](https://github.com/PrinceNandal/ai_todo/pull/102) |
+| 39 | F39 | Accessible buttons, announced messages, visible AI meaning | Review: Sally | 3 | 2 | done (merged) — [PR #103](https://github.com/PrinceNandal/ai_todo/pull/103) |
+| 40 | F40 | Clearer colours, Clear done and delete confirm | Review: Sally | 2 | 2 | |
+| **Round 7 (added 2026-12-04): more UI and features** | | | | | | |
+| 41 | F41 | Dark mode (follows the system setting) | Team: common in todo apps | 3 | 2 | |
+| 42 | F42 | Keyboard shortcuts: n for quick add, / for search | Team | 2 | 1 | |
+| 43 | F43 | First-run help with example quick adds | Team: new users miss quick add | 3 | 1 | |
+| 44 | F44 | Select several entries: done or delete at once | Team: common in todo apps | 3 | 3 | in review (draft): [PR #111](https://github.com/PrinceNandal/ai_todo/pull/111) |
+| 45 | F45 | Progress line: done today and this week | Team | 2 | 2 | done (merged) — [PR #110](https://github.com/PrinceNandal/ai_todo/pull/110) |
+| **Round 8 (added 2026-12-04): the Tempo design ([design.md](design.md))** | | | | | | |
+| 46 | F46 | Tempo look: tokens, fonts, panel and header | Design B | 4 | 3 | |
+| 47 | F47 | Todo list as Tempo rows with a check dot | Design B2 | 4 | 3 | |
+| 48 | F48 | Today greeting and count | Design B | 3 | 2 | |
+| 49 | F49 | Decorative gradient band | Design B | 2 | 1 | |
+| 50 | F50 | AI finds todos in a long note | Design B3 | 4 | 3 | done (merged) — [PR #124](https://github.com/PrinceNandal/ai_todo/pull/124) |
+| **Round 9 (added 2026-12-04): Prince and Anush while Vismay and Joshua finish** | | | | | | |
+| 51 | F51 | Snooze an entry: tomorrow or next week | Team: overdue entries stay red | 3 | 2 | done (merged) — [PR #140](https://github.com/PrinceNandal/ai_todo/pull/140) |
+| 52 | F52 | AI weekly review page | Team: AI looks back on the week | 3 | 3 | |
+| **Round 10 (added 2026-12-04): independent of Vismay's and Joshua's open stories** | | | | | | |
+| 53 | F53 | Backup: export and import all entries as JSON | Team: data lives in one file | 3 | 3 | done (merged) — [PR #141](https://github.com/PrinceNandal/ai_todo/pull/141) |
+| 54 | F54 | Duplicate an entry | Team | 2 | 1 | |
+| 55 | F55 | AI: improve the wording of a title | Team: quick-add titles can be clumsy | 2 | 2 | |
 
-**Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
+**Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50 and 5 points for F51-F52 and 6 points for F53-F55). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
 **Ranking rule:** the MVP comes first, then value per point, respecting dependencies (F9 before F15, F12 before F18, F13 before F16, F19 before any AI feature). The AI path (ranks 12-13) comes before low-value Should items because Sprint 2 on Day 2 is reserved for an AI feature.
 
-**Final automated test run:** `pytest` on `main` at `3a54878` — 176 passed.
+**Final automated test run:** `pytest` on `main` for v1.0.0 (2026-12-04) — 302 passed; a fresh clone set up with the README steps starts and serves the list.
 
 ## Out of scope
 

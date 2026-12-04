@@ -27,10 +27,17 @@ load_dotenv(BASE_DIR.parent / '.env')
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'dev-only-insecure-key-change-me')
+DEV_SECRET_KEY = 'dev-only-insecure-key-change-me'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or DEV_SECRET_KEY
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() == 'true'
+
+# The dev key is public (it is in this file): only allow it while debugging (D12).
+if not DEBUG and SECRET_KEY == DEV_SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY in .env when DJANGO_DEBUG=False.')
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 

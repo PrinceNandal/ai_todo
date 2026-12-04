@@ -115,6 +115,8 @@
     .filter a.active, .filter a.current { background: var(--primary-button); border-color: var(--primary-button); color: var(--on-primary); font-weight: 600; }
     p.filter { margin-bottom: 0.75rem; }
 
+    .done-progress { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
+
     /* Entries */
     .entries { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
     .entry { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.85rem 1rem; border-left: 4px solid transparent; }
@@ -128,6 +130,14 @@
     .meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
     .actions button, .actions .button { padding: 0.25rem 0.7rem; font-size: 0.82rem; }
+
+    /* Checklist (S29) */
+    .progress { color: var(--muted); font-size: 0.82rem; }
+    .steps { list-style: none; padding: 0; margin: 0.3rem 0 0.6rem; display: grid; gap: 0.3rem; }
+    .steps li { display: flex; gap: 0.4rem; align-items: center; justify-content: space-between; }
+    .steps button.step { display: inline-flex; gap: 0.45rem; align-items: baseline; text-align: left; overflow-wrap: anywhere; }
+    .steps .step-done .step-title { text-decoration: line-through; color: var(--subtle-text); }
+    @media (max-width: 36rem) { .steps button { min-height: 2.75rem; align-items: center; } }
 
     /* Badges */
     .priority, .overdue, .tag, .ai-mark { display: inline-block; border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.75rem; font-weight: 600; text-decoration: none; }
@@ -151,13 +161,13 @@
     // S26: after submit, block a second click while the server (maybe the AI) works.
     function busy(form, text) {
       const button = form.querySelector('button[type=submit]');
-      button.dataset.label = button.textContent;
+      button.dataset.label = button.innerHTML;  // keeps the hidden entry title
       button.textContent = text;
       setTimeout(() => { button.disabled = true; });
     }
     // Back button: show the buttons normally again.
     window.addEventListener('pageshow', () => {
-      document.querySelectorAll('button[data-label]').forEach((b) => { b.disabled = false; b.textContent = b.dataset.label; });
+      document.querySelectorAll('button[data-label]').forEach((b) => { b.disabled = false; b.innerHTML = b.dataset.label; });
     });
   </script>
 </head>
@@ -167,13 +177,16 @@
     <p>Your notes and todos in one place.</p>
   </header>
   {% if messages %}
-    <ul class="messages">
-      {% for message in messages %}
-        <li class="message {{ message.tags }}">{{ message }}</li>
-      {% endfor %}
-    </ul>
+    <div role="status">
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    </div>
   {% endif %}
   {% block content %}{% endblock %}
+  <footer><p><a href="{% url 'backup' %}">Backup: download or import your entries</a></p></footer>
   <script>
     const quickAddInput = document.getElementById('quick-add-text');
     const searchInput = document.getElementById('entry-search');
