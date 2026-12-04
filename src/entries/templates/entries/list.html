@@ -45,7 +45,8 @@
     </form>
   </details>
   {% if new_note %}
-    <script>document.getElementById('{{ new_field }}').focus();</script>
+    {# On load: the jump to #add-details runs after inline scripts and would take the focus back. #}
+    <script>window.addEventListener('load', function () { document.getElementById('{{ new_field }}').focus(); });</script>
   {% endif %}
 
   <div class="toolbar">
