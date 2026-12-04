@@ -44,7 +44,7 @@ def test_list_marks_only_overdue_entries(client):
     content = client.get(reverse('entry_list')).content.decode()
 
     items = {
-        item.split('</strong>')[0].split('>')[-1]: item
+        item.split('</a>')[0].split('>')[-1]: item
         for item in content.split('<li class="entry')[1:]
     }
     assert 'Overdue' in items['Late']

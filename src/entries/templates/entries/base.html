@@ -31,8 +31,8 @@
       --muted: #4A4A52;
       --done-text: #52525A;
       --accent: #A0479E;
-      --band-start: var(--accent);
-      --band-end: #E8833A;
+      --band-hue-start: 330;
+      --band-hue-end: 30;
       --wave-hue-start: 330;
       --wave-hue-end: 200;
       --voice-bg: #C3C3C8;
@@ -104,11 +104,14 @@
     .header-search button::after { content: "⌕"; position: absolute; inset: 0; display: grid; place-items: center;
                                    color: var(--on-primary); text-indent: 0; font-size: 18px; }
     /* S48: decorative band of 60 slabs, slowly turning; sin() gives the two humps. */
-    .band { display: flex; align-items: center; gap: 3px; height: 90px; margin: -4px 0 20px; perspective: 600px; overflow: hidden; }
-    .band span { flex: 1 1 0; height: 60%; height: calc(25% + 75% * sin(var(--i) * 6deg) * sin(var(--i) * 6deg));
-                 border-radius: 3px; background: linear-gradient(to bottom, var(--band-start), var(--band-end));
-                 animation: band-turn 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.1s); }
-    @keyframes band-turn { 0%, 100% { transform: rotateX(0deg); } 50% { transform: rotateX(70deg); } }
+    /* S60: band as design B2: 60 shaded slabs, hue from pink (330) round to orange (30), on a gentle wave, turning a full circle. */
+    .band { display: flex; align-items: center; height: 90px; margin: -4px -32px 20px; perspective: 800px; overflow: hidden; --n: 59; }
+    .band span { --t: calc(var(--i) / var(--n)); --hue: calc(var(--band-hue-start) - (var(--band-hue-start) - var(--band-hue-end)) * var(--t));
+                 --y: calc(sin(var(--t) * 432deg) * 14px);
+                 flex: 1 1 0; min-width: 3px; margin: 0 -1px; border-radius: 3px; height: 46px; height: calc(46px + sin(var(--t) * 360deg) * 18px);
+                 background: linear-gradient(to bottom, hsl(var(--hue) 65% 74%), hsl(var(--hue) 60% 42%));
+                 transform: translateY(var(--y)); animation: band-spin 7s linear infinite; animation-delay: calc(var(--t) * -10.5s); }
+    @keyframes band-spin { from { transform: translateY(var(--y)) rotateX(0deg); } to { transform: translateY(var(--y)) rotateX(360deg); } }
     @media (prefers-reduced-motion: reduce) { .band span { animation: none; } }
     /* S55-S57: Today dashboard (design B). */
     .dash-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 4px 0 28px; }
@@ -261,44 +264,71 @@
     .select input { width: 1.1rem; height: 1.1rem; vertical-align: middle; }
     @media (max-width: 36rem) { .bulk button { min-height: 2.75rem; } }
 
-    /* Todo rows (S46): dot | task | tags | due, as in design.md */
-    .entry-head, .entry { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 220px) 160px; column-gap: 12px; padding-inline: 8px; }
-    .entry-head { padding-block: 0 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    /* Todo rows (S46, S60): dot | task | list (tags) | due | ⋯ menu, as design B2 */
+    .entry-head, .entry { display: grid; grid-template-columns: 28px minmax(0, 1fr) 180px 130px 36px; column-gap: 12px; padding-inline: 4px; }
+    .entry-head { padding-block: 0 8px; border-bottom: 1px solid var(--ink); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; }
     .entries { list-style: none; padding: 0; margin: 0; }
-    .entry { min-height: 52px; padding-block: 12px; border-bottom: 1px solid var(--line); align-items: start; }
-    .entry:has(.overdue) { box-shadow: inset 3px 0 0 var(--danger); }
-    .task { min-width: 0; overflow-wrap: anywhere; }
-    .entry .title { font-size: 14px; font-weight: 600; margin-right: 0.35rem; }
-    .entry p { margin: 0.3rem 0 0; }
+    .entry { min-height: 52px; padding-block: 8px; border-bottom: 1px solid var(--line); align-items: center; position: relative; }
+    .entry:has(.late) { box-shadow: inset 3px 0 0 var(--danger); }
+    .task { min-width: 0; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; }
+    .entry .title { font-size: 15px; text-decoration: none; }
+    .entry .title:hover { text-decoration: underline; }
+    .entry .task > p { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; }
     .entry.done .title { text-decoration: line-through; color: var(--done-text); }
-    .note { white-space: pre-line; color: var(--ink); }
-    .summary { font-style: italic; color: var(--muted); background: var(--field); border-radius: 0.5rem; padding: 0.4rem 0.6rem; }
+    .note { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .summary { font-style: italic; color: var(--muted); }
     .meta { color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
-    .tags-cell { min-width: 0; }
-    .entry .tags-cell p { margin: 0; }
-    .due-cell { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .tags-cell { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+    .tags-cell a.tag, .tags-cell .none { background: none; padding: 0; border-radius: 0; color: var(--muted); font-size: 10px; font-weight: 600;
+                                         text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+    .tags-cell a.tag:hover { color: var(--ink); text-decoration: underline; }
+    .due-cell { color: var(--muted); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .due-cell.late { color: var(--danger); }
     .dot-form { margin: 0; }
     button.check-dot { display: grid; place-items: center; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; }
     button.check-dot::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink); }
     button.check-dot:hover { background: var(--field); }
     .entry.done button.check-dot::before { background: var(--accent); border-color: var(--accent); }
-    .actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; margin-top: 8px; }
-    .actions button, .actions .button { padding: 0.25rem 0.7rem; font-size: 11px; }
+    /* The select box shows on hover or focus, and on every row once one is ticked (S43 bulk bar). */
+    .task .select { position: absolute; left: -26px; top: 50%; transform: translateY(-50%); display: inline-flex; }
+    .entry .task > p.meta { flex-basis: auto; margin: 0; }
+    @media (hover: hover) and (min-width: 36.01rem) {
+      .entries:not(:has(.select input:checked)) .entry:not(:hover):not(:focus-within) .select { opacity: 0; }
+    }
+    .bulk { display: none; }
+    main:has(.entries .select input:checked) .bulk { display: flex; }
+    .row-menu { position: relative; justify-self: end; }
+    .row-menu summary { list-style: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--muted); }
+    .row-menu summary::-webkit-details-marker { display: none; }
+    .row-menu summary:hover, .row-menu[open] summary { background: var(--field); color: var(--ink); }
+    .actions { position: absolute; right: 0; top: 36px; z-index: 5; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 170px;
+               padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -18px var(--panel-shadow); }
+    .actions form { margin: 0; }
+    .actions button, .actions .button { width: 100%; justify-content: center; padding: 0.35rem 0.7rem; font-size: 11px; }
     .actions .button { display: inline-flex; align-items: center; }
-    .actions .select { display: inline-flex; align-items: center; gap: 0.35rem; margin-right: auto; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
     .open-link { color: var(--muted); }
     .open-link.active { color: var(--ink); font-weight: 700; }
     @media (max-width: 36rem) {
       .entry-head { display: none; }
-      .entry { grid-template-columns: 44px minmax(0, 1fr); column-gap: 6px; padding-inline: 4px; }
-      .dot-form { grid-column: 1; grid-row: 1 / span 4; }
+      /* Phone (S60): title on the first line, list and due on the second, menu on the right. */
+      .entry { grid-template-columns: 44px minmax(0, 1fr) auto 44px; column-gap: 6px; row-gap: 2px; padding-inline: 0; }
+      .dot-form { grid-column: 1; grid-row: 1 / span 2; }
       button.check-dot { width: 44px; height: 44px; min-height: 44px; }
-      .task, .tags-cell, .due-cell, .actions { grid-column: 2; }
-      .tags-cell, .due-cell { margin-top: 4px; }
-      .actions { justify-content: flex-start; }
-      .actions .select { min-height: 44px; }
-      .entry a.tag { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; }
+      .task { grid-column: 2 / 4; grid-row: 1; }
+      .tags-cell { grid-column: 2; grid-row: 2; }
+      .due-cell { grid-column: 3; grid-row: 2; }
+      .row-menu { grid-column: 4; grid-row: 1 / span 2; }
+      .row-menu summary { width: 44px; height: 44px; }
+      .task .select { position: static; transform: none; order: -1; }
+      .actions button, .actions .button { min-height: 44px; }
     }
+    /* S60: the page top as design B2: the quick add is just the pill, the rest is quiet. */
+    .panel.quick-add { background: none; border: 0; box-shadow: none; padding: 0; }
+    .quick-add .hint { margin: 8px 0 0 18px; font-size: 12px; color: var(--muted); }
+    .quick-add .keyboard-hint { display: inline; margin-left: 18px; }
+    [id="add-details"] { background: none; border: 0; box-shadow: none; padding: 0; margin: 4px 0 18px 18px; }
+    [id="add-details"] > summary { font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    [id="add-details"][open] { background: var(--field); border-radius: 18px; padding: 16px 20px; margin-left: 0; }
 
     /* Checklist (S29) */
     .progress { color: var(--muted); font-size: 0.82rem; }

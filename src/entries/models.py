@@ -93,6 +93,31 @@ class Entry(models.Model):
         return self.overdue_at(timezone.localtime())
 
     @property
+    def due_label(self):
+        """S60: the short Due column text: Today, Tomorrow, Mon, 7 Dec, Overdue or Done, plus the time."""
+        if self.done:
+            return 'Done'
+        if not self.due_date:
+            return '—'
+        today = timezone.localdate()
+        days = (self.due_date - today).days
+        if self.is_overdue:
+            label = 'Overdue'
+        elif days == 0:
+            label = 'Today'
+        elif days == 1:
+            label = 'Tomorrow'
+        elif 1 < days < 7:
+            label = f'{self.due_date:%a}'
+        elif self.due_date.year == today.year:
+            label = f'{self.due_date.day} {self.due_date:%b}'
+        else:
+            label = f'{self.due_date.day} {self.due_date:%b %Y}'
+        if self.due_time and label != 'Overdue':
+            label += f' · {self.due_time:%H:%M}'
+        return label
+
+    @property
     def subtask_progress(self):
         """Done steps out of all steps, such as "2/4"."""
         steps = self.subtasks.all()  # already loaded on the home page (prefetch)

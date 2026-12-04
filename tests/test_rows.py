@@ -25,8 +25,9 @@ def test_header_row_names_the_columns(client):
 
     html = page(client)
 
-    assert '<span>Task</span><span>Tags</span><span>Due</span>' in html
-    assert 'grid-template-columns: 28px minmax(0, 1fr)' in html
+    # S60: as design B2: Task, List (tags) and Due, then the row menu.
+    assert '<span>Task</span><span>List</span><span>Due</span>' in html
+    assert 'grid-template-columns: 28px minmax(0, 1fr) 180px 130px 36px' in html
 
 
 def test_check_dot_is_the_done_button_and_comes_first(client):
@@ -58,7 +59,7 @@ def test_row_still_shows_every_state(client):
 
     for text in ('! High', 'AI suggested', 'Overdue', 'Steps done: 1/2', '>Pinned<', '>home</a>', 'Unpin'):
         assert text in html
-    assert html.index('class="tags-cell"') < html.index('class="due-cell"') < html.index('class="actions"')
+    assert html.index('class="tags-cell"') < html.index('class="due-cell') < html.index('class="actions"')
 
 
 def test_row_actions_are_ordinary_links_and_buttons(client):
@@ -66,9 +67,13 @@ def test_row_actions_are_ordinary_links_and_buttons(client):
 
     html = page(client)
 
+    # S60: the actions sit in the row's "⋯" menu; the select box sits by the title.
     actions = html[html.index('class="actions"'):html.index('</li>')]
-    for label in ('Edit<', 'Summarize<', 'Delete<', 'Suggest steps<', 'Select: Pay rent<', 'form="bulk-form"'):
+    for label in ('Edit<', 'Summarize<', 'Delete<', 'Suggest steps<'):
         assert label in actions
+    row = html[html.index('<li class="entry'):html.index('</li>')]
+    assert 'Select: Pay rent<' in row and 'form="bulk-form"' in row
+    assert '<summary title="More actions">' in row
     assert 'tabindex="-1"' not in actions
 
 
@@ -101,7 +106,10 @@ def test_phone_layout_moves_tags_and_due_under_the_title(client):
     html = page(client)
 
     assert '.entry-head { display: none; }' in html
-    assert '.task, .tags-cell, .due-cell, .actions { grid-column: 2; }' in html
+    # S60: title on the first line, list and due side by side on the second.
+    assert '.task { grid-column: 2 / 4; grid-row: 1; }' in html
+    assert '.tags-cell { grid-column: 2; grid-row: 2; }' in html
+    assert '.due-cell { grid-column: 3; grid-row: 2; }' in html
     assert 'button.check-dot { width: 44px; height: 44px;' in html
 
 
