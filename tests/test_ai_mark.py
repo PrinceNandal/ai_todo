@@ -35,10 +35,13 @@ def test_ai_choices_are_stored_and_marked(client, suggestions):
     assert PRIORITY_MARK in html and TAGS_MARK in html
 
 
-def test_quick_add_marks_ai_choices(client, suggestions, monkeypatch):
+def test_quick_add_marks_ai_choices(client, monkeypatch):
     monkeypatch.setattr(
         'entries.views.parse_quick_add',
-        lambda text, today: {'title': 'Buy books', 'due_date': None, 'due_time': None},
+        lambda text, today: {
+            'title': 'Buy books', 'due_date': None, 'due_time': None,
+            'priority': 'high', 'tags': ['uni'],
+        },
     )
 
     client.post(reverse('entry_quick_add'), {'text': 'buy books'})

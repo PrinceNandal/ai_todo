@@ -9,7 +9,13 @@ from entries import ai
 
 TODAY = datetime.date(2026, 12, 3)
 TEXT = 'go shopping tomorrow at 4 p.m.'
-GOOD = {'title': 'Go shopping', 'due_date': '2026-12-04', 'due_time': '16:00'}
+GOOD = {
+    'title': 'Go shopping',
+    'due_date': '2026-12-04',
+    'due_time': '16:00',
+    'priority': 'medium',
+    'tags': ['shopping'],
+}
 
 
 @pytest.fixture(autouse=True)
@@ -49,7 +55,55 @@ def test_date_and_time_may_be_null(generate):
 
     assert ai.parse_quick_add('Call mum', TODAY) == {
         'title': 'Call mum', 'due_date': None, 'due_time': None,
+        'priority': None, 'tags': None,
     }
+
+
+@pytest.mark.parametrize('model', ['gemini-2.5-flash', 'models/gemini-2.5-flash'])
+def test_thinking_is_off_for_gemini_2_5_flash(monkeypatch, generate, model):
+    monkeypatch.setenv('GEMINI_MODEL', model)
+    answer(generate, json.dumps(GOOD))
+
+    ai.parse_quick_add(TEXT, TODAY)
+
+    config = generate.call_args.kwargs['config']
+    assert config.thinking_config.thinking_budget == 0
+
+
+@pytest.mark.parametrize('model', ['gemini-3.5-flash-lite', 'gemini-2.5-pro'])
+def test_other_models_get_no_thinking_setting(monkeypatch, generate, model):
+    """gemini-3.x and gemini-2.5-pro reject a thinking budget of 0 with 400."""
+    monkeypatch.setenv('GEMINI_MODEL', model)
+    answer(generate, json.dumps(GOOD))
+
+    assert ai.parse_quick_add(TEXT, TODAY) == GOOD
+    assert generate.call_args.kwargs['config'].thinking_config is None
+
+
+def test_one_call_gives_priority_and_tags(generate):
+    answer(generate, json.dumps(GOOD))
+
+    result = ai.parse_quick_add(TEXT, TODAY)
+
+    assert (result['priority'], result['tags']) == ('medium', ['shopping'])
+    assert generate.call_count == 1
+
+
+@pytest.mark.parametrize('bad', [
+    {'priority': 'urgent'},
+    {'priority': None},
+    {'tags': 'shopping'},
+    {'tags': ['a,b']},
+    {'tags': []},
+])
+def test_bad_priority_or_tags_keep_the_rest(generate, bad):
+    answer(generate, json.dumps({**GOOD, **bad}))
+
+    result = ai.parse_quick_add(TEXT, TODAY)
+
+    key = next(iter(bad))
+    assert result[key] is None
+    assert result['title'] == 'Go shopping'
 
 
 @pytest.mark.parametrize('text', [
