@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('entries', '0006_entry_recurring'),
+        ('entries', '0007_entry_recurring'),
     ]
 
     operations = [
