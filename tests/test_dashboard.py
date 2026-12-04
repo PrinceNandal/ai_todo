@@ -179,9 +179,16 @@ def test_voice_text_goes_through_quick_add(client):
     assert Entry.objects.filter(title__icontains='Send the CV').exists()
 
 
-def test_header_nav_has_no_backup_tab(client):
-    # Backup is reached from the footer link only (Prince, 2026-12-04).
-    html = client.get(reverse('entry_list')).content.decode()
-    nav = section(html, 'class="main-nav"', '</nav>')
-    assert 'Backup' not in nav
-    assert 'Backup: download or import your entries' in html
+def test_backup_is_gone(client):
+    # Prince, 2026-12-04: the app has no backup page, link or URL.
+    assert 'Backup' not in client.get(reverse('entry_list')).content.decode()
+    assert client.get('/backup/').status_code == 404
+
+
+@pytest.mark.parametrize('start', ['?when=today', '?when=upcoming', '?show=all', '?q=x&tag=work&when=today'])
+def test_nav_links_are_clean_from_any_page(client, start):
+    # Clicking All todos on Today used to keep when=today and reload Today.
+    nav = section(client.get('/' + start).content.decode(), 'class="main-nav"', '</nav>')
+    assert 'href="/?when=today"' in nav
+    assert 'href="/?show=all"' in nav
+    assert 'href="/?when=upcoming"' in nav

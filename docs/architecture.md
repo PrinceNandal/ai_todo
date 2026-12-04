@@ -39,8 +39,8 @@ src/
   manage.py
   config/            settings.py, urls.py   (project settings)
   entries/           the one Django app
-    models.py  forms.py  views.py  urls.py  ai.py  admin.py  backup.py (S52)
-    templates/entries/   base.html  list.html  edit.html  backup.html
+    models.py  forms.py  views.py  urls.py  ai.py  admin.py
+    templates/entries/   base.html  list.html  edit.html
     migrations/
 tests/               test_models.py  test_views.py  test_ai.py
 pytest.ini           DJANGO_SETTINGS_MODULE = config.settings, pythonpath = src
@@ -104,10 +104,9 @@ The app runs on one computer for one person, over plain HTTP on 127.0.0.1. What 
 
 - **Changes need POST and CSRF.** Every view that changes data has `require_POST` (a GET gets 405), and every form has `{% csrf_token %}` with Django's CSRF middleware on; nothing is `csrf_exempt`. `tests/test_security.py` fails if a new action URL accepts GET.
 - **Redirects stay inside the app.** Views redirect to named URLs, or to the `next` value the list sends (S33) only after `url_has_allowed_host_and_scheme` accepts it for this host; an outside or `javascript:` target falls back to the list (`tests/test_safe_next.py`).
-- **Text is escaped.** Templates never use `|safe` or `mark_safe`. AI answers, imported backups and user text are shown with Django's auto-escaping; the one HTML message (quick add, `format_html`) escapes the title.
+- **Text is escaped.** Templates never use `|safe` or `mark_safe`. AI answers and user text are shown with Django's auto-escaping; the one HTML message (quick add, `format_html`) escapes the title.
 - **AI answers are data.** Prompts say the user's text is data, not instructions; every answer is checked (types, lengths, known ids) before anything is saved, and a bad answer saves nothing.
 - **Secrets stay out of git.** `.env` and `db.sqlite3` are in `.gitignore`. With `DJANGO_DEBUG=False` the app refuses to start without its own `DJANGO_SECRET_KEY`, because the dev key is public.
-- **Uploads are limited.** A backup import (S52) is refused above 1 MB and checked completely before one transaction saves it.
 - **Hosts.** `ALLOWED_HOSTS` is only `localhost` and `127.0.0.1`.
 
 Not done, because the app is local and HTTP only (`manage.py check --deploy` warnings W004, W008, W012, W016): HSTS, HTTPS redirect, secure-only cookies. They are needed before the app is ever put on a server. `mail.E001` (console email backend) does not matter: the app sends no email. `/admin/` has no user until someone runs `createsuperuser`.

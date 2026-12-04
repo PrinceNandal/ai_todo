@@ -84,6 +84,7 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 59 | F59 | Light theme by default, dark as a header switch | Prince: the app was black on his Mac in dark mode | 3 | 1 | done (merged) — [PR #165](https://github.com/PrinceNandal/ai_todo/pull/165) |
 | 60 | F60 | Upcoming as a 7-day board in the Today style | Prince: "re design the upcoming section too" | 3 | 2 | done (merged) — [PR #165](https://github.com/PrinceNandal/ai_todo/pull/165) |
 | 61 | F61 | All todos as design B2: one-line rows, row menu, rainbow band | Prince: "re design all to do tab" | 3 | 3 | done (merged) — [PR #167](https://github.com/PrinceNandal/ai_todo/pull/167) |
+| 62 | F62 | Remove backup; All todos nav link works from Today | Prince: "we dont need the back up link … in our code", "the clicks for all to do is not working" | 2 | 1 | in review |
 
 **Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50 and 5 points for F51-F52 and 6 points for F53-F55). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
