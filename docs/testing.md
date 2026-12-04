@@ -34,6 +34,7 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S26 | Pass | 6 new tests in `tests/test_ux.py` (busy text on both add forms and Summarize, search count singular/plural, Clear search keeps the sort, AI badge text); 210 tests pass. Screenshots at 390 px: done entries readable, buttons 44 px, search line and AI badges in place, example text fits. Browser check (2026-12-03, isolated database): clicking Quick add showed "Adding…", disabled the button, and a second click did not fire. |
 | S29 | Pass (tests) | Tests cover add (order kept, empty or too long title shows an error), toggle, delete, progress such as 2/4, steps unchanged when the entry is marked done or edited, and cascade delete. Click through in the browser still to do. |
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
+| S43 | Pass (tests) | Tests cover marking done and deleting several entries, singular and plural messages, nothing selected, unknown and junk ids, GET and missing CSRF token refused, and a named checkbox on each card. The confirm dialog and a browser click-through are still to do. |
 
 ## Known bugs and limitations
 

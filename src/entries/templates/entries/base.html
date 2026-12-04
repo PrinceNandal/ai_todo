@@ -80,6 +80,14 @@
 
     .done-progress { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
 
+    /* Bulk actions (S43) */
+    .bulk { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0 0 0.65rem; color: var(--muted); font-size: 0.85rem; }
+    .bulk button { padding: 0.25rem 0.7rem; font-size: 0.82rem; }
+    .bulk .bulk-delete { color: var(--danger); border-color: #fecaca; }
+    .select { display: inline-block; margin-right: 0.45rem; vertical-align: middle; }
+    .select input { width: 1.1rem; height: 1.1rem; vertical-align: middle; }
+    @media (max-width: 36rem) { .bulk button { min-height: 2.75rem; } .select { padding: 0.8rem 0.5rem 0.8rem 0; margin-right: 0.2rem; } }
+
     /* Entries */
     .entries { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
     .entry { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.85rem 1rem; border-left: 4px solid transparent; }
@@ -123,6 +131,11 @@
     .empty { color: var(--muted); text-align: center; padding: 2rem 1rem; background: var(--card); border-radius: var(--radius); border: 1px dashed #d1d5db; }
   </style>
   <script>
+    // S43: ask before deleting the checked entries; with none checked the server explains.
+    function confirmBulkDelete() {
+      const count = document.querySelectorAll('input[name=ids]:checked').length;
+      return count === 0 || confirm(`Delete ${count} ${count === 1 ? 'entry' : 'entries'}?`);
+    }
     // S26: after submit, block a second click while the server (maybe the AI) works.
     function busy(form, text) {
       const button = form.querySelector('button[type=submit]');
