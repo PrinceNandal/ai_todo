@@ -96,3 +96,13 @@ def test_no_legend_for_ai_tags_mark_without_tags(client):
     Entry.objects.create(title='Pay rent', ai_tags=True)
 
     assert 'ai-legend' not in page(client)
+
+
+def test_tempo_mobile_controls_keep_touch_targets(client):
+    html = page(client)
+
+    assert '@media (max-width: 36rem)' in html
+    assert 'min-height: 44px' in html
+    assert 'width: 44px; height: 44px' in html
+    assert 'a { min-height: 44px; display: inline-flex; align-items: center;' in html
+    assert 'input[type=time], input[type=file], select { min-height: 44px; }' in html
