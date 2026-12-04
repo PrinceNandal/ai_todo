@@ -22,14 +22,16 @@ def entry_list(request):
         form = EntryForm(request.POST)
         if form.is_valid():
             entry = form.save(commit=False)
-            # Medium is the preselected default: only then may the AI suggest.
-            if entry.priority == Entry.Priority.MEDIUM:
-                _suggest_priority(entry, entry.note)
+            # The user's own priority and tags always win: the AI only fills what was left open.
+            ai_tags = _suggest_details(
+                entry,
+                priority=form.ai_chooses_priority,
+                tags=not form.cleaned_data['tags'],
+            )
             entry.save()
             form.save_m2m()  # tags can only be stored once the entry exists
-            # The user's own tags always win: the AI only fills an empty field.
-            if not form.cleaned_data['tags']:
-                _suggest_tags(entry, entry.note)
+            if ai_tags:
+                entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in ai_tags])
             # Redirect so that refreshing the page does not add it twice.
             return redirect('entry_list')
     else:
@@ -74,21 +76,24 @@ def entry_list(request):
     return render(request, 'entries/list.html', context)
 
 
-def _suggest_priority(entry, context):
-    """Take the AI's priority if it has one; the caller saves the entry."""
-    suggestion = ai.suggest_priority(entry.title, context)
-    if suggestion:
-        entry.priority = suggestion
+def _suggest_details(entry, priority, tags):
+    """Ask the AI once for the parts left open; return its tags, or None.
+
+    Sets the AI's priority (and marks) on the unsaved entry; the caller saves it
+    and stores the returned tags afterwards. No call when nothing is open.
+    """
+    if not (priority or tags):
+        return None
+    details = ai.suggest_details(entry.title, entry.note)
+    if details is None:
+        return None
+    if priority and details['priority']:
+        entry.priority = details['priority']
         entry.ai_priority = True
-
-
-def _suggest_tags(entry, context):
-    """Give a saved entry the AI's tags, if it has any."""
-    names = ai.suggest_tags(entry.title, context)
-    if names:
-        entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+    if tags and details['tags']:
         entry.ai_tags = True
-        entry.save(update_fields=['ai_tags', 'updated_at'])
+        return details['tags']
+    return None
 
 
 @require_POST

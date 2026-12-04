@@ -380,13 +380,24 @@ def test_edit_unknown_entry_gives_404(client):
     assert client.post(reverse('entry_edit', args=[999]), {'title': 'x'}).status_code == 404
 
 
-def test_add_form_has_priority_select_with_medium_preselected(client):
+def test_add_form_has_priority_select_with_let_ai_choose_preselected(client):
     form = client.get(reverse('entry_list')).context['form']
 
     html = str(form['priority'])
     assert html.startswith('<select')
+    assert [value for value, _ in form.fields['priority'].choices] == ['', 'low', 'medium', 'high']
+    assert '<option value="" selected>Let AI choose</option>' in html
+
+
+def test_edit_form_has_no_let_ai_choose(client):
+    entry = Entry.objects.create(title='Task', priority='high')
+
+    form = client.get(reverse('entry_edit', args=[entry.pk])).context['form']
+
+    html = str(form['priority'])
     assert [value for value, _ in form.fields['priority'].choices] == ['low', 'medium', 'high']
-    assert '<option value="medium" selected>' in html
+    assert 'Let AI choose' not in html
+    assert '<option value="high" selected>' in html
 
 
 @pytest.mark.parametrize('priority', ['low', 'medium', 'high'])
