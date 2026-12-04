@@ -29,10 +29,9 @@ def parse(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_extra_calls(monkeypatch):
-    """Quick add must not make separate priority or tag calls any more."""
+    """Quick add must not make a separate priority or tag call."""
     fail = Mock(side_effect=AssertionError('extra AI call'))
-    monkeypatch.setattr(ai, 'suggest_priority', fail)
-    monkeypatch.setattr(ai, 'suggest_tags', fail)
+    monkeypatch.setattr(ai, 'suggest_details', fail)
 
 
 def quick_add(client):

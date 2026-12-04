@@ -14,8 +14,9 @@ TAGS_MARK = 'title="Tags chosen by AI.'
 
 @pytest.fixture
 def suggestions(monkeypatch):
-    monkeypatch.setattr(ai, 'suggest_priority', lambda title, note: 'high')
-    monkeypatch.setattr(ai, 'suggest_tags', lambda title, note: ['uni'])
+    monkeypatch.setattr(
+        ai, 'suggest_details', lambda title, note: {'priority': 'high', 'tags': ['uni']}
+    )
 
 
 def add(client, **data):
