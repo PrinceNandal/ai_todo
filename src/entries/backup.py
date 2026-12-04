@@ -30,6 +30,8 @@ def export_entries():
                 'due_date': _iso(e.due_date),
                 'due_time': _iso(e.due_time),
                 'priority': e.priority,
+                'repeat': e.repeat,
+                'pinned': e.pinned,
                 'tags': [t.name for t in e.tags.all()],
                 'ai_priority': e.ai_priority,
                 'ai_tags': e.ai_tags,
@@ -86,7 +88,7 @@ def _clean_entry(item, n):
         if not isinstance(value, str):
             fail(f'{key} must be text')
         fields[key] = value
-    for key in ('done', 'ai_priority', 'ai_tags'):
+    for key in ('done', 'pinned', 'ai_priority', 'ai_tags'):
         value = item.get(key, False)
         if not isinstance(value, bool):
             fail(f'{key} must be true or false')
@@ -95,6 +97,10 @@ def _clean_entry(item, n):
     if priority not in Entry.Priority.values:
         fail('priority must be low, medium or high')
     fields['priority'] = priority
+    repeat = item.get('repeat', Entry.Repeat.NONE)
+    if repeat not in Entry.Repeat.values:
+        fail('repeat must be none, daily, weekly or monthly')
+    fields['repeat'] = repeat
     parsers = {'due_date': date, 'due_time': time, 'done_at': datetime}
     for key, kind in parsers.items():
         fields[key] = _parse(item.get(key), kind, lambda: fail(f'{key} is not a valid ISO value'))

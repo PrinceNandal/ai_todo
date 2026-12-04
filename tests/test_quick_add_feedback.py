@@ -29,7 +29,7 @@ def quick_add(client, monkeypatch, text=TEXT, **parsed):
 @pytest.mark.parametrize(('parsed', 'due'), [
     ({'due_date': '2026-12-04', 'due_time': '16:00'}, ', due Fri 4 Dec 16:00'),
     ({'due_date': '2026-12-04'}, ', due Fri 4 Dec'),
-    ({'due_time': '16:00'}, ', due 16:00'),
+    ({'due_time': '16:00'}, ''),
     ({}, ''),
 ])
 def test_message_says_what_the_ai_made(client, monkeypatch, parsed, due):

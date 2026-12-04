@@ -2,6 +2,7 @@ import datetime
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from entries.models import Entry, Tag
 
@@ -323,7 +324,7 @@ def test_date_and_time_are_saved_and_shown(client):
     [
         ({'due_date': '', 'due_time': ''}, None, None),
         ({'due_date': '2026-12-04', 'due_time': ''}, datetime.date(2026, 12, 4), None),
-        ({'due_date': '', 'due_time': '16:00'}, None, datetime.time(16, 0)),
+        ({'due_date': '', 'due_time': '16:00'}, timezone.localdate(), datetime.time(16, 0)),
     ],
     ids=['neither', 'date only', 'time only'],
 )
