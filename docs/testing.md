@@ -37,6 +37,7 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
 | S34 | Pass (tests) | Tests cover the message with and without date and time, escaping of the title, the typed text kept in the note, a past AI date not saved, and unchanged behaviour without AI. Click through in the browser still to do. |
 | S49 | Pass (tests) | Mocked tests cover todos found and added, none found, a failed call and bad answers (nothing saved), a short note (no AI call), a changed note, and a second click. One live call (2026-12-04, sample note of 328 characters, 5.1 s) returned the three real todos and skipped the small talk. Click through in the browser still to do. |
+| S50 | Pass (tests) | 9 tests in `tests/test_snooze.py`: Tomorrow and Next week (next Monday) keep the time, an entry without a date, the week boundary in Berlin time (Sunday 23:30 UTC is Monday), Saturday, done entries (no buttons, POST ignored), unknown choice, GET refused, CSRF. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 
