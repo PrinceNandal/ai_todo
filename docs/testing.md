@@ -35,6 +35,7 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 | S29 | Pass (tests) | Tests cover add (order kept, empty or too long title shows an error), toggle, delete, progress such as 2/4, steps unchanged when the entry is marked done or edited, and cascade delete. Click through in the browser still to do. |
 | S30 | Pass (tests) | Mocked tests cover a good answer saved in order, cleaning, cut to six steps, bad answers, a failed call and no key (nothing saved, message shown), and no AI call for done entries or existing steps. One real call (gemini-2.5-flash, 2026-12-04, temporary database, 8.6 s) for "Prepare for the statistics exam" saved four steps. Click through in the browser still to do. |
 | S44 | Pass (tests) | Tests cover marking done and undo, the Monday week boundary in local time, old done entries not counted, and the admin. Click through in the browser still to do. |
+| S34 | Pass (tests) | Tests cover the message with and without date and time, escaping of the title, the typed text kept in the note, a past AI date not saved, and unchanged behaviour without AI. Click through in the browser still to do. |
 
 ## Known bugs and limitations
 
