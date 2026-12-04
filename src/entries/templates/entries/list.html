@@ -45,6 +45,10 @@
       <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current" aria-current="true"{% endif %}>Newest</a>
       <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current" aria-current="true"{% endif %}>Due date</a>
     </nav>
+    <form method="post" action="{% url 'entry_plan' %}" class="filter">
+      {% csrf_token %}
+      <button type="submit"{% if not has_open_entries %} disabled{% endif %}>{% if has_open_entries %}Plan my day{% else %}Nothing to plan{% endif %}</button>
+    </form>
     {% if done_count %}
       <form method="post" action="{% url 'entry_clear_done' %}" class="filter"
             onsubmit="return confirm('Delete all done entries?');">
@@ -59,6 +63,21 @@
 
   {% if q %}
     <p class="search-info">{{ entries|length }} result{{ entries|length|pluralize }} for “{{ q }}” · <a href="{% querystring q=None %}">Clear search</a></p>
+  {% endif %}
+
+  {% if plan_entries %}
+    <section class="panel" aria-labelledby="day-plan-heading">
+      <h2 id="day-plan-heading">Plan for today</h2>
+      <ol>
+        {% for item in plan_entries %}
+          <li><a href="{% url 'entry_edit' item.entry.pk %}">{{ item.entry.title }}</a> — {{ item.reason }}</li>
+        {% endfor %}
+      </ol>
+      <form method="post" action="{% url 'entry_plan_clear' %}">
+        {% csrf_token %}
+        <button type="submit">Clear plan</button>
+      </form>
+    </section>
   {% endif %}
 
   {% if entries %}
