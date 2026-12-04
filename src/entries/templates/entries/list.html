@@ -108,7 +108,7 @@
     </ul>
   {% else %}
     <p class="empty">
-      {% if q %}No {% if show != 'all' %}{{ show }} {% endif %}entries match "{{ q }}". <a href="{% url 'entry_list' %}">Show all</a>{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      {% if q or tag %}No {% if show != 'all' %}{{ show }} {% endif %}entries{% if tag %} with the tag "{{ tag }}"{% endif %}{% if q %} match "{{ q }}"{% endif %}. <a href="{% url 'entry_list' %}">Show all</a>{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
     </p>
   {% endif %}
 {% endblock %}

@@ -72,3 +72,13 @@ def test_clear_done_stays_when_the_search_finds_no_done_entry(client):
     Entry.objects.create(title='Buy milk', done=True)
 
     assert reverse('entry_clear_done') in page(client, q='zzz')
+
+
+@pytest.mark.parametrize(('query', 'message'), [
+    ({'tag': 'uni', 'show': 'done'}, 'No done entries with the tag "uni".'),
+    ({'tag': 'uni', 'q': 'zzz'}, 'No entries with the tag "uni" match "zzz".'),
+])
+def test_empty_message_names_the_tag_filter_too(client, query, message):
+    Entry.objects.create(title='Buy books').tags.add(Tag.objects.create(name='uni'))
+
+    assert f'{message} <a href="/">Show all</a>' in page(client, **query)
