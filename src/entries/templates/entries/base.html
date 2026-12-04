@@ -383,7 +383,6 @@
         <a href="{% url 'entry_list' %}{% querystring show='all' %}"{% if request.resolver_match.url_name == 'entry_list' and show == 'all' and not when and not tag %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_list' and show == 'all' and not when and not tag %}[ All todos ]{% else %}All todos{% endif %}</a>
         <a href="{% url 'entry_list' %}{% querystring when='upcoming' %}"{% if request.resolver_match.url_name == 'entry_list' and when == 'upcoming' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_list' and when == 'upcoming' %}[ Upcoming ]{% else %}Upcoming{% endif %}</a>
         <a href="{% url 'entry_review' %}"{% if request.resolver_match.url_name == 'entry_review' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'entry_review' %}[ Review ]{% else %}Review{% endif %}</a>
-        <a href="{% url 'backup' %}"{% if request.resolver_match.url_name == 'backup' %} aria-current="page"{% endif %}>{% if request.resolver_match.url_name == 'backup' %}[ Backup ]{% else %}Backup{% endif %}</a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark</button>
       </nav>
       <form method="get" action="{% url 'entry_list' %}" class="header-search" role="search">
