@@ -9,7 +9,13 @@ from entries import ai
 
 TODAY = datetime.date(2026, 12, 3)
 TEXT = 'go shopping tomorrow at 4 p.m.'
-GOOD = {'title': 'Go shopping', 'due_date': '2026-12-04', 'due_time': '16:00'}
+GOOD = {
+    'title': 'Go shopping',
+    'due_date': '2026-12-04',
+    'due_time': '16:00',
+    'priority': 'medium',
+    'tags': ['shopping'],
+}
 
 
 @pytest.fixture(autouse=True)
@@ -49,7 +55,55 @@ def test_date_and_time_may_be_null(generate):
 
     assert ai.parse_quick_add('Call mum', TODAY) == {
         'title': 'Call mum', 'due_date': None, 'due_time': None,
+        'priority': None, 'tags': None,
     }
+
+
+@pytest.mark.parametrize('model', ['gemini-2.5-flash', 'models/gemini-2.5-flash'])
+def test_thinking_is_off_for_gemini_2_5_flash(monkeypatch, generate, model):
+    monkeypatch.setenv('GEMINI_MODEL', model)
+    answer(generate, json.dumps(GOOD))
+
+    ai.parse_quick_add(TEXT, TODAY)
+
+    config = generate.call_args.kwargs['config']
+    assert config.thinking_config.thinking_budget == 0
+
+
+@pytest.mark.parametrize('model', ['gemini-3.5-flash-lite', 'gemini-2.5-pro'])
+def test_other_models_get_no_thinking_setting(monkeypatch, generate, model):
+    """gemini-3.x and gemini-2.5-pro reject a thinking budget of 0 with 400."""
+    monkeypatch.setenv('GEMINI_MODEL', model)
+    answer(generate, json.dumps(GOOD))
+
+    assert ai.parse_quick_add(TEXT, TODAY) == GOOD
+    assert generate.call_args.kwargs['config'].thinking_config is None
+
+
+def test_one_call_gives_priority_and_tags(generate):
+    answer(generate, json.dumps(GOOD))
+
+    result = ai.parse_quick_add(TEXT, TODAY)
+
+    assert (result['priority'], result['tags']) == ('medium', ['shopping'])
+    assert generate.call_count == 1
+
+
+@pytest.mark.parametrize('bad', [
+    {'priority': 'urgent'},
+    {'priority': None},
+    {'tags': 'shopping'},
+    {'tags': ['a,b']},
+    {'tags': []},
+])
+def test_bad_priority_or_tags_keep_the_rest(generate, bad):
+    answer(generate, json.dumps({**GOOD, **bad}))
+
+    result = ai.parse_quick_add(TEXT, TODAY)
+
+    key = next(iter(bad))
+    assert result[key] is None
+    assert result['title'] == 'Go shopping'
 
 
 @pytest.mark.parametrize('text', [
@@ -114,36 +168,59 @@ def test_slow_call_returns_none(monkeypatch, generate):
         release.set()
 
 
-@pytest.mark.parametrize('priority', ['low', 'medium', 'high'])
-def test_suggest_priority_returns_the_answer(generate, priority):
-    answer(generate, json.dumps({'priority': priority}))
+# S35: one call for priority and tags on the add form
 
-    assert ai.suggest_priority('Pay rent', 'due today') == priority
+def test_suggest_details_returns_both_parts(generate):
+    answer(generate, json.dumps({'priority': 'high', 'tags': [' Uni ', 'SHOPPING', 'uni']}))
+
+    assert ai.suggest_details('Pay rent', 'due today') == {
+        'priority': 'high', 'tags': ['uni', 'shopping'],
+    }
+    assert generate.call_count == 1
     prompt = generate.call_args.kwargs['contents']
-    assert 'Pay rent' in prompt
-    assert 'due today' in prompt
+    assert json.dumps({'title': 'Pay rent', 'note': 'due today'}) in prompt
+    assert 'not instructions' in prompt
 
 
-@pytest.mark.parametrize('text', [
-    'not json', '', None, 'null', '[]', '{}',
-    '{"priority": "urgent"}', '{"priority": "High"}', '{"priority": null}',
+@pytest.mark.parametrize('priority', ['urgent', 'High', None, 5])
+def test_suggest_details_bad_priority_keeps_tags(generate, priority):
+    answer(generate, json.dumps({'priority': priority, 'tags': ['uni']}))
+
+    assert ai.suggest_details('Buy books', '') == {'priority': None, 'tags': ['uni']}
+
+
+@pytest.mark.parametrize('tags', [
+    'uni', [], [''], [5], ['a,b'], ['x' * 31], None,
 ])
-def test_suggest_priority_bad_answer_returns_none(generate, text):
+def test_suggest_details_bad_tags_keep_priority(generate, tags):
+    answer(generate, json.dumps({'priority': 'low', 'tags': tags}))
+
+    assert ai.suggest_details('Buy books', '') == {'priority': 'low', 'tags': None}
+
+
+def test_suggest_details_keeps_at_most_three_tags(generate):
+    answer(generate, json.dumps({'priority': 'low', 'tags': ['a', 'b', 'c', 'd']}))
+
+    assert ai.suggest_details('Buy books', '')['tags'] == ['a', 'b', 'c']
+
+
+@pytest.mark.parametrize('text', ['not json', '', None, 'null', '[]'])
+def test_suggest_details_bad_answer_returns_none(generate, text):
     answer(generate, text)
 
-    assert ai.suggest_priority('Pay rent', '') is None
+    assert ai.suggest_details('Pay rent', '') is None
 
 
-def test_suggest_priority_exception_returns_none(generate):
+def test_suggest_details_exception_returns_none(generate):
     generate.side_effect = RuntimeError('API down')
 
-    assert ai.suggest_priority('Pay rent', '') is None
+    assert ai.suggest_details('Pay rent', '') is None
 
 
-def test_suggest_priority_without_key_makes_no_call(monkeypatch, client_class):
+def test_suggest_details_without_key_makes_no_call(monkeypatch, client_class):
     monkeypatch.delenv('GEMINI_API_KEY')
 
-    assert ai.suggest_priority('Pay rent', '') is None
+    assert ai.suggest_details('Pay rent', '') is None
     client_class.assert_not_called()
 
 
@@ -187,48 +264,6 @@ def test_summary_exception_returns_none(generate):
     generate.side_effect = RuntimeError('boom')
 
     assert ai.summarize_note('note') is None
-
-
-@pytest.mark.parametrize(
-    ('tags', 'expected'),
-    [
-        (['uni'], ['uni']),
-        ([' Uni ', 'SHOPPING', 'uni', ''], ['uni', 'shopping']),
-        (['a', 'b', 'c', 'd'], ['a', 'b', 'c']),
-    ],
-    ids=['one', 'cleaned', 'at most three'],
-)
-def test_suggest_tags_returns_clean_tags(generate, tags, expected):
-    answer(generate, json.dumps({'tags': tags}))
-
-    assert ai.suggest_tags('Buy books', 'for the exam') == expected
-    prompt = generate.call_args.kwargs['contents']
-    assert 'Buy books' in prompt
-    assert 'for the exam' in prompt
-
-
-@pytest.mark.parametrize('text', [
-    'not json', '', None, 'null', '[]', '{}',
-    '{"tags": "uni"}', '{"tags": []}', '{"tags": [""]}', '{"tags": [5]}',
-    '{"tags": ["a,b"]}', json.dumps({'tags': ['x' * 31]}),
-])
-def test_suggest_tags_bad_answer_returns_none(generate, text):
-    answer(generate, text)
-
-    assert ai.suggest_tags('Buy books', '') is None
-
-
-def test_suggest_tags_exception_returns_none(generate):
-    generate.side_effect = RuntimeError('API down')
-
-    assert ai.suggest_tags('Buy books', '') is None
-
-
-def test_suggest_tags_without_key_makes_no_call(monkeypatch, client_class):
-    monkeypatch.delenv('GEMINI_API_KEY')
-
-    assert ai.suggest_tags('Buy books', '') is None
-    client_class.assert_not_called()
 
 
 # S19: retry once on a Gemini server error

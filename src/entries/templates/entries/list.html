@@ -34,16 +34,16 @@
   </form>
 
   <div class="toolbar">
-    <nav class="filter">
+    <nav class="filter" aria-label="Filter entries">
       Show:
-      <a href="{% querystring show='open' tag=None %}"{% if show == 'open' %} class="active"{% endif %}>Open ({{ open_count }})</a>
-      <a href="{% querystring show='done' tag=None %}"{% if show == 'done' %} class="active"{% endif %}>Done ({{ done_count }})</a>
-      <a href="{% url 'entry_list' %}{% querystring show=None tag=None %}"{% if show == 'all' %} class="active"{% endif %}>All ({{ all_count }})</a>
+      <a href="{% querystring show='open' tag=None %}"{% if show == 'open' %} class="active" aria-current="true"{% endif %}>Open ({{ open_count }})</a>
+      <a href="{% querystring show='done' tag=None %}"{% if show == 'done' %} class="active" aria-current="true"{% endif %}>Done ({{ done_count }})</a>
+      <a href="{% url 'entry_list' %}{% querystring show=None tag=None %}"{% if show == 'all' %} class="active" aria-current="true"{% endif %}>All ({{ all_count }})</a>
     </nav>
-    <nav class="filter">
+    <nav class="filter" aria-label="Sort entries">
       Sort:
-      <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current"{% endif %}>Newest</a>
-      <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current"{% endif %}>Due date</a>
+      <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current" aria-current="true"{% endif %}>Newest</a>
+      <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current" aria-current="true"{% endif %}>Due date</a>
     </nav>
     {% if done_count %}
       <form method="post" action="{% url 'entry_clear_done' %}" class="filter"
@@ -94,26 +94,29 @@
             </ul>
           {% endif %}
           <div class="actions">
-            <a class="button" href="{% url 'entry_edit' entry.pk %}">Edit</a>
+            <a class="button" href="{% url 'entry_edit' entry.pk %}">Edit<span class="visually-hidden">: {{ entry.title }}</span></a>
             <form method="post" action="{% url 'entry_toggle' entry.pk %}" class="inline">
               {% csrf_token %}
-              <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}</button>
+              <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}<span class="visually-hidden">: {{ entry.title }}</span></button>
             </form>
             {% if entry.has_long_note %}
               <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline" onsubmit="busy(this, 'Summarizing…')">
                 {% csrf_token %}
-                <button type="submit">Summarize</button>
+                <button type="submit">Summarize<span class="visually-hidden">: {{ entry.title }}</span></button>
               </form>
             {% endif %}
             <form method="post" action="{% url 'entry_delete' entry.pk %}" class="inline danger"
                   onsubmit="return confirm('Delete this entry?');">
               {% csrf_token %}
-              <button type="submit">Delete</button>
+              <button type="submit">Delete<span class="visually-hidden">: {{ entry.title }}</span></button>
             </form>
           </div>
         </li>
       {% endfor %}
     </ul>
+    {% if has_ai_marks %}
+      <p class="hint ai-legend"><span class="ai-mark">AI suggested</span> The AI chose the priority or tags it sits next to. Open Edit and save to confirm or change them.</p>
+    {% endif %}
   {% else %}
     <p class="empty">
       {% if q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}

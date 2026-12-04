@@ -37,9 +37,8 @@ Run `pytest` from the repository root. On `main` after S24 was merged (commit `2
 ## Known bugs and limitations
 
 - Gemini (free tier) often answers with a ServerError. The app then falls back (raw text, Medium priority, "summary not available"), but the AI features feel unreliable.
-- An AI call can take up to 10 s (deadline in `ai.py`). Adding an entry with default priority and no tags makes two calls (up to 20 s); quick add makes three (up to 30 s).
+- An AI call can take up to 10 s (deadline in `ai.py`). Adding an entry with "Let AI choose" or no tags makes one call (up to 10 s), since S35 (#89); quick add makes one (up to 10 s), since D9 (#94).
 - AI priority and tags are not suggested on the edit page. When quick add cannot read the text, it saves it as-is and asks for no suggestions.
-- Picking Medium on purpose looks the same as keeping the default, so the AI may change it (S13).
 - Quick add does not fill the note.
 - Title, note and quick-add text are sent to Google when a key is configured.
 - Live browser checks for S18, S21 and S22 still need a configured Gemini key; only their no-key fallback was checked in this environment.
