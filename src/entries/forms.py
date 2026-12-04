@@ -23,6 +23,7 @@ class EntryForm(forms.ModelForm):
         error_messages = {'title': {'required': 'Please enter a title.'}}
 
     def __init__(self, *args, **kwargs):
+        kwargs.setdefault('label_suffix', '')
         super().__init__(*args, **kwargs)
         self.fields['priority'].required = False
         # True after cleaning when a new entry's priority was left to the AI.
