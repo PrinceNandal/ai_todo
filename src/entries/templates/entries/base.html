@@ -32,9 +32,9 @@
       --accent: #A0479E;
       --band-start: var(--accent);
       --band-end: #E8833A;
-      --wave-start: #D466C4;
-      --wave-end: #5A5FD8;
-      --voice-bg: #C4C4C9;
+      --wave-hue-start: 330;
+      --wave-hue-end: 200;
+      --voice-bg: #C3C3C8;
       --danger: #B91C1C;
       --danger-bg: #B91C1C;
       --danger-on-bg: #FFFFFF;
@@ -130,12 +130,15 @@
     .voice-status { align-self: flex-start; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
     .voice-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--ink); vertical-align: 1px; }
     .voice.listening .voice-status::before { background: var(--accent); }
-    .voice-wave { display: flex; align-items: center; gap: 1px; width: 100%; height: 200px; perspective: 600px; }
-    .voice-wave span { flex: 1 1 0; height: 50%; height: calc(4% + 96% * sin(var(--i) * 6deg) * sin(var(--i) * 6deg)); border-radius: 1px;
-                       background: linear-gradient(to bottom, rgba(255,255,255,.25), rgba(0,0,0,.12)),
-                                   color-mix(in oklab, var(--wave-end) calc(var(--i) * 1.7%), var(--wave-start));
-                       animation: band-turn 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.07s); }
-    .voice.listening .voice-wave span { animation-duration: 1.2s; }
+    /* S57: as design B: 36 slabs, each shaded light to dark from pink (hue 330) to light blue (200), turning a full circle. */
+    .voice-wave { display: flex; align-items: center; width: 100%; height: 160px; perspective: 700px; --n: 35; }
+    .voice-wave span { --t: calc(var(--i) / var(--n)); --hue: calc(var(--wave-hue-start) - (var(--wave-hue-start) - var(--wave-hue-end)) * var(--t));
+                       flex: 1 1 0; min-width: 3px; margin: 0 -1px; border-radius: 3px;
+                       height: 80%; height: calc(43.75% + 37.5% * sin(var(--t) * 180deg));
+                       background: linear-gradient(to bottom, hsl(var(--hue) 65% 74%), hsl(var(--hue) 60% 42%));
+                       animation: wave-turn 5s linear infinite; animation-delay: calc(var(--t) * -5s); }
+    @keyframes wave-turn { to { transform: rotateX(360deg); } }
+    .voice.listening .voice-wave span { animation-duration: 1.5s; animation-delay: calc(var(--t) * -1.5s); }
     .voice-quote { font-size: 22px; line-height: 1.4; margin: 0; max-width: 18em; min-height: 3em; }
     .voice-note { margin: 0; color: var(--muted); font-size: 13px; }
     .voice-form { margin: 0; }
@@ -380,7 +383,7 @@
         </div>
       </form>
     </header>
-    {% block band %}<div class="band" aria-hidden="true">{% include "entries/_slabs.html" %}</div>{% endblock %}
+    {% block band %}<div class="band" aria-hidden="true">{% include "entries/_slabs.html" with count=60 %}</div>{% endblock %}
     {% if messages %}
       <div role="status">
       <ul class="messages">

@@ -1,1 +1,1 @@
-{# S48: 60 slabs; ''|center:60 is a 60-character string to loop over. #}{% for _ in ''|center:60 %}<span style="--i: {{ forloop.counter0 }}"></span>{% endfor %}
+{# S48/S57: count slabs; ''|center:count is a string that long to loop over. #}{% for _ in ''|center:count %}<span style="--i: {{ forloop.counter0 }}"></span>{% endfor %}

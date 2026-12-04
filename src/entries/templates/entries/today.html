@@ -36,7 +36,7 @@
 
     <section class="voice" id="voice" aria-label="Voice quick add">
       <p class="voice-status" id="voice-status" role="status">Ready</p>
-      <div class="voice-wave" aria-hidden="true">{% include "entries/_slabs.html" %}</div>
+      <div class="voice-wave" aria-hidden="true">{% include "entries/_slabs.html" with count=36 %}</div>
       <p class="voice-quote" id="voice-quote">“Remind me to send the CV tomorrow at nine.”</p>
       <p class="voice-note" id="voice-note" hidden>Voice needs Chrome, Edge or Safari. Type in All todos instead.</p>
       <form method="post" action="{% url 'entry_quick_add' %}" class="voice-form" id="voice-form">

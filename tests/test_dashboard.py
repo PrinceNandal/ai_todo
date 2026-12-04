@@ -54,7 +54,7 @@ def test_dashboard_has_the_three_columns_and_no_list_tools(client):
         assert tool not in html
     # The band lives in the voice panel on Today, not under the header.
     assert 'class="band"' not in html
-    assert html.count('<span style="--i: ') == 60
+    assert html.count('<span style="--i: ') == 36
 
 
 def test_rows_list_today_overdue_and_done_today_in_time_order(client):
@@ -168,7 +168,7 @@ def test_voice_panel_has_fallback_status_and_still_wave(client):
     assert 'id="voice-status" role="status">Ready<' in html
     assert 'window.SpeechRecognition || window.webkitSpeechRecognition' in html
     assert 'Microphone blocked' in html
-    assert '.voice.listening .voice-wave span { animation-duration: 1.2s; }' in html
+    assert '.voice.listening .voice-wave span { animation-duration: 1.5s;' in html
     assert '@media (prefers-reduced-motion: reduce) { .voice-wave span { animation: none; } }' in html
 
 
