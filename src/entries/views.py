@@ -1,3 +1,5 @@
+from datetime import date, time
+
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, F, Q
@@ -60,10 +62,13 @@ def entry_list(request):
         )
     else:
         sort = 'newest'
+    plan_entries = _get_plan_entries(request)
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
         # Explain the "AI suggested" mark in visible text when one is shown (S38).
         'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
+        'has_open_entries': Entry.objects.filter(done=False).exists(),
+        'plan_entries': plan_entries,
     }
     context.update(
         Entry.objects.aggregate(
@@ -238,9 +243,144 @@ def subtask_toggle(request, pk):
 
 
 @require_POST
+def entry_plan(request):
+    """Create an AI day plan, with a deterministic fallback when unavailable."""
+    open_entries = list(Entry.objects.filter(done=False))
+    if not open_entries:
+        request.session['day_plan'] = []
+        messages.info(request, 'Nothing to plan yet.')
+        return redirect('entry_list')
+
+    candidates = [
+        {
+            'id': entry.pk,
+            'title': entry.title,
+            'note': entry.note,
+            'due_date': entry.due_date.isoformat() if entry.due_date else None,
+            'due_time': entry.due_time.isoformat(timespec='minutes') if entry.due_time else None,
+            'priority': entry.priority,
+        }
+        for entry in open_entries
+    ]
+    suggested = ai.plan_day(candidates)
+    plan = _normalise_plan(suggested, open_entries)
+    if plan:
+        messages.success(request, 'Your day plan is ready.')
+    else:
+        plan = _fallback_plan(open_entries)
+        messages.info(request, 'AI not used; a simple plan was created.')
+    request.session['day_plan'] = plan
+    return redirect('entry_list')
+
+
+@require_POST
 def subtask_delete(request, pk):
     """Delete one step, from the edit page."""
     step = get_object_or_404(Subtask, pk=pk)
     entry_id = step.entry_id
     step.delete()
     return redirect('entry_edit', pk=entry_id)
+
+
+@require_POST
+def entry_plan_clear(request):
+    request.session.pop('day_plan', None)
+    messages.success(request, 'Day plan cleared.')
+    return redirect('entry_list')
+
+
+def _normalise_plan(plan, open_entries):
+    if not isinstance(plan, list):
+        return []
+    open_by_id = {entry.pk: entry for entry in open_entries}
+    cleaned = []
+    seen = set()
+    for item in plan:
+        if not isinstance(item, dict):
+            continue
+        entry_id = item.get('id')
+        reason = item.get('reason')
+        if (
+            type(entry_id) is not int
+            or entry_id not in open_by_id
+            or entry_id in seen
+            or not isinstance(reason, str)
+            or not reason.strip()
+        ):
+            continue
+        cleaned.append({'id': entry_id, 'reason': reason.strip()[:200]})
+        seen.add(entry_id)
+        if len(cleaned) == 3:
+            break
+    return cleaned
+
+
+def _fallback_plan(entries):
+    now = timezone.localtime()
+    priority_order = {
+        Entry.Priority.HIGH: 0,
+        Entry.Priority.MEDIUM: 1,
+        Entry.Priority.LOW: 2,
+    }
+    ordered = sorted(
+        entries,
+        key=lambda entry: (
+            not entry.overdue_at(now),
+            entry.due_date is None,
+            entry.due_date or date.max,
+            entry.due_time is None,
+            entry.due_time or time.max,
+            priority_order[entry.priority],
+            entry.created_at,
+            entry.pk,
+        ),
+    )
+    plan = []
+    for entry in ordered[:3]:
+        if entry.overdue_at(now):
+            reason = 'Overdue'
+        elif entry.due_date == timezone.localdate():
+            reason = 'Due today'
+        elif entry.due_date:
+            reason = f'Due {entry.due_date.isoformat()}'
+        elif entry.priority == Entry.Priority.HIGH:
+            reason = 'High priority'
+        else:
+            reason = 'Open task'
+        plan.append({'id': entry.pk, 'reason': reason})
+    return plan
+
+
+def _get_plan_entries(request):
+    raw_plan = request.session.get('day_plan', [])
+    if not isinstance(raw_plan, list):
+        raw_plan = []
+    ids = [
+        item.get('id')
+        for item in raw_plan
+        if isinstance(item, dict) and type(item.get('id')) is int
+    ]
+    entries = Entry.objects.filter(pk__in=ids, done=False).in_bulk()
+    plan_entries = []
+    cleaned = []
+    seen = set()
+    for item in raw_plan:
+        if not isinstance(item, dict):
+            continue
+        entry_id = item.get('id')
+        reason = item.get('reason')
+        entry = entries.get(entry_id)
+        if (
+            entry is None
+            or entry_id in seen
+            or not isinstance(reason, str)
+            or not reason.strip()
+        ):
+            continue
+        normalized = {'id': entry_id, 'reason': reason.strip()[:200]}
+        cleaned.append(normalized)
+        plan_entries.append({'entry': entry, 'reason': normalized['reason']})
+        seen.add(entry_id)
+    if cleaned != raw_plan:
+        request.session['day_plan'] = cleaned
+    return plan_entries
