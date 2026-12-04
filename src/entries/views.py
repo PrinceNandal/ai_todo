@@ -225,6 +225,7 @@ def entry_quick_add(request):
         messages.info(request, 'AI was not used; the text was saved as-is.')
     else:
         due_date, due_time = parsed['due_date'], parsed['due_time']
+        # A time without a date is dropped (S36): the AI may have misread it.
         if due_date is None:
             due_time = None
         # "Monday" can come back as last Monday: such an entry would be overdue at once.
@@ -285,13 +286,48 @@ def entry_edit(request, pk):
             return _redirect_back(request)
     else:
         form = EntryForm(instance=entry)
+    return _edit_page(request, entry, form)
+
+
+def _edit_page(request, entry, form, **extra):
     context = {
         'form': form,
         'entry': entry,
         'found': _found_todos(request, entry),
         'next_url': _safe_next(request) or reverse('entry_list'),
+        **extra,
     }
     return render(request, 'entries/edit.html', context)
+
+
+@require_POST
+def entry_duplicate(request, pk):
+    """Copy an entry and open the copy, so a similar todo needs no retyping."""
+    entry = get_object_or_404(Entry, pk=pk)
+    with transaction.atomic():
+        copy = entry.duplicate()
+    messages.success(request, f'Copied "{entry.title}".')
+    return redirect('entry_edit', pk=copy.pk)
+
+
+@require_POST
+def entry_improve_title(request, pk):
+    """Suggest a clearer title for what is in the form now; nothing is saved.
+
+    The page is shown again with the typed values, so unsaved changes survive.
+    """
+    entry = get_object_or_404(Entry, pk=pk)
+    # A second copy: showing the bound form writes the typed values onto its instance.
+    form = EntryForm(request.POST, instance=Entry.objects.get(pk=entry.pk))
+    title = request.POST.get('title', '').strip()[:200]
+    suggestion = None
+    if not title:
+        messages.info(request, 'Enter a title first.')
+    else:
+        suggestion = ai.improve_title(title)
+        if suggestion is None:
+            messages.info(request, 'Not available right now.')
+    return _edit_page(request, entry, form, suggestion=suggestion)
 
 
 @require_POST
@@ -308,7 +344,7 @@ def entry_find_todos(request, pk):
             # Kept in the session until "Add them"; the note shows if it changed since.
             found[str(entry.pk)] = {'note': entry.note, 'titles': todos}
         request.session['found_todos'] = found
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
@@ -318,7 +354,7 @@ def entry_add_todos(request, pk):
     titles = _found_todos(request, entry)
     if not titles:
         messages.info(request, 'Nothing to add. Find the todos again.')
-        return redirect('entry_edit', pk=entry.pk)
+        return _redirect_edit(request, entry.pk)
     # Forget them first, so a second click cannot add them twice.
     found = request.session['found_todos']
     del found[str(entry.pk)]
@@ -328,7 +364,7 @@ def entry_add_todos(request, pk):
             # The "From:" line shows where the entry came from: the AI worded it.
             Entry.objects.create(title=title, note=f'From: {entry.title} (found by AI)')
     messages.success(request, f'Added {len(titles)} todo{"" if len(titles) == 1 else "s"}.')
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 def _found_todos(request, entry):
@@ -352,7 +388,7 @@ def entry_snooze(request, pk):
         entry.due_date = new_date
         entry.save(update_fields=['due_date', 'updated_at'])
         messages.success(request, f'Moved "{entry.title}" to {date_format(new_date, "D j M")}.')
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
