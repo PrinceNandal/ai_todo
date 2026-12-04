@@ -1,5 +1,7 @@
+import calendar
 import json
 from datetime import date, time, timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.db import transaction
@@ -10,12 +12,36 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
 from . import ai, backup
 from .ai import parse_quick_add
 from .forms import EntryForm, SubtaskForm
 from .models import Entry, Subtask, Tag
+
+
+def _safe_next(request):
+    candidate = request.POST.get('next') or request.GET.get('next')
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return candidate
+    return None
+
+
+def _redirect_back(request):
+    return redirect(_safe_next(request) or reverse('entry_list'))
+
+
+def _redirect_edit(request, pk):
+    url = reverse('entry_edit', args=[pk])
+    next_url = _safe_next(request)
+    if next_url:
+        url = f'{url}?{urlencode({"next": next_url})}'
+    return redirect(url)
 
 
 @require_http_methods(['GET', 'HEAD', 'POST'])
@@ -37,7 +63,7 @@ def entry_list(request):
                 entry.tags.set([Tag.objects.get_or_create(name=name)[0] for name in ai_tags])
             messages.success(request, f'Added "{entry.title}".')
             # Redirect so that refreshing the page does not add it twice.
-            return redirect('entry_list')
+            return _redirect_back(request)
     else:
         form = EntryForm()
     q = request.GET.get('q', '').strip()
@@ -72,6 +98,7 @@ def entry_list(request):
     if sort == 'due':
         entries = entries.order_by(
             'done',
+            '-pinned',
             F('due_date').asc(nulls_last=True),
             F('due_time').asc(nulls_last=True),
             '-created_at',
@@ -83,6 +110,7 @@ def entry_list(request):
     context = {
         'form': form, 'entries': entries, 'show': show, 'sort': sort, 'q': q, 'tag': tag,
         'when': when,
+        'next_url': _safe_next(request) or request.get_full_path(),
         # Explain the "AI suggested" mark in visible text when one is shown (S38).
         'has_ai_marks': any(e.ai_priority or (e.ai_tags and e.tags.all()) for e in entries),
         **_progress(),
@@ -185,10 +213,10 @@ def entry_quick_add(request):
     text = request.POST.get('text', '').strip()
     if not text:
         messages.error(request, 'Please enter some text for quick add.')
-        return redirect('entry_list')
+        return _redirect_back(request)
     if len(text) > 200:
         messages.error(request, 'Quick-add text must be 200 characters or fewer.')
-        return redirect('entry_list')
+        return _redirect_back(request)
 
     today = timezone.localdate()
     parsed = parse_quick_add(text, today)
@@ -197,6 +225,9 @@ def entry_quick_add(request):
         messages.info(request, 'AI was not used; the text was saved as-is.')
     else:
         due_date, due_time = parsed['due_date'], parsed['due_time']
+        # A time without a date is dropped (S36): the AI may have misread it.
+        if due_date is None:
+            due_time = None
         # "Monday" can come back as last Monday: such an entry would be overdue at once.
         in_the_past = due_date is not None and date.fromisoformat(due_date) < today
         if in_the_past:
@@ -217,7 +248,7 @@ def entry_quick_add(request):
         if entry.ai_tags:
             entry.tags.set([Tag.objects.get_or_create(name=n)[0] for n in parsed['tags']])
         messages.success(request, _quick_add_message(entry, due_date, due_time, in_the_past))
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 def _quick_add_message(entry, due_date, due_time, in_the_past):
@@ -252,10 +283,20 @@ def entry_edit(request, pk):
             form.instance.ai_tags = False
             form.save()
             messages.success(request, f'Saved "{entry.title}".')
-            return redirect('entry_list')
+            return _redirect_back(request)
     else:
         form = EntryForm(instance=entry)
-    context = {'form': form, 'entry': entry, 'found': _found_todos(request, entry)}
+    return _edit_page(request, entry, form)
+
+
+def _edit_page(request, entry, form, **extra):
+    context = {
+        'form': form,
+        'entry': entry,
+        'found': _found_todos(request, entry),
+        'next_url': _safe_next(request) or reverse('entry_list'),
+        **extra,
+    }
     return render(request, 'entries/edit.html', context)
 
 
@@ -267,6 +308,26 @@ def entry_duplicate(request, pk):
         copy = entry.duplicate()
     messages.success(request, f'Copied "{entry.title}".')
     return redirect('entry_edit', pk=copy.pk)
+
+
+@require_POST
+def entry_improve_title(request, pk):
+    """Suggest a clearer title for what is in the form now; nothing is saved.
+
+    The page is shown again with the typed values, so unsaved changes survive.
+    """
+    entry = get_object_or_404(Entry, pk=pk)
+    # A second copy: showing the bound form writes the typed values onto its instance.
+    form = EntryForm(request.POST, instance=Entry.objects.get(pk=entry.pk))
+    title = request.POST.get('title', '').strip()[:200]
+    suggestion = None
+    if not title:
+        messages.info(request, 'Enter a title first.')
+    else:
+        suggestion = ai.improve_title(title)
+        if suggestion is None:
+            messages.info(request, 'Not available right now.')
+    return _edit_page(request, entry, form, suggestion=suggestion)
 
 
 @require_POST
@@ -283,7 +344,7 @@ def entry_find_todos(request, pk):
             # Kept in the session until "Add them"; the note shows if it changed since.
             found[str(entry.pk)] = {'note': entry.note, 'titles': todos}
         request.session['found_todos'] = found
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
@@ -293,7 +354,7 @@ def entry_add_todos(request, pk):
     titles = _found_todos(request, entry)
     if not titles:
         messages.info(request, 'Nothing to add. Find the todos again.')
-        return redirect('entry_edit', pk=entry.pk)
+        return _redirect_edit(request, entry.pk)
     # Forget them first, so a second click cannot add them twice.
     found = request.session['found_todos']
     del found[str(entry.pk)]
@@ -303,7 +364,7 @@ def entry_add_todos(request, pk):
             # The "From:" line shows where the entry came from: the AI worded it.
             Entry.objects.create(title=title, note=f'From: {entry.title} (found by AI)')
     messages.success(request, f'Added {len(titles)} todo{"" if len(titles) == 1 else "s"}.')
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 def _found_todos(request, entry):
@@ -327,18 +388,73 @@ def entry_snooze(request, pk):
         entry.due_date = new_date
         entry.save(update_fields=['due_date', 'updated_at'])
         messages.success(request, f'Moved "{entry.title}" to {date_format(new_date, "D j M")}.')
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
 def entry_toggle(request, pk):
     """Toggle one entry's done state. POST only, so GET never changes it."""
     entry = get_object_or_404(Entry, pk=pk)
-    entry.set_done(not entry.done)
-    entry.save()
+    was_done = entry.done
+    with transaction.atomic():
+        entry.set_done(not entry.done)
+        entry.save(update_fields=['done', 'done_at', 'updated_at'])
+        if not was_done and entry.done:
+            _create_next_occurrence(entry)
     state = 'done' if entry.done else 'open again'
     messages.success(request, f'Marked "{entry.title}" as {state}.')
-    return redirect('entry_list')
+    return _redirect_back(request)
+
+
+@require_POST
+def entry_pin(request, pk):
+    """Toggle pinning for one entry; pins only affect open-entry ordering."""
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.pinned = not entry.pinned
+    entry.save(update_fields=['pinned', 'updated_at'])
+    state = 'pinned' if entry.pinned else 'unpinned'
+    messages.success(request, f'{entry.title} was {state}.')
+    return _redirect_back(request)
+
+
+def _create_next_occurrence(entry):
+    if entry.repeat == Entry.Repeat.NONE or entry.due_date is None:
+        return None
+
+    next_date = _next_repeat_date(entry.due_date, entry.repeat)
+    if next_date is None:
+        return None
+
+    next_entry, created = Entry.objects.get_or_create(
+        repeats_from=entry,
+        defaults={
+            'title': entry.title,
+            'note': entry.note,
+            'due_date': next_date,
+            'due_time': entry.due_time,
+            'priority': entry.priority,
+            'repeat': entry.repeat,
+            'done': False,
+        },
+    )
+    if created:
+        next_entry.tags.set(entry.tags.all())
+    return next_entry
+
+
+def _next_repeat_date(current, repeat):
+    if repeat == Entry.Repeat.DAILY:
+        return current + timedelta(days=1)
+    if repeat == Entry.Repeat.WEEKLY:
+        return current + timedelta(days=7)
+    if repeat == Entry.Repeat.MONTHLY:
+        if current.month == 12:
+            year, month = current.year + 1, 1
+        else:
+            year, month = current.year, current.month + 1
+        day = min(current.day, calendar.monthrange(year, month)[1])
+        return date(year, month, day)
+    return None
 
 
 @require_POST
@@ -353,7 +469,7 @@ def entry_summarize(request, pk):
             entry.summary = summary
             entry.save(update_fields=['summary', 'updated_at'])
             messages.success(request, f'Summarized "{entry.title}".')
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 @require_POST
@@ -362,7 +478,7 @@ def entry_delete(request, pk):
     entry = get_object_or_404(Entry, pk=pk)
     entry.delete()
     messages.success(request, f'Deleted "{entry.title}".')
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 @require_POST
@@ -379,14 +495,16 @@ def entry_bulk(request):
         messages.success(request, f'Deleted {_entries(deleted.get("entries.Entry", 0))}.')
     else:
         still_open = [entry for entry in entries if not entry.done]
-        for entry in still_open:
-            entry.set_done(True)
-            entry.save()
+        with transaction.atomic():
+            for entry in still_open:
+                entry.set_done(True)
+                entry.save(update_fields=['done', 'done_at', 'updated_at'])
+                _create_next_occurrence(entry)  # repeating entries continue, as with Done (S31)
         if still_open:
             messages.success(request, f'Marked {_entries(len(still_open))} as done.')
         else:
             messages.info(request, 'The selected entries are already done.')
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 def _entries(count):
@@ -403,7 +521,7 @@ def entry_clear_done(request):
         messages.success(request, f'Deleted {count} done {"entry" if count == 1 else "entries"}.')
     else:
         messages.info(request, 'No done entries to delete.')
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 @require_POST
@@ -420,7 +538,7 @@ def entry_suggest_steps(request, pk):
                 if not entry.subtasks.exists():
                     for title in steps:
                         entry.add_subtask(title)
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 @require_POST
@@ -432,7 +550,7 @@ def subtask_add(request, pk):
         entry.add_subtask(form.cleaned_data['title'])
     else:
         messages.error(request, ' '.join(form.errors['title']))
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
@@ -442,8 +560,8 @@ def subtask_toggle(request, pk):
     step.done = not step.done
     step.save(update_fields=['done'])
     if request.POST.get('from') == 'edit':
-        return redirect('entry_edit', pk=step.entry_id)
-    return redirect('entry_list')
+        return _redirect_edit(request, step.entry_id)
+    return _redirect_back(request)
 
 
 @require_POST
@@ -453,7 +571,7 @@ def entry_plan(request):
     if not open_entries:
         request.session['day_plan'] = []
         messages.info(request, 'Nothing to plan yet.')
-        return redirect('entry_list')
+        return _redirect_back(request)
 
     candidates = [
         {
@@ -474,7 +592,7 @@ def entry_plan(request):
         plan = _fallback_plan(open_entries)
         messages.info(request, 'AI not used; a simple plan was created.')
     request.session['day_plan'] = plan
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 @require_POST
@@ -483,14 +601,14 @@ def subtask_delete(request, pk):
     step = get_object_or_404(Subtask, pk=pk)
     entry_id = step.entry_id
     step.delete()
-    return redirect('entry_edit', pk=entry_id)
+    return _redirect_edit(request, entry_id)
 
 
 @require_POST
 def entry_plan_clear(request):
     request.session.pop('day_plan', None)
     messages.success(request, 'Day plan cleared.')
-    return redirect('entry_list')
+    return _redirect_back(request)
 
 
 def _normalise_plan(plan, open_entries):

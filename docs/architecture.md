@@ -87,6 +87,7 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 - `suggest_steps(title, note) -> list | None`: one call returns 2-6 short steps, saved as subtasks by "Suggest steps" (S30); nothing is saved when it returns `None`.
 - `find_todos(note) -> list | None`: one call returns 0-5 short todo titles hidden in a long note (S49). The titles wait in the session and become open entries only on "Add them"; each gets the note line `From: <entry> (found by AI)`. `None` shows "Not available right now" and saves nothing.
 - `weekly_review(week) -> str | None`: one call gets the three lists of `/review/` (done this week, overdue, due next week; title, priority and due date, no notes) and returns 2-4 sentences (S51). Shown, never saved; `None` shows "Review not available right now." above the lists.
+- `improve_title(title) -> str | None`: one call returns a clearer title of at most 80 characters (S54). The edit page shows it next to the title with "Use it" (fills the field) and "Keep mine"; nothing is saved before Save. `None` shows "Not available right now".
 - Returns `None` when the key is missing, the call fails or times out (10 s), or the answer is not valid JSON. **The view then saves the raw text as the title.** The app never shows an error page because of AI.
 - Key and model name come from `.env`: `GEMINI_API_KEY`, `GEMINI_MODEL`. Tests never call the real API (mock `ai.py`).
 
@@ -102,7 +103,7 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 The app runs on one computer for one person, over plain HTTP on 127.0.0.1. What is protected, and how:
 
 - **Changes need POST and CSRF.** Every view that changes data has `require_POST` (a GET gets 405), and every form has `{% csrf_token %}` with Django's CSRF middleware on; nothing is `csrf_exempt`. `tests/test_security.py` fails if a new action URL accepts GET.
-- **Redirects stay inside the app.** Views only redirect to named URLs (`redirect('entry_list')`, `redirect('entry_edit', pk=...)`); no redirect target comes from the request.
+- **Redirects stay inside the app.** Views redirect to named URLs, or to the `next` value the list sends (S33) only after `url_has_allowed_host_and_scheme` accepts it for this host; an outside or `javascript:` target falls back to the list (`tests/test_safe_next.py`).
 - **Text is escaped.** Templates never use `|safe` or `mark_safe`. AI answers, imported backups and user text are shown with Django's auto-escaping; the one HTML message (quick add, `format_html`) escapes the title.
 - **AI answers are data.** Prompts say the user's text is data, not instructions; every answer is checked (types, lengths, known ids) before anything is saved, and a bad answer saves nothing.
 - **Secrets stay out of git.** `.env` and `db.sqlite3` are in `.gitignore`. With `DJANGO_DEBUG=False` the app refuses to start without its own `DJANGO_SECRET_KEY`, because the dev key is public.

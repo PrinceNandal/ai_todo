@@ -1,10 +1,12 @@
 """S43: select several entries and mark them done or delete them at once."""
 
+from datetime import date
+
 import pytest
 from django.test import Client
 from django.urls import reverse
 
-from entries.models import Entry
+from entries.models import Entry, Tag
 
 pytestmark = pytest.mark.django_db
 
@@ -88,3 +90,51 @@ def test_each_card_has_a_named_checkbox(client, three):
     assert f'name="ids" value="{three[0].pk}" form="bulk-form"' in page
     assert '<span class="visually-hidden">Select: A</span>' in page
     assert 'onclick="return confirmBulkDelete()"' in page
+
+
+@pytest.mark.parametrize('action', ['done', 'delete'])
+def test_returns_to_the_filtered_view(client, three, action):
+    came_from = '/?show=open&sort=due&q=A'
+
+    response = client.post(URL, {'action': action, 'ids': [three[0].pk], 'next': came_from})
+
+    assert response.url == came_from
+
+
+def test_an_outside_next_falls_back_to_the_list(client, three):
+    response = client.post(URL, {'action': 'done', 'ids': [three[0].pk], 'next': 'https://evil.example/'})
+
+    assert response.url == reverse('entry_list')
+
+
+def test_the_form_sends_the_current_view(client, three):
+    page = client.get(reverse('entry_list'), {'show': 'open', 'sort': 'due'}).content.decode()
+
+    form = page[page.index('id="bulk-form"'):]
+    form = form[:form.index('</form>')]
+    assert 'name="next" value="/?show=open&amp;sort=due"' in form
+
+
+def test_repeating_entries_continue_once(client):
+    entry = Entry.objects.create(title='Water plants', due_date=date(2026, 12, 4), repeat='weekly')
+    entry.tags.add(Tag.objects.create(name='home'))
+    once = Entry.objects.create(title='Once', due_date=date(2026, 12, 4))
+
+    assert bulk(client, 'done', [entry.pk, once.pk]) == ['Marked 2 entries as done.']
+
+    following = Entry.objects.get(repeats_from=entry)
+    assert (following.due_date, following.done, following.repeat) == (date(2026, 12, 11), False, 'weekly')
+    assert [t.name for t in following.tags.all()] == ['home']
+    assert Entry.objects.count() == 3
+    # Undo and mark done again: no second follow-up.
+    client.post(reverse('entry_toggle', args=[entry.pk]))
+    bulk(client, 'done', [entry.pk])
+    assert Entry.objects.count() == 3
+
+
+def test_pinned_entries_can_be_selected(client):
+    entry = Entry.objects.create(title='Pinned one', pinned=True)
+
+    assert f'name="ids" value="{entry.pk}"' in client.get(reverse('entry_list')).content.decode()
+    assert bulk(client, 'done', [entry.pk]) == ['Marked 1 entry as done.']
+

@@ -1,6 +1,17 @@
 {% extends "entries/base.html" %}
 
 {% block content %}
+  <script>
+    function dropSuggestion() {
+      document.getElementById('title-suggestion').remove();
+      document.getElementById('id_title').focus();
+    }
+    // Only fills the field: nothing is saved before "Save".
+    function useTitle(button) {
+      document.getElementById('id_title').value = button.dataset.title;
+      dropSuggestion();
+    }
+  </script>
   <section class="panel">
   <h2>Edit entry</h2>
   {% if entry.ai_priority or entry.ai_tags %}
@@ -10,10 +21,22 @@
   {% endif %}
   <form method="post" action="{% url 'entry_edit' entry.pk %}" class="add-form grid">
     {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_url }}">
+    {% if suggestion %}
+      <div id="title-suggestion" role="status">
+        <p><span class="ai-mark">AI suggested</span> Title: <strong>{{ suggestion }}</strong></p>
+        <p>
+          <button type="button" data-title="{{ suggestion }}" onclick="useTitle(this)">Use it</button>
+          <button type="button" onclick="dropSuggestion()">Keep mine</button>
+        </p>
+      </div>
+    {% endif %}
     {{ form.as_p }}
     <div class="form-actions">
       <button type="submit">Save</button>
-      <a class="button" href="{% url 'entry_list' %}">Cancel</a>
+      <a class="button" href="{{ next_url }}">Cancel</a>
+      {# After Save, so that pressing Enter in a field still saves. #}
+      <button type="submit" formaction="{% url 'entry_improve_title' entry.pk %}" formnovalidate>Improve wording</button>
     </div>
   </form>
   <form method="post" action="{% url 'entry_duplicate' entry.pk %}" class="add-form">
@@ -28,6 +51,7 @@
       <h2 id="snooze-heading">Move the due date</h2>
       <form method="post" action="{% url 'entry_snooze' entry.pk %}" class="inline">
         {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
         <button type="submit" name="to" value="tomorrow">Tomorrow</button>
         <button type="submit" name="to" value="next-week">Next week</button>
       </form>
@@ -46,12 +70,14 @@
           </ul>
           <form method="post" action="{% url 'entry_add_todos' entry.pk %}" class="inline" onsubmit="busy(this, 'Adding…')">
             {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
             <button type="submit">Add them</button>
           </form>
         {% endif %}
       {% endif %}
       <form method="post" action="{% url 'entry_find_todos' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
         {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
         <button type="submit">Find todos in this note</button>
       </form>
       <p class="hint">The AI reads the saved note: save your changes first. Nothing is added until you press "Add them".</p>
@@ -68,6 +94,7 @@
             <form method="post" action="{% url 'subtask_delete' step.pk %}" class="inline"
                   onsubmit="return confirm('Delete this step?');">
               {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next_url }}">
               <button type="submit" aria-label="Delete step: {{ step.title }}">Delete</button>
             </form>
           </li>
@@ -76,6 +103,7 @@
     {% endif %}
     <form method="post" action="{% url 'subtask_add' entry.pk %}" class="add-form">
       {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_url }}">
       <label for="subtask-title">New step</label>
       <div class="row">
         <input id="subtask-title" name="title" type="text" maxlength="200" required>

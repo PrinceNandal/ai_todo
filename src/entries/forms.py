@@ -1,9 +1,19 @@
 from django import forms
+from django.utils import timezone
 
 from .models import Entry, Subtask, Tag
 
 
 class EntryForm(forms.ModelForm):
+    note = forms.CharField(
+        required=False,
+        strip=False,
+        max_length=5000,
+        widget=forms.Textarea(attrs={'rows': 3}),
+        error_messages={
+            'max_length': 'Notes can have at most 5000 characters.',
+        },
+    )
     # Typed as text ("uni, shopping"), stored as Tag rows; see clean_tags and _save_m2m.
     tags = forms.CharField(
         required=False,
@@ -13,7 +23,7 @@ class EntryForm(forms.ModelForm):
 
     class Meta:
         model = Entry
-        fields = ['title', 'note', 'due_date', 'due_time', 'priority']
+        fields = ['title', 'note', 'due_date', 'due_time', 'repeat', 'priority']
         widgets = {
             'note': forms.Textarea(attrs={'rows': 3}),
             # Browser pickers only accept ISO values, so set the format explicitly.
@@ -26,6 +36,7 @@ class EntryForm(forms.ModelForm):
         kwargs.setdefault('label_suffix', '')
         super().__init__(*args, **kwargs)
         self.fields['priority'].required = False
+        self.fields['repeat'].required = False
         # True after cleaning when a new entry's priority was left to the AI.
         self.ai_chooses_priority = False
         if self.instance.pk:
@@ -42,6 +53,18 @@ class EntryForm(forms.ModelForm):
         if not priority and not self.instance.pk:
             self.ai_chooses_priority = True
         return priority or self.instance.priority
+
+    def clean_repeat(self):
+        return self.cleaned_data['repeat'] or Entry.Repeat.NONE
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('due_date') is None and cleaned_data.get('due_time') is not None:
+            cleaned_data['due_date'] = timezone.localdate()
+        repeat = cleaned_data.get('repeat')
+        if repeat and repeat != Entry.Repeat.NONE and cleaned_data.get('due_date') is None:
+            self.add_error('due_date', 'Add a due date for a repeating entry.')
+        return cleaned_data
 
     def clean_tags(self):
         """'Uni, shopping,, uni' -> ['uni', 'shopping']: lower case, no empties, no duplicates."""
