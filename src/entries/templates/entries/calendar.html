@@ -1,0 +1,50 @@
+{% extends "entries/base.html" %}
+{# S62: one month as a Mon-Sun grid with each day's entries (docs/ux-spec.md, Calendar). #}
+
+{% block content %}
+  <div class="dash-heading">
+    <div>
+      <p>{{ month|date:"F Y" }} · {{ open_count }} open</p>
+      <h1>{{ month|date:"F" }}.</h1>
+    </div>
+    <nav class="month-pills" aria-label="Months">
+      <a href="?month={{ previous|date:'Y-m' }}">‹ {{ previous|date:"M" }}</a>
+      <a href="?month={{ this_month|date:'Y-m' }}"{% if month == this_month %} aria-current="true"{% endif %}>Today</a>
+      <a href="?month={{ following|date:'Y-m' }}">{{ following|date:"M" }} ›</a>
+    </nav>
+  </div>
+
+  {% if not has_entries %}<p class="empty">Nothing due in {{ month|date:"F" }}.</p>{% endif %}
+  <div class="month-wrap">
+    <table class="month">
+      <caption class="visually-hidden">Todos in {{ month|date:"F Y" }}</caption>
+      <thead><tr>{% for name in weekdays %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for week in weeks %}
+          <tr>
+            {% for day in week %}
+              {% if day.in_month %}
+                <td class="{% if day.is_today %}today{% endif %}"{% if day.is_today %} aria-current="date"{% endif %}>
+                  <span class="day-num"><span class="visually-hidden">{{ day.date|date:"l j F" }}</span><span aria-hidden="true">{{ day.date.day }}</span></span>
+                  {% if day.rows %}
+                    <ul>
+                      {% for row in day.rows %}{% include "entries/_calendar_item.html" %}{% endfor %}
+                    </ul>
+                    {% if day.more %}
+                      <details>
+                        <summary>+{{ day.more|length }} more</summary>
+                        <ul>{% for row in day.more %}{% include "entries/_calendar_item.html" %}{% endfor %}</ul>
+                      </details>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              {% else %}
+                <td class="other" aria-hidden="true"><span class="day-num">{{ day.date.day }}</span></td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

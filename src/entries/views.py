@@ -202,6 +202,60 @@ def _upcoming():
     }
 
 
+@require_http_methods(['GET', 'HEAD'])
+def calendar_month(request):
+    """S62: one month as a Mon-Sun grid with each day's entries (?month=2026-12)."""
+    today = timezone.localdate()
+    first = _month_param(request.GET.get('month')) or today.replace(day=1)
+    weeks = calendar.Calendar().monthdatescalendar(first.year, first.month)
+    last = (first + timedelta(days=31)).replace(day=1) - timedelta(days=1)
+    entries = Entry.objects.filter(due_date__range=(first, last)).order_by(
+        'due_date', F('due_time').asc(nulls_last=True), 'created_at', 'id'
+    )
+    by_day = {}
+    for entry in entries:
+        by_day.setdefault(entry.due_date, []).append({
+            'entry': entry,
+            'when': entry.due_time.strftime('%H:%M') if entry.due_time else '',
+            'overdue': entry.is_overdue,
+        })
+    grid = []
+    for week in weeks:
+        row = []
+        for day in week:
+            items = by_day.get(day, []) if day.month == first.month else []
+            row.append({'date': day, 'in_month': day.month == first.month, 'is_today': day == today,
+                        'rows': items[:CALENDAR_CELL_LIMIT], 'more': items[CALENDAR_CELL_LIMIT:]})
+        grid.append(row)
+    open_count = sum(1 for entry in entries if not entry.done)
+    previous = (first - timedelta(days=1)).replace(day=1)
+    following = last + timedelta(days=1)
+    return render(request, 'entries/calendar.html', {
+        'month': first,
+        'weeks': grid,
+        'weekdays': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        'has_entries': bool(by_day),
+        'open_count': open_count,
+        'previous': previous,
+        'following': following,
+        'this_month': today.replace(day=1),
+        'next_url': request.get_full_path(),
+    })
+
+
+CALENDAR_CELL_LIMIT = 3
+
+
+def _month_param(value):
+    """"2026-12" as the first day of that month; None for anything else."""
+    try:
+        year, month = (int(part) for part in (value or '').split('-'))
+        # Years 1 and 9999 are left out: their previous or next month does not exist.
+        return date(year, month, 1) if len(value) == 7 and 1 < year < 9999 else None
+    except ValueError:
+        return None
+
+
 def _note_label(entry, today):
     """"Meeting · 10:30": first tag (or "Note") and when the note was written."""
     tags = list(entry.tags.all())
