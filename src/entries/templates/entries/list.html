@@ -45,7 +45,7 @@
     </form>
   </details>
   {% if new_note %}
-    <script>document.getElementById('id_note').focus();</script>
+    <script>document.getElementById('{{ new_field }}').focus();</script>
   {% endif %}
 
   <div class="toolbar">

@@ -7,7 +7,7 @@ Round 8 stories (S45-S49) build it. This file is the reference: when a story say
 
 ## Tokens
 
-All colours become CSS variables in `base.html` (S45). Later stories use the variables, never raw hex values, so dark mode (S40) only has to override variables.
+All colours become CSS variables in `base.html` (S45). Later stories use the variables, never raw hex values, so dark mode (S40) only has to override variables. Since S58 light is the default and dark is a header switch (`:root[data-theme="dark"]`).
 
 | Token | Value | Used for |
 |---|---|---|

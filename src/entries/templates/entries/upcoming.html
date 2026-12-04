@@ -1,0 +1,38 @@
+{% extends "entries/base.html" %}
+{# S59: Upcoming as a board of the next 7 days, in the Today dashboard style. #}
+
+{% block content %}
+  <div class="dash-heading">
+    <div>
+      <p>{{ upcoming_label }}</p>
+      <h1>Upcoming.<br>{{ upcoming_status }}</h1>
+    </div>
+    <a class="new-note" href="{% url 'entry_list' %}?new=todo#add-details">+ New todo</a>
+  </div>
+
+  {% if not entries %}<p class="empty">Nothing due in the next 7 days.</p>{% endif %}
+  <div class="week">
+    {% for day in days %}
+      <section class="day-card{% if not day.rows %} free{% endif %}" aria-labelledby="day-{{ forloop.counter }}">
+        <h2 id="day-{{ forloop.counter }}" class="dash-label">{{ day.label }}<span>{{ day.rows|length }}</span></h2>
+        {% if day.rows %}
+          <ul class="today-rows">
+            {% for row in day.rows %}
+              <li>
+                <form method="post" action="{% url 'entry_toggle' row.entry.pk %}" class="dot-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ next_url }}">
+                  <button type="submit" class="check-dot" title="Mark as done"><span class="visually-hidden">Done: {{ row.entry.title }}</span></button>
+                </form>
+                <a class="title" href="{% url 'entry_edit' row.entry.pk %}?next={{ next_url|urlencode }}">{{ row.entry.title }}</a>
+                <span class="when">{{ row.when }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="free-text">Free</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -177,3 +177,11 @@ def test_voice_text_goes_through_quick_add(client):
 
     assert response.url == '/?when=today'
     assert Entry.objects.filter(title__icontains='Send the CV').exists()
+
+
+def test_header_nav_has_no_backup_tab(client):
+    # Backup is reached from the footer link only (Prince, 2026-12-04).
+    html = client.get(reverse('entry_list')).content.decode()
+    nav = section(html, 'class="main-nav"', '</nav>')
+    assert 'Backup' not in nav
+    assert 'Backup: download or import your entries' in html
