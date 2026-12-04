@@ -73,6 +73,7 @@ def entry_list(request):
     if sort == 'due':
         entries = entries.order_by(
             'done',
+            '-pinned',
             F('due_date').asc(nulls_last=True),
             F('due_time').asc(nulls_last=True),
             '-created_at',
@@ -333,6 +334,17 @@ def entry_toggle(request, pk):
             _create_next_occurrence(entry)
     state = 'done' if entry.done else 'open again'
     messages.success(request, f'Marked "{entry.title}" as {state}.')
+    return redirect('entry_list')
+
+
+@require_POST
+def entry_pin(request, pk):
+    """Toggle pinning for one entry; pins only affect open-entry ordering."""
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.pinned = not entry.pinned
+    entry.save(update_fields=['pinned', 'updated_at'])
+    state = 'pinned' if entry.pinned else 'unpinned'
+    messages.success(request, f'{entry.title} was {state}.')
     return redirect('entry_list')
 
 
