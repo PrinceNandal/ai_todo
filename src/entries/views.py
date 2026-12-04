@@ -254,6 +254,22 @@ def _found_todos(request, entry):
 
 
 @require_POST
+def entry_snooze(request, pk):
+    """Move an open entry's due date to tomorrow or next Monday; the time is kept (S50)."""
+    entry = get_object_or_404(Entry, pk=pk)
+    today = timezone.localdate()
+    new_date = {
+        'tomorrow': today + timedelta(days=1),
+        'next-week': today + timedelta(days=7 - today.weekday()),
+    }.get(request.POST.get('to'))
+    if new_date and not entry.done:
+        entry.due_date = new_date
+        entry.save(update_fields=['due_date', 'updated_at'])
+        messages.success(request, f'Moved "{entry.title}" to {date_format(new_date, "D j M")}.')
+    return redirect('entry_edit', pk=entry.pk)
+
+
+@require_POST
 def entry_toggle(request, pk):
     """Toggle one entry's done state. POST only, so GET never changes it."""
     entry = get_object_or_404(Entry, pk=pk)
