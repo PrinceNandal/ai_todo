@@ -117,6 +117,52 @@ def _progress():
     }
 
 
+@require_http_methods(['GET', 'HEAD', 'POST'])
+def entry_review(request):
+    """The week looked back on; POST also asks the AI to write it up. Nothing is saved."""
+    lists = _week_lists()
+    context = dict(lists)
+    if request.method == 'POST':
+        context['asked'] = True
+        context['review'] = ai.weekly_review(
+            {name: [_review_item(entry) for entry in entries] for name, entries in lists.items()}
+        )
+    return render(request, 'entries/review.html', context)
+
+
+def _week_lists():
+    """Done since Monday, open and overdue, and open and due in the next calendar week."""
+    now = timezone.localtime()
+    today = now.date()
+    monday = today - timedelta(days=today.weekday())
+    open_entries = Entry.objects.filter(done=False).order_by(
+        'due_date', F('due_time').asc(nulls_last=True), 'id'
+    )
+    return {
+        'done': list(
+            Entry.objects.filter(done=True, done_at__date__range=(monday, today))
+            .order_by('done_at', 'id')
+        ),
+        'overdue': [
+            entry for entry in open_entries.filter(due_date__lte=today) if entry.overdue_at(now)
+        ],
+        'next_week': list(
+            open_entries.filter(
+                due_date__range=(monday + timedelta(days=7), monday + timedelta(days=13))
+            )
+        ),
+    }
+
+
+def _review_item(entry):
+    """What the AI is told about one entry: no note."""
+    return {
+        'title': entry.title,
+        'priority': entry.priority,
+        'due_date': entry.due_date.isoformat() if entry.due_date else None,
+    }
+
+
 def _suggest_details(entry, priority, tags):
     """Ask the AI once for the parts left open; return its tags, or None.
 
@@ -229,8 +275,42 @@ def entry_edit(request, pk):
             return redirect('entry_list')
     else:
         form = EntryForm(instance=entry)
-    context = {'form': form, 'entry': entry, 'found': _found_todos(request, entry)}
+    return _edit_page(request, entry, form)
+
+
+def _edit_page(request, entry, form, **extra):
+    context = {'form': form, 'entry': entry, 'found': _found_todos(request, entry), **extra}
     return render(request, 'entries/edit.html', context)
+
+
+@require_POST
+def entry_duplicate(request, pk):
+    """Copy an entry and open the copy, so a similar todo needs no retyping."""
+    entry = get_object_or_404(Entry, pk=pk)
+    with transaction.atomic():
+        copy = entry.duplicate()
+    messages.success(request, f'Copied "{entry.title}".')
+    return redirect('entry_edit', pk=copy.pk)
+
+
+@require_POST
+def entry_improve_title(request, pk):
+    """Suggest a clearer title for what is in the form now; nothing is saved.
+
+    The page is shown again with the typed values, so unsaved changes survive.
+    """
+    entry = get_object_or_404(Entry, pk=pk)
+    # A second copy: showing the bound form writes the typed values onto its instance.
+    form = EntryForm(request.POST, instance=Entry.objects.get(pk=entry.pk))
+    title = request.POST.get('title', '').strip()[:200]
+    suggestion = None
+    if not title:
+        messages.info(request, 'Enter a title first.')
+    else:
+        suggestion = ai.improve_title(title)
+        if suggestion is None:
+            messages.info(request, 'Not available right now.')
+    return _edit_page(request, entry, form, suggestion=suggestion)
 
 
 @require_POST
