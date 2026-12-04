@@ -43,7 +43,7 @@ def test_counts_follow_the_search_but_not_the_open_done_filter(client):
 
     content = page(client, q='buy', show='open')
 
-    assert '>Open (1)</a>' in content
+    assert '>1 open</a>' in content
     assert '>Done (1)</a>' in content
     assert '>All (2)</a>' in content
 
@@ -87,14 +87,15 @@ def test_empty_message_names_the_tag_filter_too(client, query, message):
     assert f'{message} <a href="/">Show all</a>' in page(client, **query)
 
 
-def test_counts_and_empty_message_follow_the_due_date_view(client):
+def test_pill_counts_ignore_the_due_date_view_but_the_message_names_it(client):
     today = timezone.localdate()
     Entry.objects.create(title='Pay rent', due_date=today)
     Entry.objects.create(title='Pay tax', due_date=today + timedelta(days=3))
     Entry.objects.create(title='Pay back', due_date=today, done=True)
 
     context = client.get(reverse('entry_list'), {'when': 'today', 'q': 'pay'}).context
-    assert (context['open_count'], context['done_count'], context['all_count']) == (1, 0, 1)
+    # All and Done leave the due date view (S46), so they count the whole search.
+    assert (context['open_count'], context['done_count'], context['all_count']) == (2, 1, 3)
 
     assert 'No entries due today match "zzz".' in page(client, when='today', q='zzz')
     assert 'No done entries due in the next 7 days match "pay".' in page(
