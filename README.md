@@ -45,6 +45,7 @@ The app works fully without AI. With a Google AI Studio key it also offers:
 - **Summary** of long notes (Summarize button on notes of 300+ characters).
 - **Suggested priority** and **automatic tags** when you add an entry without choosing them.
 - **Suggest steps:** breaks an open task into 2 to 6 checklist steps.
+- **Find todos in a note:** on the edit page of a long note, the AI lists up to 5 todos; "Add them" creates the entries.
 
 To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
 

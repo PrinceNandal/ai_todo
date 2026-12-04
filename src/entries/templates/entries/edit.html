@@ -18,6 +18,29 @@
   </form>
   </section>
 
+  {% if entry.has_long_note %}
+    <section class="panel" aria-labelledby="todos-heading">
+      <h2 id="todos-heading">Todos in this note</h2>
+      {% if found is not None %}
+        <p role="status">Found {% if found %}{{ found|length }} todo{{ found|length|pluralize }}{% else %}no todos{% endif %} in this note.</p>
+        {% if found %}
+          <ul>
+            {% for title in found %}<li>{{ title }}</li>{% endfor %}
+          </ul>
+          <form method="post" action="{% url 'entry_add_todos' entry.pk %}" class="inline" onsubmit="busy(this, 'Adding…')">
+            {% csrf_token %}
+            <button type="submit">Add them</button>
+          </form>
+        {% endif %}
+      {% endif %}
+      <form method="post" action="{% url 'entry_find_todos' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
+        {% csrf_token %}
+        <button type="submit">Find todos in this note</button>
+      </form>
+      <p class="hint">The AI reads the saved note: save your changes first. Nothing is added until you press "Add them".</p>
+    </section>
+  {% endif %}
+
   <section class="panel">
     <h2>Checklist{% if entry.subtasks.all %} ({{ entry.subtask_progress }} done){% endif %}</h2>
     {% if entry.subtasks.all %}
