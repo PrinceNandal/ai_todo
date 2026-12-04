@@ -103,7 +103,7 @@ Every change is a `POST` with CSRF and ends in a redirect (no double submit on r
 The app runs on one computer for one person, over plain HTTP on 127.0.0.1. What is protected, and how:
 
 - **Changes need POST and CSRF.** Every view that changes data has `require_POST` (a GET gets 405), and every form has `{% csrf_token %}` with Django's CSRF middleware on; nothing is `csrf_exempt`. `tests/test_security.py` fails if a new action URL accepts GET.
-- **Redirects stay inside the app.** Views only redirect to named URLs (`redirect('entry_list')`, `redirect('entry_edit', pk=...)`); no redirect target comes from the request.
+- **Redirects stay inside the app.** Views redirect to named URLs, or to the `next` value the list sends (S33) only after `url_has_allowed_host_and_scheme` accepts it for this host; an outside or `javascript:` target falls back to the list (`tests/test_safe_next.py`).
 - **Text is escaped.** Templates never use `|safe` or `mark_safe`. AI answers, imported backups and user text are shown with Django's auto-escaping; the one HTML message (quick add, `format_html`) escapes the title.
 - **AI answers are data.** Prompts say the user's text is data, not instructions; every answer is checked (types, lengths, known ids) before anything is saved, and a bad answer saves nothing.
 - **Secrets stay out of git.** `.env` and `db.sqlite3` are in `.gitignore`. With `DJANGO_DEBUG=False` the app refuses to start without its own `DJANGO_SECRET_KEY`, because the dev key is public.
