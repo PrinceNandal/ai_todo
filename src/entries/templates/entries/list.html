@@ -29,6 +29,8 @@
       <input id="entry-search" type="search" name="q" value="{{ q }}" placeholder="Search entries">
       {% if show != 'all' %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
       {% if sort == 'due' %}<input type="hidden" name="sort" value="due">{% endif %}
+      {% if when %}<input type="hidden" name="when" value="{{ when }}">{% endif %}
+      {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
       <button type="submit">Search</button>
     </div>
   </form>
@@ -40,11 +42,21 @@
       <a href="{% querystring show='done' tag=None %}"{% if show == 'done' %} class="active" aria-current="true"{% endif %}>Done ({{ done_count }})</a>
       <a href="{% url 'entry_list' %}{% querystring show=None tag=None %}"{% if show == 'all' %} class="active" aria-current="true"{% endif %}>All ({{ all_count }})</a>
     </nav>
+    <nav class="filter" aria-label="Filter entries by due date">
+      Due:
+      <a href="{% querystring when='today' %}"{% if when == 'today' %} class="active" aria-current="true"{% endif %}>Today</a>
+      <a href="{% querystring when='upcoming' %}"{% if when == 'upcoming' %} class="active" aria-current="true"{% endif %}>Upcoming</a>
+      <a href="{% querystring when=None %}"{% if not when %} class="active" aria-current="true"{% endif %}>Any date</a>
+    </nav>
     <nav class="filter" aria-label="Sort entries">
       Sort:
       <a href="{% querystring sort=None %}"{% if sort == 'newest' %} class="current" aria-current="true"{% endif %}>Newest</a>
       <a href="{% querystring sort='due' %}"{% if sort == 'due' %} class="current" aria-current="true"{% endif %}>Due date</a>
     </nav>
+    <form method="post" action="{% url 'entry_plan' %}" class="filter">
+      {% csrf_token %}
+      <button type="submit"{% if not has_open_entries %} disabled{% endif %}>{% if has_open_entries %}Plan my day{% else %}Nothing to plan{% endif %}</button>
+    </form>
     {% if done_count %}
       <form method="post" action="{% url 'entry_clear_done' %}" class="filter"
             onsubmit="return confirm('Delete all done entries?');">
@@ -59,6 +71,23 @@
 
   {% if q %}
     <p class="search-info">{{ entries|length }} result{{ entries|length|pluralize }} for “{{ q }}” · <a href="{% querystring q=None %}">Clear search</a></p>
+  {% endif %}
+
+  <p class="done-progress">Done today: {{ done_today }} · This week: {{ done_this_week }}</p>
+
+  {% if plan_entries %}
+    <section class="panel" aria-labelledby="day-plan-heading">
+      <h2 id="day-plan-heading">Plan for today</h2>
+      <ol>
+        {% for item in plan_entries %}
+          <li><a href="{% url 'entry_edit' item.entry.pk %}">{{ item.entry.title }}</a> — {{ item.reason }}</li>
+        {% endfor %}
+      </ol>
+      <form method="post" action="{% url 'entry_plan_clear' %}">
+        {% csrf_token %}
+        <button type="submit">Clear plan</button>
+      </form>
+    </section>
   {% endif %}
 
   {% if entries %}
@@ -81,7 +110,7 @@
           </p>
           {% if entry.tags.all %}
             <p class="tags">
-              {% for t in entry.tags.all %}<a class="tag" href="?tag={{ t.name|urlencode }}">{{ t.name }}</a> {% endfor %}
+              {% for t in entry.tags.all %}<a class="tag" href="{% querystring tag=t.name %}">{{ t.name }}</a> {% endfor %}
               {% if entry.ai_tags %}<span class="ai-mark" title="Tags chosen by AI. Save in Edit to confirm.">AI suggested</span>{% endif %}
             </p>
           {% endif %}
@@ -99,6 +128,12 @@
               {% csrf_token %}
               <button type="submit">{% if entry.done %}Undo{% else %}Done{% endif %}<span class="visually-hidden">: {{ entry.title }}</span></button>
             </form>
+            {% if entry.can_suggest_steps %}
+              <form method="post" action="{% url 'entry_suggest_steps' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
+                {% csrf_token %}
+                <button type="submit">Suggest steps</button>
+              </form>
+            {% endif %}
             {% if entry.has_long_note %}
               <form method="post" action="{% url 'entry_summarize' entry.pk %}" class="inline" onsubmit="busy(this, 'Summarizing…')">
                 {% csrf_token %}
@@ -119,7 +154,7 @@
     {% endif %}
   {% else %}
     <p class="empty">
-      {% if q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
+      {% if when == 'today' %}Nothing due today.{% elif when == 'upcoming' %}Nothing due in the next 7 days.{% elif q %}No entries match.{% elif tag %}No entries with the tag "{{ tag }}".{% elif show == 'all' %}Nothing here yet. Add your first entry above.{% else %}No {{ show }} entries.{% endif %}
     </p>
   {% endif %}
 {% endblock %}

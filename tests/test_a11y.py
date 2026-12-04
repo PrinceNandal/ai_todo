@@ -29,8 +29,10 @@ def test_navs_are_labelled_and_mark_the_current_link(client):
 
     assert 'aria-label="Filter entries"' in html
     assert 'aria-label="Sort entries"' in html
-    assert html.count('aria-current="true"') == 2
+    assert html.count('aria-current="true"') == 3
     assert 'class="active" aria-current="true">Open' in html
+    assert 'aria-label="Filter entries by due date"' in html
+    assert 'class="active" aria-current="true">Any date' in html
     assert 'class="current" aria-current="true">Due date' in html
 
 
