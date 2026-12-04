@@ -128,3 +128,16 @@ def test_filter_sort_search_and_tag_links_keep_other_parameters(client):
     assert 'href="?q=Match&amp;show=open&amp;tag=uni">Newest</a>' in content
     assert 'href="?q=Match&amp;show=open&amp;sort=due&amp;tag=uni">uni</a>' in content
     assert 'href="/?q=Match&amp;show=open&amp;sort=due">Show all tags</a>' in content
+
+
+def test_edit_page_actions_keep_next(client):
+    """Snooze and the other edit-page actions come back to the edit page with the same next."""
+    entry = Entry.objects.create(title='Task')
+    next_url = reverse('entry_list') + '?show=open'
+
+    response = client.post(reverse('entry_snooze', args=[entry.pk]), {'to': 'tomorrow', 'next': next_url})
+
+    assert response.url == reverse('entry_edit', args=[entry.pk]) + '?next=%2F%3Fshow%3Dopen'
+    page = client.get(response.url).content.decode()
+    assert page.count('name="next" value="/?show=open"') >= 3
+    assert 'href="/?show=open">Cancel' in page

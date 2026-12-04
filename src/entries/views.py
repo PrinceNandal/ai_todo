@@ -283,13 +283,48 @@ def entry_edit(request, pk):
             return _redirect_back(request)
     else:
         form = EntryForm(instance=entry)
+    return _edit_page(request, entry, form)
+
+
+def _edit_page(request, entry, form, **extra):
     context = {
         'form': form,
         'entry': entry,
         'found': _found_todos(request, entry),
         'next_url': _safe_next(request) or reverse('entry_list'),
+        **extra,
     }
     return render(request, 'entries/edit.html', context)
+
+
+@require_POST
+def entry_duplicate(request, pk):
+    """Copy an entry and open the copy, so a similar todo needs no retyping."""
+    entry = get_object_or_404(Entry, pk=pk)
+    with transaction.atomic():
+        copy = entry.duplicate()
+    messages.success(request, f'Copied "{entry.title}".')
+    return redirect('entry_edit', pk=copy.pk)
+
+
+@require_POST
+def entry_improve_title(request, pk):
+    """Suggest a clearer title for what is in the form now; nothing is saved.
+
+    The page is shown again with the typed values, so unsaved changes survive.
+    """
+    entry = get_object_or_404(Entry, pk=pk)
+    # A second copy: showing the bound form writes the typed values onto its instance.
+    form = EntryForm(request.POST, instance=Entry.objects.get(pk=entry.pk))
+    title = request.POST.get('title', '').strip()[:200]
+    suggestion = None
+    if not title:
+        messages.info(request, 'Enter a title first.')
+    else:
+        suggestion = ai.improve_title(title)
+        if suggestion is None:
+            messages.info(request, 'Not available right now.')
+    return _edit_page(request, entry, form, suggestion=suggestion)
 
 
 @require_POST
@@ -306,7 +341,7 @@ def entry_find_todos(request, pk):
             # Kept in the session until "Add them"; the note shows if it changed since.
             found[str(entry.pk)] = {'note': entry.note, 'titles': todos}
         request.session['found_todos'] = found
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
@@ -316,7 +351,7 @@ def entry_add_todos(request, pk):
     titles = _found_todos(request, entry)
     if not titles:
         messages.info(request, 'Nothing to add. Find the todos again.')
-        return redirect('entry_edit', pk=entry.pk)
+        return _redirect_edit(request, entry.pk)
     # Forget them first, so a second click cannot add them twice.
     found = request.session['found_todos']
     del found[str(entry.pk)]
@@ -326,7 +361,7 @@ def entry_add_todos(request, pk):
             # The "From:" line shows where the entry came from: the AI worded it.
             Entry.objects.create(title=title, note=f'From: {entry.title} (found by AI)')
     messages.success(request, f'Added {len(titles)} todo{"" if len(titles) == 1 else "s"}.')
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 def _found_todos(request, entry):
@@ -350,7 +385,7 @@ def entry_snooze(request, pk):
         entry.due_date = new_date
         entry.save(update_fields=['due_date', 'updated_at'])
         messages.success(request, f'Moved "{entry.title}" to {date_format(new_date, "D j M")}.')
-    return redirect('entry_edit', pk=entry.pk)
+    return _redirect_edit(request, entry.pk)
 
 
 @require_POST
@@ -417,6 +452,57 @@ def _next_repeat_date(current, repeat):
         day = min(current.day, calendar.monthrange(year, month)[1])
         return date(year, month, day)
     return None
+
+
+def _create_next_occurrence(entry):
+    if entry.repeat == Entry.Repeat.NONE or entry.due_date is None:
+        return None
+
+    next_date = _next_repeat_date(entry.due_date, entry.repeat)
+    if next_date is None:
+        return None
+
+    next_entry, created = Entry.objects.get_or_create(
+        repeats_from=entry,
+        defaults={
+            'title': entry.title,
+            'note': entry.note,
+            'due_date': next_date,
+            'due_time': entry.due_time,
+            'priority': entry.priority,
+            'repeat': entry.repeat,
+            'done': False,
+        },
+    )
+    if created:
+        next_entry.tags.set(entry.tags.all())
+    return next_entry
+
+
+def _next_repeat_date(current, repeat):
+    if repeat == Entry.Repeat.DAILY:
+        return current + timedelta(days=1)
+    if repeat == Entry.Repeat.WEEKLY:
+        return current + timedelta(days=7)
+    if repeat == Entry.Repeat.MONTHLY:
+        if current.month == 12:
+            year, month = current.year + 1, 1
+        else:
+            year, month = current.year, current.month + 1
+        day = min(current.day, calendar.monthrange(year, month)[1])
+        return date(year, month, day)
+    return None
+
+
+@require_POST
+def entry_pin(request, pk):
+    """Toggle pinning for one entry; pins only affect open-entry ordering."""
+    entry = get_object_or_404(Entry, pk=pk)
+    entry.pinned = not entry.pinned
+    entry.save(update_fields=['pinned', 'updated_at'])
+    state = 'pinned' if entry.pinned else 'unpinned'
+    messages.success(request, f'{entry.title} was {state}.')
+    return _redirect_back(request)
 
 
 @require_POST
