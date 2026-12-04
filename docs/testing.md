@@ -2,6 +2,12 @@
 
 Run `pytest` from the repository root. On `main` after S24 was merged (commit `2ef7d7d`), all 217 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
+## Coverage
+
+CI runs `pytest -q --cov=src/entries --cov-report=term-missing` (D13, #133), so every run prints which lines no test reaches. Run the same command locally after `pip install -r requirements.txt`.
+
+On 2026-12-04 (326 tests): **98 %** overall; `ai.py` 100 % (was 86 %: `plan_day` had no tests, now `tests/test_plan_day_ai.py`), `views.py` 97 %, `models.py` 97 %. The lines still missed are defensive day-plan checks against a changed session.
+
 ## Acceptance checks
 
 | Story | Result | Evidence |
