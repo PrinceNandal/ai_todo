@@ -43,9 +43,9 @@
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ next_url }}">
         <input type="hidden" name="text" id="voice-text">
-        <button type="button" class="talk" id="talk">
+        <button type="button" class="talk" id="talk" aria-pressed="false">
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9h-2z"/></svg>
-          Hold to talk
+          <span id="talk-label">Tap to talk</span>
         </button>
       </form>
     </section>
@@ -74,10 +74,11 @@
   </div>
 
   <script>
-    // S57: hold to talk. The browser turns speech into text; the text goes through the normal quick add.
+    // S57/S68: tap to talk, tap again to stop. The browser turns speech into text; the text goes through the normal quick add.
     (function () {
       const panel = document.getElementById('voice');
       const button = document.getElementById('talk');
+      const label = document.getElementById('talk-label');
       const status = document.getElementById('voice-status');
       const quote = document.getElementById('voice-quote');
       const note = document.getElementById('voice-note');
@@ -111,6 +112,8 @@
         recognition.onend = function () {
           recognition = null;
           panel.classList.remove('listening');
+          label.textContent = 'Tap to talk';
+          button.setAttribute('aria-pressed', 'false');
           const text = heard.trim().slice(0, 200);
           if (!failed && text) {
             status.textContent = 'Adding…';
@@ -122,6 +125,8 @@
         };
         recognition.start();
         panel.classList.add('listening');
+        label.textContent = 'Tap to stop';
+        button.setAttribute('aria-pressed', 'true');
         status.textContent = 'Listening';
       }
 
@@ -129,14 +134,8 @@
         if (recognition) recognition.stop();
       }
 
-      button.addEventListener('pointerdown', function (event) { event.preventDefault(); start(); });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (name) { button.addEventListener(name, stop); });
-      button.addEventListener('keydown', function (event) {
-        if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) { event.preventDefault(); start(); }
-      });
-      button.addEventListener('keyup', function (event) {
-        if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); stop(); }
-      });
+      // One tap starts, the next stops; Space and Enter press a button, so the keyboard works too.
+      button.addEventListener('click', function () { if (recognition) stop(); else start(); });
     })();
   </script>
 {% endblock %}
