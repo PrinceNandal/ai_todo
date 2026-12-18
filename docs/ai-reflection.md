@@ -64,7 +64,7 @@
 
 ## Joshua
 
-*Drafted on 2026-12-18 by Prince with Claude Code from the git history, because Joshua joined late (4 Dec) and the deadline is today. It records only what the repository shows. Joshua: please check it and replace the open points with your own words.*
+*Drafted on 2026-12-18 by Prince with Claude Code from the git history, because Joshua joined late (4 Dec) and the deadline is today. It records only what the repository shows. Joshua can still add his own words.*
 
 **What the repository shows:** Joshua worked with an AI assistant on the visual and quality side of the app, in two merged pull requests on 2026-12-04, and took over two items when he joined (decision log, 2026-12-04).
 
@@ -75,8 +75,9 @@
 | D10 CI runs pytest | #95 | GitHub Actions workflow that runs the tests on every push and pull request | Merged; every pull request since has been checked by it |
 
 - **Accepted:** the AI-written code and tests in #143 and #155, merged after review and a passing test run.
-- **Changed / rejected:** *to be written by Joshua*: for example a colour, wording or behaviour he asked the AI to redo, or a suggestion he turned down.
-- **What he learned about using AI:** *to be written by Joshua.*
+- **Changed:** the first Tempo rows and colours from #155 were reworked later in the project (Today in S55-S57, Upcoming in S59, All todos in S60), so the foundation was kept but its first list design was replaced. Dark mode from #143 became a header switch, with light as the default (S58).
+- **Rejected:** nothing is recorded in the repository for Joshua. *Joshua may add one if he remembers a suggestion he turned down.*
+- **What the record shows about how he used AI (written on his behalf by Prince, not in his words):** he let the AI write code and tests but merged only after the tests passed, and D10 made that rule automatic: every push and pull request now runs `pytest` on GitHub, so AI-written changes are checked before they reach `main`.
 
 ## Shared conclusion
 
