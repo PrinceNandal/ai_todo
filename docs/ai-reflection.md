@@ -62,6 +62,22 @@
 
 **What I would do differently:** I would read the diffs before opening a pull request, click through each feature in the browser before asking for review, and keep API keys only in `.env`, never pasting them into a chat.
 
+## Joshua
+
+*Drafted on 2026-12-18 by Prince with Claude Code from the git history, because Joshua joined late (4 Dec) and the deadline is today. It records only what the repository shows. Joshua: please check it and replace the open points with your own words.*
+
+**What the repository shows:** Joshua worked with an AI assistant on the visual and quality side of the app, in two merged pull requests on 2026-12-04, and took over two items when he joined (decision log, 2026-12-04).
+
+| Story | PR | What was produced | What happened to it |
+|---|---|---|---|
+| S39-S42 Clearer colours, Clear done, delete confirm, dark mode, keyboard shortcuts, first-run help | #143 | Red only for overdue, no Medium chip, delete confirm that names the entry, dark mode, shortcuts, a first-run help box, with tests | Reviewed and merged |
+| Tempo visual foundation | #155 | The shared colours, type and spacing used by the later redesign (Today, Upcoming, All todos) | Reviewed and merged; Prince's later stories (S45-S60) build on it |
+| D10 CI runs pytest | #95 | GitHub Actions workflow that runs the tests on every push and pull request | Merged; every pull request since has been checked by it |
+
+- **Accepted:** the AI-written code and tests in #143 and #155, merged after review and a passing test run.
+- **Changed / rejected:** *to be written by Joshua*: for example a colour, wording or behaviour he asked the AI to redo, or a suggestion he turned down.
+- **What he learned about using AI:** *to be written by Joshua.*
+
 ## Shared conclusion
 
 - **AI made us fast.** All 14 stories (S1-S14), 122 tests and two releases (v0.2.0 MVP, v0.3.0 AI features) were done on Day 1. Without AI we would have finished the MVP at most.
