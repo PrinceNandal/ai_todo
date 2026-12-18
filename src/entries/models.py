@@ -125,8 +125,9 @@ class Entry(models.Model):
 
     @property
     def can_suggest_steps(self):
-        """The AI only starts a checklist: never on done entries or over existing steps."""
-        return not self.done and not self.subtasks.all()
+        """The AI starts a checklist, or redoes one it wrote itself (S65): never on done
+        entries or over steps the user typed."""
+        return not self.done and all(step.ai for step in self.subtasks.all())
 
     def duplicate(self):
         """A new open copy: no due date, summary or AI marks; steps unticked (S53)."""
@@ -142,10 +143,10 @@ class Entry(models.Model):
             copy.subtasks.create(title=step.title, order=step.order)
         return copy
 
-    def add_subtask(self, title):
+    def add_subtask(self, title, ai=False):
         """Put a new step at the end of the checklist."""
         last = self.subtasks.aggregate(models.Max('order'))['order__max'] or 0
-        return self.subtasks.create(title=title, order=last + 1)
+        return self.subtasks.create(title=title, order=last + 1, ai=ai)
 
     def __str__(self):
         return self.title
@@ -160,6 +161,7 @@ class Subtask(models.Model):
     title = models.CharField(max_length=MAX_LENGTH)
     done = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
+    ai = models.BooleanField(default=False)  # written by "Suggest steps", so it may be replaced
 
     class Meta:
         ordering = ['order', 'id']

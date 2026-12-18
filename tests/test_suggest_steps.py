@@ -139,3 +139,22 @@ def test_get_changes_nothing(client, entry, gemini):
 
     assert response.status_code == 405
     gemini.assert_not_called()
+
+
+def test_ai_steps_can_be_redone_and_are_replaced(client, entry, gemini):
+    """#180: steps saved by the AI (maybe in the wrong language) are replaced, not stacked."""
+    answers(gemini, ['Pack boxes', 'Book movers'])
+    suggest(client, entry)
+    assert entry.can_suggest_steps
+    answers(gemini, ['Call the landlord', 'Hand over the keys'])
+    suggest(client, entry)
+    assert titles(entry) == ['Call the landlord', 'Hand over the keys']
+
+
+def test_typed_steps_are_never_replaced(client, entry, gemini):
+    entry.add_subtask('Pack boxes', ai=True)
+    entry.add_subtask('My own step')
+    assert not entry.can_suggest_steps
+    answers(gemini, ['Something else', 'Another one'])
+    suggest(client, entry)
+    assert titles(entry) == ['Pack boxes', 'My own step']

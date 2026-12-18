@@ -5,6 +5,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from entries.models import Entry
 
@@ -16,6 +17,8 @@ FRIDAY = datetime.date(2026, 12, 4)
 @pytest.fixture(autouse=True)
 def friday(monkeypatch):
     monkeypatch.setattr('entries.views.timezone.localdate', lambda *args: FRIDAY)
+    # Freeze the clock too (#181): set_done and the overdue check read now(), not localdate().
+    monkeypatch.setattr('django.utils.timezone.now', lambda: timezone.make_aware(datetime.datetime(2026, 12, 4, 12, 0)))
 
 
 def page(client, month=None):

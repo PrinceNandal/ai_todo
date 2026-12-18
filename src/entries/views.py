@@ -731,10 +731,11 @@ def entry_suggest_steps(request, pk):
             messages.info(request, 'Steps not available right now.')
         else:
             with transaction.atomic():
-                # The AI takes seconds: do not add to steps created meanwhile.
-                if not entry.subtasks.exists():
+                # The AI takes seconds: do not touch steps the user typed meanwhile.
+                if entry.can_suggest_steps:
+                    entry.subtasks.filter(ai=True).delete()
                     for title in steps:
-                        entry.add_subtask(title)
+                        entry.add_subtask(title, ai=True)
     return _redirect_back(request)
 
 

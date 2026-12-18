@@ -168,7 +168,7 @@
                 <form method="post" action="{% url 'entry_suggest_steps' entry.pk %}" class="inline" onsubmit="busy(this, 'Thinking…')">
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ next_url }}">
-                  <button type="submit">Suggest steps</button>
+                  <button type="submit">{% if entry.subtasks.all %}Suggest steps again{% else %}Suggest steps{% endif %}</button>
                 </form>
               {% endif %}
               {% if entry.has_long_note %}
