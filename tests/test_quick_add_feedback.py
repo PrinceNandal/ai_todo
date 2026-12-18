@@ -83,3 +83,13 @@ def test_without_ai_nothing_changes(client, monkeypatch):
     assert (entry.title, entry.note) == (TEXT, '')
     assert 'AI was not used; the text was saved as-is.' in page
     assert '(AI).' not in page
+
+
+def test_impossible_date_is_not_saved_and_the_message_says_so(client, monkeypatch):
+    """#184: "31 february" must not turn into another day."""
+    page = quick_add(client, monkeypatch, text='call mum on 31 february', title='Call mum',
+                     due_date='2027-02-28', due_time='10:00', date_impossible=True)
+
+    entry = Entry.objects.get()
+    assert entry.due_date is None and entry.due_time is None
+    assert 'That date does not exist, so no date was set.' in page

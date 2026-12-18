@@ -427,7 +427,9 @@ def entry_quick_add(request):
             due_time = None
         # "Monday" can come back as last Monday: such an entry would be overdue at once.
         in_the_past = due_date is not None and date.fromisoformat(due_date) < today
-        if in_the_past:
+        # "31 February" must not become another day (#184): no date, and say so.
+        impossible = parsed.get('date_impossible', False)
+        if in_the_past or impossible:
             due_date = due_time = None
         entry = Entry(
             title=parsed['title'],
@@ -444,11 +446,11 @@ def entry_quick_add(request):
         entry.save()
         if entry.ai_tags:
             entry.tags.set([Tag.objects.get_or_create(name=n)[0] for n in parsed['tags']])
-        messages.success(request, _quick_add_message(entry, due_date, due_time, in_the_past))
+        messages.success(request, _quick_add_message(entry, due_date, due_time, in_the_past, impossible))
     return _redirect_back(request)
 
 
-def _quick_add_message(entry, due_date, due_time, in_the_past):
+def _quick_add_message(entry, due_date, due_time, in_the_past, impossible=False):
     """Say what the AI made, with a link to correct it."""
     due = []
     if due_date:
@@ -456,10 +458,11 @@ def _quick_add_message(entry, due_date, due_time, in_the_past):
     if due_time:
         due.append(due_time)
     return format_html(
-        'Added "{}"{} (AI).{} <a href="{}">Edit</a>',
+        'Added "{}"{} (AI).{}{} <a href="{}">Edit</a>',
         entry.title,
         f', due {" ".join(due)}' if due else '',
         ' The AI gave a date in the past, so no date was set.' if in_the_past else '',
+        ' That date does not exist, so no date was set.' if impossible else '',
         reverse('entry_edit', args=[entry.pk]),
     )
 
