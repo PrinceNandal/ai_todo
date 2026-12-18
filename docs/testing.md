@@ -2,6 +2,10 @@
 
 Run `pytest` from the repository root. On `main` after S24 was merged (commit `2ef7d7d`), all 217 tests passed. The AI is always mocked in tests (`tests/conftest.py` removes the key), so tests never call Gemini.
 
+## Latest run (2026-12-18, S65-S69)
+
+On `main` (commit after #191): **573 passed**, coverage **98 %** (views 98 %, models 96 %). No pending migrations. A fresh clone with the README steps starts, migrates and passes all tests. The running app was probed with odd input (bad dates, months, ids, 100,000-character text, script tags in titles and tags, `next=` redirects to other sites, GET on POST-only URLs): no server errors, nothing unescaped, no open redirects. Bugs found and fixed: old French steps (#180), two date-dependent tests (#181), the 31 February quick add (#184), the vague voice error (#190). Voice itself needs a real microphone and browser, so it was not run here.
+
 ## Browser check after v1.0.0 (D11)
 
 On 2026-12-04, `main` at 468 tests, a Playwright script drove the real Chrome through every story merged after v1.0.0 (27 checks), against an isolated database with sample data: all passed without a key; with a key all passed except one weekly review refused by Gemini's rate limit, which showed the correct fallback and worked on the next call. Screenshots at 1100 px, 390 px and in dark mode showed no sideways scrolling.
@@ -96,6 +100,9 @@ Screenshots: [`1280 px light list`](screenshots/s45-list-1280-light.png), [`1280
 
 ## Known bugs and limitations
 
+- Voice quick add depends on the browser's speech service: browsers without Google's service (for example Brave) show "Speech service not reachable" and the button cannot work there; use Chrome or Edge (S69).
+- Steps saved by the AI before S65 count as typed steps, so "Suggest steps again" does not replace them; delete them once on the edit page.
+- "On Friday", typed on a Friday, is read by the AI as today.
 - The progress line counts entries that still exist: deleting a done entry (or Clear done) lowers it (S44).
 - The free Gemini tier also refuses calls (ClientError) after about 10 calls in a minute; the app then shows its "not available" fallback, so wait a minute and try again.
 - Gemini (free tier) often answers with a ServerError. The app then falls back (raw text, Medium priority, "summary not available"), but the AI features feel unreliable.

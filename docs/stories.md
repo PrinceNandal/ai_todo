@@ -173,6 +173,11 @@ Prince asked for the Today view to look exactly like screen B of "Cool UI Ideas"
 | S62 Calendar month grid | [#170](https://github.com/PrinceNandal/ai_todo/issues/170) | F63 | 3 | Prince | `/calendar/` shows the month Mon-Sun with each day's todos in time order (3, then "+N more"), today marked, done crossed out, overdue red; ‹ / Today / › move months; titles open Edit and come back (epic E05, [epics.md](epics.md)) |
 | S63 Calendar on phones and add for a day | [#171](https://github.com/PrinceNandal/ai_todo/issues/171) | F63 | 2 | Prince | Phones get an agenda of days; a day number opens the add form with that date (after S62) |
 | S64 AI answers only in English | [#178](https://github.com/PrinceNandal/ai_todo/issues/178) | F64 | 1 | Prince | Every AI prompt asks for English; steps fit the todo (bug: French steps for "shopping") |
+| S65 Redo AI steps | [#180](https://github.com/PrinceNandal/ai_todo/issues/180) | F65 | 2 | Prince | "Suggest steps again" replaces steps the AI wrote; steps typed by the user are never replaced |
+| S66 Date tests freeze the clock | [#181](https://github.com/PrinceNandal/ai_todo/issues/181) | F66 | 1 | Prince | Tests freeze `now()` as well as `localdate()`, so they pass on any date |
+| S67 Impossible date in quick add | [#184](https://github.com/PrinceNandal/ai_todo/issues/184) | F67 | 1 | Prince | "31 February" gives no date and a message, not 28 February |
+| S68 Voice: tap to talk | [#186](https://github.com/PrinceNandal/ai_todo/issues/186) | F68 | 2 | Prince | One tap starts, the next stops; label and `aria-pressed` follow |
+| S69 Voice errors | [#190](https://github.com/PrinceNandal/ai_todo/issues/190) | F69 | 1 | Prince | Each speech error code has its own message; language en-US |
 
 ## Ownership summary
 
