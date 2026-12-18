@@ -97,7 +97,7 @@
         heard = '';
         failed = false;
         recognition = new Recognition();
-        recognition.lang = document.documentElement.lang || 'en';
+        recognition.lang = 'en-US';  // the app is English only
         recognition.interimResults = true;
         recognition.onresult = function (event) {
           heard = Array.from(event.results).map(function (r) { return r[0].transcript; }).join('');
@@ -105,9 +105,16 @@
         };
         recognition.onerror = function (event) {
           failed = true;
-          status.textContent = event.error === 'not-allowed' || event.error === 'service-not-allowed'
-            ? 'Microphone blocked: allow it in the browser to talk'
-            : event.error === 'no-speech' ? 'Did not hear anything, try again' : 'Voice did not work, try again';
+          console.warn('Speech recognition error:', event.error);
+          // S69: say what went wrong, not just "did not work".
+          const reasons = {
+            'not-allowed': 'Microphone blocked: allow it in the browser to talk',
+            'service-not-allowed': 'Microphone blocked: allow it in the browser to talk',
+            'no-speech': 'Did not hear anything, try again',
+            'audio-capture': 'No microphone found: plug one in or pick another in the browser',
+            'network': 'Speech service not reachable in this browser: use Chrome or Edge, or type in All todos',
+          };
+          status.textContent = reasons[event.error] || 'Voice did not work (' + event.error + '), try again';
         };
         recognition.onend = function () {
           recognition = null;

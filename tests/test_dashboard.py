@@ -205,3 +205,14 @@ def test_voice_button_is_tap_to_start_and_stop_not_hold(client):
     assert 'pointerdown' not in html and 'pointerleave' not in html
     assert "button.addEventListener('click'" in html
     assert 'Tap to stop' in html
+
+
+def test_voice_errors_say_what_went_wrong(client):
+    """S69: no bare "did not work": each error code gets its own message."""
+    html = today(client).content.decode()
+
+    assert "recognition.lang = 'en-US'" in html
+    for text in ['Microphone blocked', 'Did not hear anything', 'No microphone found',
+                 'Speech service not reachable in this browser', "'Voice did not work (' + event.error + ')"]:
+        assert text in html
+    assert "console.warn('Speech recognition error:', event.error)" in html
