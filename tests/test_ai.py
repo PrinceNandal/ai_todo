@@ -14,6 +14,7 @@ GOOD = {
     'due_date': '2026-12-04',
     'due_time': '16:00',
     'priority': 'medium',
+    'date_impossible': False,
     'tags': ['shopping'],
 }
 
@@ -55,7 +56,7 @@ def test_date_and_time_may_be_null(generate):
 
     assert ai.parse_quick_add('Call mum', TODAY) == {
         'title': 'Call mum', 'due_date': None, 'due_time': None,
-        'priority': None, 'tags': None,
+        'priority': None, 'tags': None, 'date_impossible': False,
     }
 
 
@@ -335,3 +336,11 @@ def test_every_prompt_asks_for_english(prompt):
 
 def test_steps_prompt_asks_for_steps_that_fit_the_todo():
     assert 'concrete action for this todo, not general advice' in ai.STEPS_PROMPT
+
+
+def test_prompt_asks_for_impossible_dates_and_validate_keeps_the_flag():
+    """#184: the AI can say a date does not exist."""
+    assert 'date_impossible' in ai.PROMPT
+    data = {'title': 'Call mum', 'due_date': None, 'date_impossible': True}
+    assert ai._validate(data)['date_impossible'] is True
+    assert ai._validate({'title': 'Call mum'})['date_impossible'] is False

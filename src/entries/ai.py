@@ -30,6 +30,8 @@ PROMPT = """Turn the text of a todo into JSON with exactly these keys:
 - "title": short title without the date and time words
 - "due_date": "YYYY-MM-DD", or null if no date is given
 - "due_time": "HH:MM" in 24-hour format, or null if no time is given
+- "date_impossible": true if the text names a day that does not exist, such as 31 February,
+  otherwise false; then "due_date" is null: never move the date to a day that exists
 - "priority": "low", "medium" or "high": "high" for urgent or important things,
   "low" for things that can easily wait, otherwise "medium"
 - "tags": a list of 1 to 3 short topic words in lower case, such as "uni" or "shopping"
@@ -52,7 +54,7 @@ def parse_quick_add(text, today):
     """Return {"title", "due_date", "due_time", "priority", "tags"}, or None.
 
     One Gemini call for everything, so quick add waits for one answer, not three.
-    Dates and times are ISO strings or None. A bad priority or bad tags become
+    Dates and times are ISO strings or None; "date_impossible" is True when the text named a day that does not exist (#184). A bad priority or bad tags become
     None without losing the rest. `today` is a datetime.date.
     None means: AI not available, save the raw text.
     """
@@ -355,6 +357,7 @@ def _validate(data):
         'title': title,
         'due_date': due_date,
         'due_time': due_time,
+        'date_impossible': data.get('date_impossible') is True,
         'priority': _optional(_clean_priority, data.get('priority')),
         'tags': _optional(_clean_tags, data.get('tags')),
     }
