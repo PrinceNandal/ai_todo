@@ -50,7 +50,15 @@ The app works fully without AI. With a Google AI Studio key it also offers:
 - **Improve wording:** on the edit page, the AI suggests a clearer title; "Use it" fills the field, and nothing changes until you save.
 - **Find todos in a note:** on the edit page of a long note, the AI lists up to 5 todos; "Add them" creates the entries.
 
-To turn them on, put your own key in `.env` (never commit it, never paste it into a chat):
+### Get a free key and turn the AI on
+
+1. Open [aistudio.google.com](https://aistudio.google.com) and sign in with a Google account.
+2. Click **Get API key**, then **Create API key**, and copy it. The free tier is enough to try every feature.
+3. In the project folder run `cp .env.example .env` (once), then open `.env` and fill in the two lines below.
+4. Stop the server (Ctrl+C) and start it again with `python manage.py runserver`, so it reads the new key.
+5. Open the app and try Quick add, for example "dentist tomorrow at 4 pm". The message under the form says "(AI)" when the key works. If it says "AI was not used", check the key and the internet connection.
+
+Put your own key in `.env` (never commit it, never paste it into a chat, never send your `.env` file or a ZIP made from your working folder: it holds the key; `git archive -o ai_todo.zip HEAD` makes a ZIP without it):
 
 ```
 GEMINI_API_KEY=your-key-from-aistudio.google.com
@@ -59,7 +67,7 @@ GEMINI_MODEL=gemini-2.5-flash
 
 All AI calls go through `src/entries/ai.py`: at most 10 s per call, one retry when Gemini is busy, and on any failure the app falls back (the text is saved as typed, Medium priority, no tags, "summary not available", "steps not available"). Tests never call the real API.
 
-**Voice (Today view, "Hold to talk"):** uses the browser's own speech recognition, so it needs Chrome, Edge or Safari and microphone permission. In Chrome the audio is sent to Google's speech service to turn it into text; the text then goes through quick add like a typed sentence. Other browsers show a note and the button stays off.
+**Voice (Today view, "Tap to talk"):** tap the button, speak, tap again to stop. It uses the browser's own speech recognition, so it needs Chrome, Edge or Safari and microphone permission. In Chrome the audio is sent to Google's speech service to turn it into text; the text then goes through quick add like a typed sentence. Other browsers show a note and the button stays off.
 
 ## Project documents
 
