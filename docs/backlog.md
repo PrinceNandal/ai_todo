@@ -80,13 +80,18 @@ Value: 1 (low) to 5 (high). Points: 1, 2, 3, 5, 8, 13 (split anything above 8). 
 | 55 | F55 | AI: improve the wording of a title | Team: quick-add titles can be clumsy | 2 | 2 | done (merged) — [PR #139](https://github.com/PrinceNandal/ai_todo/pull/139) |
 | 56 | F56 | Today dashboard: three columns as in design B | Prince: "exactly like this" | 4 | 3 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
 | 57 | F57 | Recent notes column on the Today dashboard | Design B | 3 | 2 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
-| 58 | F58 | Voice quick add: hold to talk | Design B (voice was out of scope until 2026-12-04) | 3 | 3 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
+| 58 | F58 | Voice quick add: hold to talk (changed to tap to talk in F68) | Design B (voice was out of scope until 2026-12-04) | 3 | 3 | done (merged) — [PR #162](https://github.com/PrinceNandal/ai_todo/pull/162) |
 | 59 | F59 | Light theme by default, dark as a header switch | Prince: the app was black on his Mac in dark mode | 3 | 1 | done (merged) — [PR #165](https://github.com/PrinceNandal/ai_todo/pull/165) |
 | 60 | F60 | Upcoming as a 7-day board in the Today style | Prince: "re design the upcoming section too" | 3 | 2 | done (merged) — [PR #165](https://github.com/PrinceNandal/ai_todo/pull/165) |
 | 61 | F61 | All todos as design B2: one-line rows, row menu, rainbow band | Prince: "re design all to do tab" | 3 | 3 | done (merged) — [PR #167](https://github.com/PrinceNandal/ai_todo/pull/167) |
 | 62 | F62 | Remove backup; All todos nav link works from Today | Prince: "we dont need the back up link … in our code", "the clicks for all to do is not working" | 2 | 1 | done (merged) — [PR #169](https://github.com/PrinceNandal/ai_todo/pull/169) |
 | 63 | F63 | Calendar month view (epic E05: S62 grid, S63 phones and add for a day) | Prince chose it from four proposed features; [PRD](prd.md#epic-map) | 4 | 5 | done (merged) — [PR #173](https://github.com/PrinceNandal/ai_todo/pull/173), [PR #176](https://github.com/PrinceNandal/ai_todo/pull/176) |
-| 64 | F64 | AI answers only in English | Prince: "it shows some rubbish steps", "our app is only in english" | 1 | 1 | in review |
+| 64 | F64 | AI answers only in English | Prince: "it shows some rubbish steps", "our app is only in english" | 1 | 1 | done (merged) — [PR #179](https://github.com/PrinceNandal/ai_todo/pull/179) |
+| 65 | F65 | Old AI steps can be redone (they stayed French after F64) | Prince: "why is it showing the suggested in french" | 2 | 2 | done (merged) — [PR #182](https://github.com/PrinceNandal/ai_todo/pull/182) |
+| 66 | F66 | Date tests freeze the clock (two tests failed after 4 Dec) | Found when running the app, 2026-12-18 | 1 | 1 | done (merged) — [PR #182](https://github.com/PrinceNandal/ai_todo/pull/182) |
+| 67 | F67 | Quick add drops an impossible date (31 February) and says so | Found by probing the app with odd input | 1 | 1 | done (merged) — [PR #185](https://github.com/PrinceNandal/ai_todo/pull/185) |
+| 68 | F68 | Voice quick add: tap to talk, tap to stop | Prince: "tap to speak not the hold button" | 2 | 2 | done (merged) — [PR #188](https://github.com/PrinceNandal/ai_todo/pull/188) |
+| 69 | F69 | Voice errors say what went wrong | Prince: "voice does not work, try again" | 1 | 1 | done (merged) — [PR #191](https://github.com/PrinceNandal/ai_todo/pull/191); real speech needs a microphone: cause on Prince's machine not confirmed (likely `network` in Brave) |
 
 **Total: 45 points** for F1-F19 (plus 17 points for F20-F27 and 17 points for F28-F33 and 17 points for F34-F40 and 9 points for F41-F45 and 12 points for F46-F50 and 5 points for F51-F52 and 6 points for F53-F55). Nothing is above 8. F15 was an 8 and is split into F19 + F15, because the AI plumbing is shared by all four AI features.
 
