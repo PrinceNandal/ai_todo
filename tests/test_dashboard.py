@@ -160,7 +160,8 @@ def test_voice_panel_posts_to_quick_add_with_csrf_and_next(client):
     assert 'name="csrfmiddlewaretoken"' in form
     assert 'name="text" id="voice-text"' in form
     assert 'name="next" value="/?when=today"' in form
-    assert 'Hold to talk' in form
+    assert 'Tap to talk' in form
+    assert 'aria-pressed="false"' in form
 
 
 def test_voice_panel_has_fallback_status_and_still_wave(client):
@@ -194,3 +195,13 @@ def test_nav_links_are_clean_from_any_page(client, start):
     assert 'href="/?when=today"' in nav
     assert 'href="/?show=all"' in nav
     assert 'href="/?when=upcoming"' in nav
+
+
+def test_voice_button_is_tap_to_start_and_stop_not_hold(client):
+    """S68: no pointerdown / pointerleave: moving off the button must not stop the recording."""
+    html = today(client).content.decode()
+
+    assert 'Hold to talk' not in html
+    assert 'pointerdown' not in html and 'pointerleave' not in html
+    assert "button.addEventListener('click'" in html
+    assert 'Tap to stop' in html
