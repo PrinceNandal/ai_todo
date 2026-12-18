@@ -7,3 +7,6 @@ design_system = ""
 
 [modules.method]
 repo_topology = "monorepo"
+
+[modules.founder]
+record_folder = "{project-root}/company"
